@@ -2222,3 +2222,10 @@ html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
 .ch>*,.re-body>*,.ck-r>*,.ch-emo>*{min-width:0}
 .hc-big,.hc-sub,.hc-h{overflow-wrap:anywhere}
 .h-card .hc-big{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Boutons du bas des fenêtres : passent à la ligne au lieu de sortir de l'écran (ex. « Retirer de la base ») */
+.m-foot{flex-wrap:wrap}
+.m-foot>*{min-width:0}
+.m-foot .btn{white-space:normal;text-align:center;justify-content:center}
+@media (max-width:620px){ .m-foot .btn{flex:1 1 auto} }
+html.lay-mob .m-foot .btn{flex:1 1 auto}
