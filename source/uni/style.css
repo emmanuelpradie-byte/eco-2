@@ -76,7 +76,11 @@ input,select,textarea,button{font-family:inherit;color:inherit;}
 .qa-ic{width:36px;height:36px;border-radius:10px;background:var(--beige);color:var(--i);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
 .qa-b.pr .qa-ic{background:rgba(var(--on-rgb),.14);color:var(--on-i);}
 .qa-t{font-size:13px;font-weight:600;line-height:1.25;}
-.hgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.hgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px;}
+/* les noms longs ne doivent jamais élargir les cartes (débordement sur téléphone) */
+.h-card{min-width:0;max-width:100%;}
+.h-card .hc-h{min-width:0;}
+.h-card .hc-h>span:not(.sp):not(.ic){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .h-card{margin-bottom:0;display:flex;flex-direction:column;}
 .hc-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--i3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
 .hc-h .ic{font-size:16px;color:var(--i);}
@@ -392,7 +396,7 @@ textarea.fi{resize:vertical;min-height:60px;line-height:1.5;}
   .qa-b{padding:11px 12px;gap:9px;}
   .qa-ic{width:32px;height:32px;font-size:16px;}
   .qa-t{font-size:12.5px;}
-  .hgrid2{grid-template-columns:1fr;gap:10px;}
+  .hgrid2{grid-template-columns:minmax(0,1fr);gap:10px;}
   .bgrid,.rgrid{grid-template-columns:1fr;gap:9px;}
   .sbar .sb2-v{font-size:16px;}
   .fg3,.fg2{grid-template-columns:1fr;gap:0;}

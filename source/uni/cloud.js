@@ -268,7 +268,7 @@ function clPublish(){
   if(typeof shareExtraItems==='function') items=items.concat(shareExtraItems());
   items.forEach(function(it){
     var sid=clSharedId(it.id), snap; want[sid]=1;
-    try{ snap=it.snap(); }catch(e){ console.warn(e); return; }
+    try{ snap=it.snap(); }catch(e){ console.warn(e); if(e&&e.missingSub&&typeof toast==='function') toast(e.message,'info'); return; }
     var h=clHash(JSON.stringify(snap)+'|'+clMyName());
     if(st.pub[sid]!==h) rows.push({sid:sid,h:h,row:{id:sid,owner:clUid(),owner_name:clMyName(),data:snap,deleted:false}});
   });
