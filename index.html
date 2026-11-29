@@ -2236,6 +2236,13 @@ html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
 .hc-big,.hc-sub,.hc-h{overflow-wrap:anywhere}
 .h-card .hc-big{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
+/* Boutons du bas des fenêtres : passent à la ligne au lieu de sortir de l'écran (ex. « Retirer de la base ») */
+.m-foot{flex-wrap:wrap}
+.m-foot>*{min-width:0}
+.m-foot .btn{white-space:normal;text-align:center;justify-content:center}
+@media (max-width:620px){ .m-foot .btn{flex:1 1 auto} }
+html.lay-mob .m-foot .btn{flex:1 1 auto}
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2271,7 +2278,7 @@ html.lay-mob .sel-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 html.lay-mob #tb-bc{font-size:clamp(15px,4.6vw,18px)}
 html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="13a95b6dd8";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="eddf85ce58";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
