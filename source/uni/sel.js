@@ -134,7 +134,8 @@ function selBookGo(bid){
 function selAtt(kind,id){
   if(kind==='rec'){
     var r=recipes.find(function(x){ return x.id===id; }); if(!r) return null;
-    var d=shareSnapshot(r); if(d&&typeof d.image==='string'&&d.image.length>20000) d.image='📖'; delete d.attachments;
+    var d; try{ d=shareSnapshot(r); }catch(e){ if(window.console) console.warn(e); return null; }
+    if(d&&typeof d.image==='string'&&d.image.length>20000) d.image='📖'; delete d.attachments;
     var a={t:'rec',name:r.name,data:d}; return JSON.stringify(a).length>190000?null:a;
   }
   var g=ingredients.find(function(x){ return x.id===id; }); if(!g) return null;

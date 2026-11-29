@@ -77,7 +77,9 @@ function clDiffDirty(){
   clearTimeout(CLOUD.pushT); CLOUD.pushT=setTimeout(clSync,1200);
 }
 function clQueueAttUp(id){ if(!clLive()) return; CLOUD.st.attUp[id]=1; delete CLOUD.st.attDel[id]; clSaveState(); clearTimeout(CLOUD.pushT); CLOUD.pushT=setTimeout(clSync,1200); }
-function clQueueAttDel(id){ if(!clLive()) return; CLOUD.st.attDel[id]=1; delete CLOUD.st.attUp[id]; clSaveState(); }
+// fiches jointes aux recettes partagées en ligne (les miennes comme celles des autres)
+function clSharedAttIds(){ var s={}; try{ Object.keys(CLOUD.shared||{}).forEach(function(k){ var r=CLOUD.shared[k]; if(r&&!r.deleted&&r.data&&r.data.attachments) r.data.attachments.forEach(function(a){ if(a&&a.id) s[a.id]=1; }); }); }catch(e){} return s; }
+function clQueueAttDel(id){ if(!clLive()||clSharedAttIds()[id]) return; CLOUD.st.attDel[id]=1; delete CLOUD.st.attUp[id]; clSaveState(); }
 
 // ── Réseau ──
 function clFetch(path,opt){
@@ -242,7 +244,10 @@ function clPushAtt(){
         function(e){ if(e.net) throw e; console.warn('Document non envoyé',id,e); if(e.status===413||/trop gros/.test(e.message)){ delete st.attUp[id]; clSaveState(); toast('« '+m.name+' » : '+e.message,'err'); } else throw e; });
     });
   });
+  var inShare=clSharedAttIds();
   del.forEach(function(id){
+    // une fiche encore jointe à une recette partagée n'est jamais effacée du serveur
+    if(inShare[id]){ delete st.attDel[id]; clSaveState(); return; }
     p=p.then(function(){ return clFetch('/rest/v1/attachments?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}).then(function(){ delete st.attDel[id]; clSaveState(); }); });
   });
   return p;
@@ -268,7 +273,7 @@ function clPublish(){
   if(typeof shareExtraItems==='function') items=items.concat(shareExtraItems());
   items.forEach(function(it){
     var sid=clSharedId(it.id), snap; want[sid]=1;
-    try{ snap=it.snap(); }catch(e){ console.warn(e); return; }
+    try{ snap=it.snap(); }catch(e){ console.warn(e); if(e&&e.missingSub&&typeof toast==='function') toast(e.message,'info'); return; }
     var h=clHash(JSON.stringify(snap)+'|'+clMyName());
     if(st.pub[sid]!==h) rows.push({sid:sid,h:h,row:{id:sid,owner:clUid(),owner_name:clMyName(),data:snap,deleted:false}});
   });

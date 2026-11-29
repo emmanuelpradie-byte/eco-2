@@ -123,17 +123,38 @@ function saveRecipe(){
 }
 
 // ══ RECETTES PARTAGÉES ════════════════════════════════════════
-function shareSnapshot(r,depth,seen){
+// Sous-recette introuvable localement (supprimée, pas encore synchronisée…) :
+// on ne publie JAMAIS « ? » à sa place. On reprend la sous-recette déjà publiée
+// au même endroit (même position dans la recette). S'il n'y en a pas, on
+// interrompt l'instantané : la version en ligne reste telle quelle.
+function shPrevPublished(r){
+  try{
+    if(typeof CLOUD==='undefined'||!CLOUD.shared||typeof clSharedId!=='function') return null;
+    var row=CLOUD.shared[clSharedId(r.id)];
+    return row&&!row.deleted&&row.data&&row.data.items?row.data:null;
+  }catch(e){ return null; }
+}
+function shPrevSub(prev,i,it){
+  var p=prev&&prev.items&&prev.items[i];
+  if(!p||p.t!=='r'||!p.sub||!p.sub.name||p.sub.name==='?') return null;
+  return p.sub;
+}
+function shareSnapshot(r,depth,seen,prev){
   depth=depth||0; seen=seen||{}; seen[r.id]=1;
-  var items=(r.items||[]).map(function(it){
+  if(depth===0&&prev===undefined) prev=shPrevPublished(r);
+  var items=(r.items||[]).map(function(it,i){
     if(it.type==='ingredient'){
       var g=ingredients.find(function(x){ return x.id===it.refId; })||{};
       return {t:'i',qty:it.qty,unit:it.unit,n:g.name||'?',cat:g.cat||'',u:g.unit||'kg',price:g.price||0,buyPrice:g.buyPrice!=null?g.buyPrice:null,unitWeight:g.unitWeight||null,
         allergens:g.allergens||[],allergensSet:!!g.allergensSet};
     }
-    var s=recipes.find(function(x){ return x.id===it.refId; });
-    if(!s||seen[s.id]||depth>=4) return {t:'r',qty:it.qty,unit:it.unit||'x',sub:{name:s?s.name:'?',items:[]}};
-    return {t:'r',qty:it.qty,unit:it.unit||'x',sub:shareSnapshot(s,depth+1,Object.assign({},seen))};
+    var s=recipes.find(function(x){ return x.id===it.refId; }), ps=shPrevSub(prev,i,it);
+    if(!s){
+      if(ps) return {t:'r',qty:it.qty,unit:it.unit||'x',sub:JSON.parse(JSON.stringify(ps))};
+      var err=new Error('Sous-recette introuvable dans « '+r.name+' » : partage non mis à jour'); err.missingSub=true; throw err;
+    }
+    if(seen[s.id]||depth>=4) return {t:'r',qty:it.qty,unit:it.unit||'x',sub:(ps&&ps.name===s.name)?JSON.parse(JSON.stringify(ps)):{name:s.name,items:[]}};
+    return {t:'r',qty:it.qty,unit:it.unit||'x',sub:shareSnapshot(s,depth+1,Object.assign({},seen),ps||null)};
   });
   var flat=flatten(r.id), a=allergensOfFlat(flat);
   var o={name:r.name,cat:r.cat||'',image:r.image||'',notes:r.notes||'',items:items,weight:recWeight(r.id),cost:recCost(r.id),allergens:a.keys||[]};
