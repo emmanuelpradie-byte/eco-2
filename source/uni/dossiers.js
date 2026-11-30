@@ -212,13 +212,13 @@ buildRecList=function(){
   var box=document.getElementById('rec-list-m'); if(!box) return;
   var q=normTxt((document.getElementById('rec-mod-s')||{}).value||'').trim(), t=fbA('brec','tags'), a=fbA('brec','alg');
   var list=recipes.filter(function(r){
-    if(q&&normTxt(r.name+' '+(r.cat||'')+' '+(r.tags||[]).join(' ')).indexOf(q)<0) return false;
+    if(q&&!ecoMatchRec(r,q)) return false;
     if(!bpCatOk('rec',r)) return false;
     if(t.length&&!(r.tags||[]).some(function(g){ return t.indexOf(g)>=0; })) return false;
     if(a.length){ var k=recAlgKeys(r); if(a.some(function(x){ return k.indexOf(x)>=0; })) return false; }
     return true;
   });
-  bpSort('rec',list,function(r){ return recCost(r.id); });
+  bpSort('rec',list,function(r){ return recCost(r.id); }); list=ecoRank(list,q,'rec');
   fbRender('brec');
   box.innerHTML=list.length?bpGroup('rec',list,function(r){
     return '<div class="rpi'+(selRec&&selRec.id===r.id?' sel':'')+'" onclick="pickRec(\''+r.id+'\')"><div class="rpe">'+recThumb(r)+'</div><div><div class="rpn">'+esc(r.name)+'</div><div class="rpm">'+catDot(r.cat||'')+esc(r.cat||'')+' · '+fEur(recCost(r.id))+' TTC</div></div></div>';
@@ -228,13 +228,13 @@ filterIng=function(){
   var list0=document.getElementById('ing-list'), emp=document.getElementById('ing-empty'); if(!list0) return;
   var q=normTxt((document.getElementById('ing-s')||{}).value||'').trim(), sp=fbA('bing','sup'), a=fbA('bing','alg');
   var f=ingredients.filter(function(i){
-    if(q&&normTxt(i.name+' '+(i.cat||'')).indexOf(q)<0) return false;
+    if(q&&!ecoMatchIng(i,q)) return false;
     if(!bpCatOk('ing',i)) return false;
     if(sp.length){ var k=(typeof supById==='function'&&supById(i.supplierId))?i.supplierId:'__none__'; if(sp.indexOf(k)<0) return false; }
     if(a.length&&a.some(function(x){ return (i.allergens||[]).indexOf(x)>=0; })) return false;
     return true;
   });
-  bpSort('ing',f,function(i){ return i.price; });
+  bpSort('ing',f,function(i){ return i.price; }); f=ecoRank(f,q,'ing');
   fbRender('bing');
   if(!ingredients.length){ list0.innerHTML=''; emp.style.display='block'; return; }
   emp.style.display='none';

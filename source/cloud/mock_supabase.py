@@ -111,7 +111,14 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(401, {'code': 'PGRST301', 'message': 'JWT expired'})
             if p.startswith('/rest/v1/rpc/'):
                 fn = p.rsplit('/', 1)[1]; b = self.body() or {}
-                args = ', '.join('%s => %s' % (k, 'null' if v is None else (('true' if v else 'false') if isinstance(v, bool) else lit(v))) for k, v in b.items())
+                def arg(v):
+                    # comme PostgREST : objets → json, listes simples → tableau Postgres
+                    if v is None: return 'null'
+                    if isinstance(v, bool): return 'true' if v else 'false'
+                    if isinstance(v, dict) or (isinstance(v, list) and any(isinstance(x, (dict, list)) for x in v)): return lit(json.dumps(v))
+                    if isinstance(v, list): return lit('{' + ','.join('"%s"' % str(x).replace('"', '') for x in v) + '}')
+                    return lit(v)
+                args = ', '.join('%s => %s' % (k, arg(v)) for k, v in b.items())
                 if fn in SETOF: sql = "select coalesce(json_agg(x),'[]') from public.%s(%s) x" % (fn, args)
                 else: sql = "select coalesce(to_json(public.%s(%s))::text,'null')" % (fn, args)
                 out = run(sql, uid)

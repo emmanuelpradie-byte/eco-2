@@ -135,7 +135,7 @@ function addRecToOrder(recId,order,mult){
   return{added:added,merged:merged};
 }
 function prevRec(recId,order,mult){
-  return flatten(recId,mult).map(function(fi){
+  return (typeof ecoFlat==='function'?ecoFlat(recId,mult):flatten(recId,mult)).map(function(fi){
     var ing=ingredients.find(function(i){return i.id===fi.ingId;});
     var ex=order.items.find(function(oi){return oi.ingId===fi.ingId;});
     return{name:ing?ing.name:'?',qty:ex?rnd(ex.qty+fi.qty):fi.qty,status:ex?'merge':'new'};

@@ -17,7 +17,7 @@ function allRecTags(){
 function recFiltered(withLetter){
   var q=normTxt((document.getElementById('rec-srch')||{}).value||'').trim();
   var list=activeSub?recipes.filter(function(r){return r.sub===activeSub;}):(activeCat?recipes.filter(function(r){return r.cat===activeCat;}):recipes.slice());
-  if(q) list=list.filter(function(r){ return normTxt(r.name).indexOf(q)>=0||normTxt(r.cat).indexOf(q)>=0||(r.tags||[]).some(function(t){ return normTxt(t).indexOf(q)>=0; }); });
+  if(q) list=list.filter(function(r){ return ecoMatchRec(r,q); });
   if(RF.tags.length) list=list.filter(function(r){ return (r.tags||[]).some(function(t){ return RF.tags.indexOf(t)>=0; }); });
   if(RF.alg.length) list=list.filter(function(r){ var k=recAlgKeys(r); return !RF.alg.some(function(a){ return k.indexOf(a)>=0; }); });
   if(RF.ing.length) list=list.filter(function(r){ var s=recIngIds(r); return RF.ing.every(function(id){ return s[id]; }); });
@@ -29,6 +29,7 @@ function recFiltered(withLetter){
   else if(s==='old') list.sort(function(a,b){ return recDate(a).localeCompare(recDate(b)); });
   else if(s==='cheap'||s==='dear'){ var c={}; list.forEach(function(r){ c[r.id]=recCostOf(r); }); list.sort(function(a,b){ return s==='cheap'?c[a.id]-c[b.id]:c[b.id]-c[a.id]; }); }
   else list.sort(cmpN);
+  if(q&&s!=='za'&&s!=='new'&&s!=='old'&&s!=='cheap'&&s!=='dear') list=ecoRank(list,q,'rec');
   return list;
 }
 function rfActiveCount(){ return (activeCat||activeSub?1:0)+RF.alg.length+RF.tags.length+RF.ing.length+(RF.date?1:0)+(RF.letter?1:0)+(((document.getElementById('rec-srch')||{}).value||'').trim()?1:0); }

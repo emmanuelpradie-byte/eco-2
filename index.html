@@ -2242,6 +2242,55 @@ html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
 .m-foot .btn{white-space:normal;text-align:center;justify-content:center}
 @media (max-width:620px){ .m-foot .btn{flex:1 1 auto} }
 html.lay-mob .m-foot .btn{flex:1 1 auto}
+/* ══ Messagerie : fichiers et groupes ══ */
+.ch-av.grp{border-radius:12px}
+.ch-newg{margin-left:auto;flex:none}
+.ch-ginfo{margin-left:auto;flex:none}
+.ch-rh .ch-rt2{min-width:0}
+.ch-sys{display:flex;justify-content:center;margin:8px 0}
+.ch-sys span{font-size:11.5px;color:var(--i3);background:var(--alt);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;max-width:85%;text-align:center}
+.ch-imgs{display:grid;gap:4px;margin:4px 0;max-width:300px}
+.ch-imgs.n2,.ch-imgs.n3,.ch-imgs.n4{grid-template-columns:1fr 1fr}
+.ch-img{display:block;padding:0;border:0;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.14);cursor:zoom-in;aspect-ratio:4/3;min-height:90px}
+.ch-imgs.n1 .ch-img{aspect-ratio:auto;max-height:280px}
+.ch-img img{display:block;width:100%;height:100%;object-fit:cover}
+.ch-img.err{cursor:default}
+.ch-file .btn{flex:none;padding:0 9px}
+.ch-file .ch-fd svg,.ch-file .ch-fo svg{width:15px;height:15px}
+.ch-m.me .ch-att.ch-file .btn{display:inline-flex}
+.ch-pend{display:flex;flex-direction:column;gap:4px;margin:2px 0}
+.ch-pf{display:flex;align-items:center;gap:8px;background:var(--alt);border-radius:8px;padding:5px 8px;min-width:0}
+.ch-pf>img{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}
+.ch-pf>svg{width:20px;height:20px;flex:none}
+.ch-pf>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.ch-pf b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-pf small{font-size:11px;color:var(--i4)}
+.ch-menu{flex-wrap:wrap;gap:16px}
+.ch-seg{flex-wrap:wrap}
+.ch-pi small{color:var(--i4);font-weight:400}
+.chg-q{margin:6px 0 8px}
+.chg-users{max-height:46vh;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;padding:4px}
+.chg-u{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:9px;cursor:pointer;min-height:44px}
+.chg-u:hover{background:var(--alt)}
+.chg-u input{width:18px;height:18px;accent-color:var(--i);flex:none}
+.chg-info{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--i3);background:var(--alt);border-radius:10px;padding:8px 10px;margin-top:10px}
+.chg-info svg{width:16px;height:16px;flex:none;margin-top:1px}
+.chg-ck{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;cursor:pointer}
+.chg-ck input{width:18px;height:18px;accent-color:var(--i)}
+.chg-descr{font-size:13px;color:var(--i2);margin:0 0 4px}
+.chg-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--i3);margin:16px 0 6px}
+.chg-mem{display:flex;flex-direction:column}
+.chg-m{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);min-width:0;flex-wrap:wrap}
+.chg-m:first-child{border-top:0}
+.chg-mn{flex:1;min-width:120px;display:flex;flex-direction:column}
+.chg-mn b{font-size:13.5px;font-weight:600}
+.chg-mn small{font-size:11.5px;color:var(--i4)}
+.chg-mn small.chg-adm{color:var(--i);font-weight:600}
+.chg-ma{display:flex;gap:4px;flex-wrap:wrap}
+.chg-rm svg{width:15px;height:15px}
+.chg-leave{color:#b3261e}
+@media (max-width:820px){ .chg-ma{width:100%;justify-content:flex-end} }
+body.ch-nov14 .ch-newg,body.ch-nov14 .ch-menu .v14{display:none}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2277,8 +2326,9 @@ html.lay-mob .ck-r{grid-template-columns:34px minmax(0,1fr) 112px;grid-template-
 html.lay-mob .sel-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 html.lay-mob #tb-bc{font-size:clamp(15px,4.6vw,18px)}
 html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
+html.lay-mob .chg-ma{width:100%;justify-content:flex-end}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="fcddfaa674";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="80d760adbb";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -3057,7 +3107,7 @@ function addRecToOrder(recId,order,mult){
   return{added:added,merged:merged};
 }
 function prevRec(recId,order,mult){
-  return flatten(recId,mult).map(function(fi){
+  return (typeof ecoFlat==='function'?ecoFlat(recId,mult):flatten(recId,mult)).map(function(fi){
     var ing=ingredients.find(function(i){return i.id===fi.ingId;});
     var ex=order.items.find(function(oi){return oi.ingId===fi.ingId;});
     return{name:ing?ing.name:'?',qty:ex?rnd(ex.qty+fi.qty):fi.qty,status:ex?'merge':'new'};
@@ -5339,7 +5389,7 @@ function unpickRec(){
 }
 function refreshRecPrev(){
   if(!selRec||!curBon) return;
-  var flat=flatten(selRec.id,curMult), pv=prevRec(selRec.id,curBon,curMult);
+  var flat=ecoFlat(selRec.id,curMult), pv=prevRec(selRec.id,curBon,curMult);
   document.getElementById('rec-prev-w').style.display='block';
   var nOn=0, kgOn=0;
   document.getElementById('rec-prev-b').innerHTML=flat.map(function(fi,i){
@@ -5356,12 +5406,12 @@ function refreshRecPrev(){
 function recToggle(i,v){ if(v) delete recSkip[i]; else recSkip[i]=true; refreshRecPrev(); }
 function recInclAll(v){
   if(!selRec) return; recSkip={};
-  if(!v) flatten(selRec.id,curMult).forEach(function(_,i){ recSkip[i]=true; });
+  if(!v) ecoFlat(selRec.id,curMult).forEach(function(_,i){ recSkip[i]=true; });
   refreshRecPrev();
 }
 function confirmRec(){
   if(!selRec){ toast('Sélectionnez une recette','err'); return; }
-  var flat=flatten(selRec.id,curMult), keep=flat.filter(function(_,i){ return !recSkip[i]; });
+  var plan=ecoPlan([{id:selRec.id,m:curMult}]), flat=plan.flat, keep=flat.filter(function(_,i){ return !recSkip[i]; });
   if(!keep.length){ toast('Cochez au moins un ingrédient','err'); return; }
   var partial=keep.length<flat.length;
   keep.forEach(function(fi){
@@ -5371,6 +5421,7 @@ function confirmRec(){
     else curBon.items.push({id:uid(),ingId:fi.ingId,qty:fi.qty,cost:rnd(fi.qty*(ing?ing.price:0)),uses:[{n:fi.from,q:fi.qty}]});
   });
   if(!curBon.recipesUsed) curBon.recipesUsed=[];
+  if(!partial) ecoNoteSrc(curBon,[{id:selRec.id,m:curMult}],plan,false);
   var label=selRec.name+(partial?' (partiel)':'');
   if(curBon.recipesUsed.indexOf(selRec.name)<0&&curBon.recipesUsed.indexOf(label)<0) curBon.recipesUsed.push(label);
   addLog('Recette: '+selRec.name+' ×'+fQ(curMult)+(partial?' ('+keep.length+'/'+flat.length+' ingrédients)':''));
@@ -6391,11 +6442,12 @@ function attRemove(i){
 }
 function attOpenEd(i){ var a=REC_ED.att[i]; if(a) attOpen(a); }
 var ATT_URLS=[];
-function attOpen(a){
+// get : lecture du contenu (par défaut : documents des recettes) ; la messagerie passe le sien
+function attOpen(a,get){
   var t=document.getElementById('att-title'), b=document.getElementById('att-body'), f=document.getElementById('att-foot');
   t.textContent=a.name; b.innerHTML='<div class="att-load">'+ic('refresh')+' Chargement…</div>'; f.innerHTML='<button class="btn btn-ghost" onclick="attClose()">Fermer</button>';
   document.getElementById('m-att').classList.add('show');
-  attGet(a.id).then(function(d){ return fetch(d).then(function(r){ return r.blob(); }).then(function(bl){ return {d:d,bl:bl}; }); }).then(function(o){
+  (get||attGet)(a.id).then(function(d){ return fetch(d).then(function(r){ return r.blob(); }).then(function(bl){ return {d:d,bl:bl}; }); }).then(function(o){
     var url=URL.createObjectURL(o.bl); ATT_URLS.push(url);
     if(attIsPdf(a)) b.innerHTML=(isWide()?'<iframe class="att-pdf" src="'+url+'" title="'+esc(a.name)+'"></iframe>':'<div class="att-pdf-m">'+ic('pdf')+'<b>'+esc(a.name)+'</b><small>'+attSize(a.size)+'</small></div>');
     else b.innerHTML='<img class="att-img" src="'+url+'" alt="">';
@@ -8074,7 +8126,7 @@ function allRecTags(){
 function recFiltered(withLetter){
   var q=normTxt((document.getElementById('rec-srch')||{}).value||'').trim();
   var list=activeSub?recipes.filter(function(r){return r.sub===activeSub;}):(activeCat?recipes.filter(function(r){return r.cat===activeCat;}):recipes.slice());
-  if(q) list=list.filter(function(r){ return normTxt(r.name).indexOf(q)>=0||normTxt(r.cat).indexOf(q)>=0||(r.tags||[]).some(function(t){ return normTxt(t).indexOf(q)>=0; }); });
+  if(q) list=list.filter(function(r){ return ecoMatchRec(r,q); });
   if(RF.tags.length) list=list.filter(function(r){ return (r.tags||[]).some(function(t){ return RF.tags.indexOf(t)>=0; }); });
   if(RF.alg.length) list=list.filter(function(r){ var k=recAlgKeys(r); return !RF.alg.some(function(a){ return k.indexOf(a)>=0; }); });
   if(RF.ing.length) list=list.filter(function(r){ var s=recIngIds(r); return RF.ing.every(function(id){ return s[id]; }); });
@@ -8086,6 +8138,7 @@ function recFiltered(withLetter){
   else if(s==='old') list.sort(function(a,b){ return recDate(a).localeCompare(recDate(b)); });
   else if(s==='cheap'||s==='dear'){ var c={}; list.forEach(function(r){ c[r.id]=recCostOf(r); }); list.sort(function(a,b){ return s==='cheap'?c[a.id]-c[b.id]:c[b.id]-c[a.id]; }); }
   else list.sort(cmpN);
+  if(q&&s!=='za'&&s!=='new'&&s!=='old'&&s!=='cheap'&&s!=='dear') list=ecoRank(list,q,'rec');
   return list;
 }
 function rfActiveCount(){ return (activeCat||activeSub?1:0)+RF.alg.length+RF.tags.length+RF.ing.length+(RF.date?1:0)+(RF.letter?1:0)+(((document.getElementById('rec-srch')||{}).value||'').trim()?1:0); }
@@ -9448,13 +9501,13 @@ buildRecList=function(){
   var box=document.getElementById('rec-list-m'); if(!box) return;
   var q=normTxt((document.getElementById('rec-mod-s')||{}).value||'').trim(), t=fbA('brec','tags'), a=fbA('brec','alg');
   var list=recipes.filter(function(r){
-    if(q&&normTxt(r.name+' '+(r.cat||'')+' '+(r.tags||[]).join(' ')).indexOf(q)<0) return false;
+    if(q&&!ecoMatchRec(r,q)) return false;
     if(!bpCatOk('rec',r)) return false;
     if(t.length&&!(r.tags||[]).some(function(g){ return t.indexOf(g)>=0; })) return false;
     if(a.length){ var k=recAlgKeys(r); if(a.some(function(x){ return k.indexOf(x)>=0; })) return false; }
     return true;
   });
-  bpSort('rec',list,function(r){ return recCost(r.id); });
+  bpSort('rec',list,function(r){ return recCost(r.id); }); list=ecoRank(list,q,'rec');
   fbRender('brec');
   box.innerHTML=list.length?bpGroup('rec',list,function(r){
     return '<div class="rpi'+(selRec&&selRec.id===r.id?' sel':'')+'" onclick="pickRec(\''+r.id+'\')"><div class="rpe">'+recThumb(r)+'</div><div><div class="rpn">'+esc(r.name)+'</div><div class="rpm">'+catDot(r.cat||'')+esc(r.cat||'')+' · '+fEur(recCost(r.id))+' TTC</div></div></div>';
@@ -9464,13 +9517,13 @@ filterIng=function(){
   var list0=document.getElementById('ing-list'), emp=document.getElementById('ing-empty'); if(!list0) return;
   var q=normTxt((document.getElementById('ing-s')||{}).value||'').trim(), sp=fbA('bing','sup'), a=fbA('bing','alg');
   var f=ingredients.filter(function(i){
-    if(q&&normTxt(i.name+' '+(i.cat||'')).indexOf(q)<0) return false;
+    if(q&&!ecoMatchIng(i,q)) return false;
     if(!bpCatOk('ing',i)) return false;
     if(sp.length){ var k=(typeof supById==='function'&&supById(i.supplierId))?i.supplierId:'__none__'; if(sp.indexOf(k)<0) return false; }
     if(a.length&&a.some(function(x){ return (i.allergens||[]).indexOf(x)>=0; })) return false;
     return true;
   });
-  bpSort('ing',f,function(i){ return i.price; });
+  bpSort('ing',f,function(i){ return i.price; }); f=ecoRank(f,q,'ing');
   fbRender('bing');
   if(!ingredients.length){ list0.innerHTML=''; emp.style.display='block'; return; }
   emp.style.display='none';
@@ -10396,7 +10449,7 @@ function bkListHTML(b){
       return '<div class="bk-sel'+(op?' open':'')+'" data-id="'+r.id+'"><div class="bk-th">'+(typeof recThumb==='function'?recThumb(r):'')+'</div>'+
         '<button type="button" class="bk-nm" onclick="bkInl(\''+r.id+'\')" title="Modifier les ingrédients dans le livre" aria-expanded="'+op+'"><b>'+esc(r.name)+(bkGone(r.id)?' <span class="bk-gone" title="Supprimée de ton carnet : elle reste dans ce livre">'+ic('info')+' supprimée du carnet</span>':'')+'</b><small>'+bkRowSmall(b,o.it,r)+'</small></button>'+
         '<button type="button" class="bk-x bk-chev" aria-label="Ingrédients de '+esc(r.name)+'" title="Ingrédients" onclick="bkInl(\''+r.id+'\')">'+ic(op?'chev-up':'chev-down')+'</button>'+
-        '<label class="bk-m" title="Multiplicateur de la recette">×<input type="text" inputmode="decimal" value="'+esc(String(o.it.m).replace('.',','))+'" aria-label="Multiplicateur de '+esc(r.name)+'" onchange="bkMult(\''+r.id+'\',this.value);renderLivre(true)"></label>'+
+        '<label class="bk-m" title="Nombre de réalisations (toutes les quantités, sous-recettes comprises, sont multipliées)">×<input type="text" inputmode="decimal" value="'+esc(String(o.it.m).replace('.',','))+'" aria-label="Nombre de réalisations de '+esc(r.name)+'" onchange="bkMult(\''+r.id+'\',this.value);renderLivre(true)"></label>'+
         '<button type="button" class="bk-x bk-ed" aria-label="Adapter '+esc(r.name)+'" title="Modifier les ingrédients et le procédé pour le livre" onclick="bkEdit(\''+r.id+'\')">'+ic('edit')+'</button>'+
         '<button type="button" class="bk-x" aria-label="Retirer '+esc(r.name)+'" title="Retirer du livre" onclick="bkToggle(\''+r.id+'\')">'+ic('x')+'</button></div>'+
         (op?'<div class="bk-inl" id="bki-'+r.id+'">'+bkiHTML(b,r.id)+'</div>':'');
@@ -10456,7 +10509,7 @@ function bkiHTML(b,id){
       '<div class="iu">kg</div><button type="button" class="idel" onclick="bkiDel('+J+','+i+')" aria-label="Retirer">'+ic('x')+'</button></div>';
   }).join('');
   return '<div class="ilist">'+(rows?'<div class="ihd"><span>Composant</span><span style="text-align:right">Qté</span><span>Unt</span><span></span></div>'+rows:'<div class="re-empty-t">Aucun ingrédient : ajoute-en avec la recherche ci-dessous.</div>')+'</div>'+
-    '<div class="bke-add"><label class="cn-srch bp-srch"><input id="bki-q-'+id+'" type="search" placeholder="Ajouter un ingrédient ou une sous-recette…" oninput="bkiSug('+J+',this.value)" autocomplete="off">'+ic('search')+'</label><div id="bki-sug-'+id+'" class="bke-sug"></div></div>'+
+    '<div class="bke-add"><label class="cn-srch bp-srch"><input id="bki-q-'+id+'" type="search" placeholder="Ajouter un ingrédient ou une sous-recette…" oninput="bkiSug('+J+',this.value)" autocomplete="off">'+ic('search')+'</label><button type="button" class="btn btn-ghost btn-sm eco-cat" onclick="ecoPickIngFor(\'book\','+J+')" title="Choisir dans le catalogue, avec les mêmes filtres que pour un bon">'+ic('box')+' Catalogue</button><div id="bki-sug-'+id+'" class="bke-sug"></div></div>'+
     '<div class="bk-inl-f"><div class="bke-tot" id="bki-tot-'+id+'">'+bkiTotHTML(id)+'</div><div class="bk-inl-a">'+
       (it&&it.ov?'<button type="button" class="btn btn-ghost btn-sm" onclick="bkiReset('+J+')">'+ic('refresh')+' Recette d’origine</button>':'')+
       '<button type="button" class="btn btn-ghost btn-sm" onclick="bkEdit('+J+')">'+ic('edit')+' Procédé</button></div></div>';
@@ -10468,9 +10521,7 @@ function bkiDel(id,i){ var l=bkiItems(id); var x=l.splice(i,1)[0]; if(!x) return
 function bkiSug(id,v){
   var el=document.getElementById('bki-sug-'+id); if(!el) return; var q=normTxt(v||'').trim();
   if(!q){ el.innerHTML=''; return; }
-  var w=q.split(/\s+/), ok=function(t){ t=normTxt(t); return w.every(function(x){ return t.indexOf(x)>=0; }); };
-  var ings=ingredients.filter(function(g){ return ok(g.name+' '+(g.cat||'')); }).slice(0,8);
-  var recs=recipes.filter(function(r){ return r.id!==id&&ok(r.name); }).slice(0,5);
+  var ings=ecoFindIngs(v,8), recs=ecoFindRecs(v,5,id);
   el.innerHTML=ings.map(function(g){ return '<button type="button" onclick="bkiAdd(\''+id+'\',\'ingredient\',\''+g.id+'\')">'+ic('box')+'<span>'+esc(g.name)+'</span><small>Ingrédient</small></button>'; }).join('')+
     recs.map(function(r){ return '<button type="button" onclick="bkiAdd(\''+id+'\',\'recipe\',\''+r.id+'\')">'+ic('sub')+'<span>'+esc(r.name)+'</span><small>Sous-recette</small></button>'; }).join('')||'<div class="pk-none">Rien trouvé</div>';
 }
@@ -10525,6 +10576,7 @@ function bkSide(){
       '<div class="be-rr tt"><span>Total</span><b>'+(b.items.length+Math.max(0,subs))+' fiche'+((b.items.length+subs)>1?'s':'')+'</b></div>'
       :'<div class="re-hint">Aucune recette pour l’instant.</div>')+'</div></details>'+
     '<details class="re-sec" open><summary>Exporter '+ic('chev-down')+'</summary><div class="be-acts">'+
+      (b.items.length?'<button class="re-add pri" onclick="bkMakeBon()"><span>Générer le bon d’économat</span>'+ic('bon')+'</button>':'')+
       '<button class="re-add" onclick="bookBuild()"><span>PDF du livre</span>'+ic('pdf')+'</button>'+
       '<button class="re-add" onclick="bkTab(\'prev\')"><span>Aperçu</span>'+ic('eye')+'</button>'+
       (b.items.length?'<button class="re-add" onclick="bkClear()"><span>Vider le livre</span>'+ic('trash')+'</button>':'')+
@@ -10617,8 +10669,7 @@ function bkeDel(i){ BKE.items.splice(i,1); bkeRender(); }
 function bkeSug(){
   var el=document.getElementById('bke-sug'); if(!el) return; var q=normTxt(BKE.q||'');
   if(!q){ el.innerHTML=''; return; }
-  var ings=ingredients.filter(function(g){ return normTxt(g.name).indexOf(q)>=0; }).slice(0,8);
-  var recs=recipes.filter(function(r){ return r.id!==BKE.id&&normTxt(r.name).indexOf(q)>=0; }).slice(0,5);
+  var ings=ecoFindIngs(BKE.q,8), recs=ecoFindRecs(BKE.q,5,BKE.id);
   el.innerHTML=ings.map(function(g){ return '<button type="button" onclick="bkeAdd(\'ingredient\',\''+g.id+'\')">'+ic('box')+'<span>'+esc(g.name)+'</span><small>Ingrédient</small></button>'; }).join('')+
     recs.map(function(r){ return '<button type="button" onclick="bkeAdd(\'recipe\',\''+r.id+'\')">'+ic('sub')+'<span>'+esc(r.name)+'</span><small>Sous-recette</small></button>'; }).join('')||'<div class="pk-none">Rien trouvé</div>';
 }
@@ -10829,7 +10880,7 @@ function bkNav(){
 // Données : Supabase (fonctions chat_* du fichier supabase-update-v9.sql).
 // Pas de temps réel : la conversation ouverte se rafraîchit toutes les 4 s,
 // les pastilles toutes les 30 s.
-var CHAT={ch:'general',users:[],threads:[],msgs:{},seen:{},att:null,pick:null,pq:'',open:false,err:'',loaded:false,busy:false,tick:0,
+var CHAT={ch:'general',users:[],groups:[],files:[],fc:{},threads:[],msgs:{},seen:{},att:null,pick:null,pq:'',open:false,err:'',loaded:false,busy:false,tick:0,
   reply:null,drafts:{},sel:null,emoji:false,lq:'',newN:0};
 try{ CHAT.seen=JSON.parse(LS.getItem('v4_chat_seen')||'{}')||{}; }catch(e){}
 var CH_EMO=['😀','😂','🥹','😍','😘','😎','🤔','😅','🙏','👍','👏','🙌','💪','🔥','✨','🎉','❤️','🥐','🥖','🍞','🥨','🧁','🍰','🎂','🍪','🍫','🥚','🧈','🌾','☕','👨‍🍳','👩‍🍳','⏰','📦','✅','❌','⚠️','👀','😴','🤝'];
@@ -10839,7 +10890,7 @@ function chSaveSeen(){ try{ LS.setItem('v4_chat_seen',JSON.stringify(CHAT.seen))
 function chDm(other){ var a=String(chMe()), b=String(other); return 'dm:'+(a<b?a+':'+b:b+':'+a); }
 function chOther(ch){ var p=String(ch).split(':'); return p[1]===String(chMe())?p[2]:p[1]; }
 function chUser(id){ return CHAT.users.find(function(u){ return u.id===id; }); }
-function chTitle(ch){ if(ch==='general') return 'Salon général'; var u=chUser(chOther(ch)); return u?u.name:'Conversation'; }
+function chTitle(ch){ if(ch==='general') return 'Salon général'; if(chIsGrp(ch)){ var g=chGroup(ch); return g?g.name:'Groupe'; } var u=chUser(chOther(ch)); return u?u.name:'Conversation'; }
 function chHue(s){ var h=0; String(s||'?').split('').forEach(function(c){ h=(h*31+c.charCodeAt(0))%360; }); return h; }
 function chAv(name,cls,general){
   return '<span class="ch-av '+(cls||'')+'" style="background:'+(general?'var(--i)':'hsl('+chHue(name)+' 38% 42%)')+'">'+(general?ic('users'):esc((name||'?').trim().charAt(0).toUpperCase()))+'</span>';
@@ -10863,7 +10914,7 @@ function chNav(){
   if(!on) chBadge();
 }
 function chLoadBase(){
-  return Promise.all([clRpc('chat_users',{}),clRpc('chat_threads',{})]).then(function(r){
+  return Promise.all([clRpc('chat_users',{}),clRpc('chat_threads',{}),chLoadGroups()]).then(function(r){
     CHAT.users=r[0]||[]; CHAT.threads=r[1]||[]; CHAT.err=''; CHAT.loaded=true; chBadge();
   });
 }
@@ -10879,11 +10930,11 @@ function chFetch(first){
     var last=chLast(ch); if(last){ CHAT.seen[ch]=last; chSaveSeen(); }
     if(CUR==='chat'&&CHAT.ch===ch&&(first||rows.length)){ chRenderThread(first,fresh); }
     if(rows.length||first) return clRpc('chat_threads',{}).then(function(t){ CHAT.threads=t||[]; chBadge(); if(CUR==='chat') chRenderList(); });
-  }).catch(function(e){ CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
+  }).catch(function(e){ if(chIsGrp(ch)&&/inaccessible/i.test((e&&e.message)||'')){ chLostGroup(ch); return; } CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
 }
 function chOpen(ch){
   var i=document.getElementById('ch-in'); if(i) CHAT.drafts[CHAT.ch]=i.value;
-  CHAT.ch=ch; CHAT.open=true; CHAT.att=null; CHAT.pick=null; CHAT.reply=null; CHAT.sel=null; CHAT.emoji=false; CHAT.newN=0; chRender();
+  CHAT.ch=ch; CHAT.open=true; CHAT.att=null; CHAT.files=[]; CHAT.pick=null; CHAT.reply=null; CHAT.sel=null; CHAT.emoji=false; CHAT.newN=0; chRender();
   var n=document.getElementById('ch-in'); if(n&&CHAT.drafts[ch]){ n.value=CHAT.drafts[ch]; chGrow(n); }
   CHAT.busy=false; chFetch(true);
 }
@@ -10905,17 +10956,20 @@ function chDay(iso){
 function chText(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,'<br>'); }
 function chAttachHTML(m){
   var a=m.attach; if(!a) return '';
+  var fh=(a.files&&a.files.length)?chFilesHTML(m):'';
+  if(a.t==='bon') return chBonHTML(m)+fh;
+  if(a.t==='files'||(!a.t&&fh)) return fh;
   if(a.t==='rec'){
     var d=a.data||{}, mine=m.author===chMe(), has=recipes.some(function(r){ return normTxt(r.name)===normTxt(a.name||d.name); });
     return '<div class="ch-att">'+ic('book')+'<div class="ch-att-t"><b>'+esc(a.name||d.name||'Recette')+'</b><small>Recette'+(d.cat?' · '+esc(d.cat):'')+'</small></div>'+
-      (mine?'':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeRec('+m.id+')">'+(has?'Copier à nouveau':'Copier')+'</button>')+'</div>';
+      (mine?'':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeRec('+m.id+')">'+(has?'Copier à nouveau':'Copier')+'</button>')+'</div>'+fh;
   }
   if(a.t==='ing'){
     var g=a.ing||{}, mine2=m.author===chMe(), has2=ingredients.some(function(i){ return normTxt(i.name)===normTxt(g.name); });
     return '<div class="ch-att">'+ic('box')+'<div class="ch-att-t"><b>'+esc(g.name||'Ingrédient')+'</b><small>Ingrédient'+(g.cat?' · '+esc(g.cat):'')+(g.price?' · '+fEur(g.price)+'/'+esc(g.unit||'kg'):'')+'</small></div>'+
-      (mine2?'':(has2?'<span class="ch-has">'+ic('check')+' Au catalogue</span>':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeIng('+m.id+')">Ajouter</button>'))+'</div>';
+      (mine2?'':(has2?'<span class="ch-has">'+ic('check')+' Au catalogue</span>':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeIng('+m.id+')">Ajouter</button>'))+'</div>'+fh;
   }
-  return '';
+  return fh;
 }
 function chPreview(t,me){
   if(!t) return '';
@@ -10940,7 +10994,11 @@ function chRenderList(){
   // Recherche : les autres comptes pour démarrer une nouvelle discussion
   var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&normTxt(d.u.name).indexOf(q)>=0; }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
   var showGen=!q||normTxt('salon général').indexOf(q)>=0;
+  var grs=(CHAT.groups||[]).map(function(g){ return {g:g,ch:'grp:'+g.id,t:tmap['grp:'+g.id]}; })
+    .filter(function(d){ return !q||normTxt(d.g.name).indexOf(q)>=0; })
+    .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.g.name.localeCompare(b.g.name,'fr'); });
   el.innerHTML=(showGen?row('general','Salon général',true):'')+
+    (grs.length?'<div class="ch-sec">Groupes privés</div>'+grs.map(function(d){ return row(d.ch,d.g.name,false).replace('class="ch-av ','class="ch-av grp '); }).join(''):'')+
     (dms.length?'<div class="ch-sec">Discussions</div>'+dms.map(function(d){ return row(d.ch,d.u.name,false); }).join(''):'')+
     (others.length?'<div class="ch-sec">Nouvelle discussion</div>'+others.map(function(d){ return row(d.ch,d.u.name,false); }).join(''):'')+
     (q&&!dms.length&&!others.length&&!showGen?'<div class="ch-none">Personne ne correspond à « '+esc(CHAT.lq)+' ».</div>':'')+
@@ -10953,17 +11011,18 @@ function chRenderThread(scrollEnd,fresh){
   el.innerHTML=arr.length?arr.map(function(m){
     var mine=m.author===me, day=chDay(m.at), h='';
     if(day!==lastDay){ h+='<div class="ch-day"><span>'+esc(day)+'</span></div>'; lastDay=day; prev=null; }
+    if(m.attach&&m.attach.t==='sys'){ prev=null; return h+'<div class="ch-sys" id="chm-'+m.id+'"><span>'+esc(m.body)+'</span></div>'; }
     var grp=prev&&prev.author===m.author; prev=m;
     var rp=m.attach&&m.attach.reply, sel=CHAT.sel===m.id;
     h+='<div class="ch-m'+(mine?' me':'')+(grp?' grp':'')+(sel?' sel':'')+'" id="chm-'+m.id+'" onclick="chSel('+m.id+')">'+
-      (!mine&&!grp&&CHAT.ch==='general'?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(m.name||'—')+'</div>':'')+
+      (!mine&&!grp&&(CHAT.ch==='general'||chIsGrp(CHAT.ch))?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(m.name||'—')+'</div>':'')+
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
       (sel?'<div class="ch-act"><button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>'+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
-  }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie une recette ou un ingrédient avec le bouton +.</small></div>';
+  }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';
   if(scrollEnd===true||nearEnd){ el.scrollTop=el.scrollHeight; CHAT.newN=0; }
   else if(fresh) CHAT.newN+=fresh;
   chDownBtn();
@@ -10996,15 +11055,16 @@ function chRender(){
   var inp=document.getElementById('ch-in'), draft=inp?inp.value:(CHAT.drafts[CHAT.ch]||'');
   var gen=CHAT.ch==='general';
   w.innerHTML='<div class="ch'+(CHAT.open?' open':'')+'">'+
-    '<div class="ch-l"><div class="ch-lh"><span>Discussions</span></div>'+
+    '<div class="ch-l"><div class="ch-lh"><span>Discussions</span><button type="button" class="btn btn-ghost btn-sm ch-newg" onclick="chGrpNew()">'+ic('plus')+' Groupe</button></div>'+
     '<label class="ch-ls-q">'+ic('search')+'<input type="search" placeholder="Rechercher ou démarrer une discussion…" value="'+esc(CHAT.lq)+'" oninput="chLq(this.value)" aria-label="Rechercher une personne"></label>'+
     '<div id="ch-list" class="ch-ls"></div></div>'+
-    '<div class="ch-r"><div class="ch-rh"><button type="button" class="icbtn ch-back" aria-label="Retour aux discussions" onclick="chBack()">'+ic('chev-left')+'</button>'+chAv(chTitle(CHAT.ch),'sm',gen)+'<div class="ch-rt2"><b>'+esc(chTitle(CHAT.ch))+'</b><small>'+(gen?'Visible par tous les comptes':'Conversation privée')+'</small></div></div>'+
+    '<div class="ch-r"><div class="ch-rh"><button type="button" class="icbtn ch-back" aria-label="Retour aux discussions" onclick="chBack()">'+ic('chev-left')+'</button>'+chAv(chTitle(CHAT.ch),'sm'+(chIsGrp(CHAT.ch)?' grp':''),gen)+'<div class="ch-rt2"><b>'+esc(chTitle(CHAT.ch))+'</b><small>'+(gen?'Visible par tous les comptes':(chIsGrp(CHAT.ch)?chGroupSub(CHAT.ch):'Conversation privée'))+'</small></div>'+(chIsGrp(CHAT.ch)?'<button type="button" class="icbtn ch-ginfo" aria-label="Infos du groupe" title="Membres et réglages du groupe" onclick="chGrpOpen()">'+ic('users')+'</button>':'')+'</div>'+
     '<div class="ch-wall"><div id="ch-msgs" class="ch-ms" aria-live="polite" onscroll="chDownBtn()"></div><button type="button" id="ch-down" class="ch-down" aria-label="Aller aux derniers messages" onclick="chToEnd()" style="display:none"></button></div>'+
     '<div id="ch-pick" class="ch-pick"></div>'+
     '<div id="ch-emo" class="ch-emo"></div>'+
     '<div id="ch-att" class="ch-attbar"></div>'+
-    '<div class="ch-comp"><button type="button" class="ch-ib" aria-label="Joindre une recette ou un ingrédient" onclick="chPickToggle()">'+ic('plus')+'</button>'+
+    '<input type="file" id="ch-file" multiple style="display:none" accept="'+CH_ACCEPT+'" onchange="chFilesAdd(this.files);this.value=\'\'">'+
+    '<div class="ch-comp"><button type="button" class="ch-ib" aria-label="Joindre un fichier, une recette, un bon ou un ingrédient" onclick="chPickToggle()">'+ic('plus')+'</button>'+
     '<div class="ch-pill"><button type="button" class="ch-emb" aria-label="Emojis" onclick="chEmoToggle()">🙂</button>'+
     '<textarea id="ch-in" rows="1" placeholder="Message" aria-label="Message" onkeydown="chKey(event)" oninput="chGrow(this)"></textarea></div>'+
     '<button type="button" class="ch-send" aria-label="Envoyer" onclick="chSend()">'+ic('send')+'</button></div></div></div>';
@@ -11036,13 +11096,17 @@ function chRenderPick(keepFocus){
   if(!CHAT.pick){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='block';
   if(CHAT.pick==='menu'){
-    el.innerHTML='<div class="ch-menu"><button type="button" onclick="chPickTab(\'rec\')"><span class="ch-mi" style="background:#2f7d5b">'+ic('book')+'</span>Recette</button>'+
+    el.innerHTML='<div class="ch-menu"><button type="button" class="v14" onclick="chFilePick()"><span class="ch-mi" style="background:#2a6fb0">'+ic('clip')+'</span>Fichiers</button>'+
+      '<button type="button" onclick="chPickTab(\'rec\')"><span class="ch-mi" style="background:#2f7d5b">'+ic('book')+'</span>Recette</button>'+
+      '<button type="button" onclick="chPickTab(\'bon\')"><span class="ch-mi" style="background:#7a4fa0">'+ic('bon')+'</span>Bon</button>'+
+      '<button type="button" class="v14" onclick="chPickTab(\'doc\')"><span class="ch-mi" style="background:#a0453a">'+ic('pdf')+'</span>Document</button>'+
       '<button type="button" onclick="chPickTab(\'ing\')"><span class="ch-mi" style="background:#b2702e">'+ic('box')+'</span>Ingrédient</button></div>'; return;
   }
+  if(CHAT.pick==='bon'||CHAT.pick==='doc') return chRenderPick2(el,keepFocus);
   var q=normTxt(CHAT.pq||''), rec=CHAT.pick==='rec';
   var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||normTxt(x.name).indexOf(q)>=0; })
     .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }).slice(0,60);
-  el.innerHTML='<div class="seg"><button type="button" class="'+(rec?'on':'')+'" onclick="chPickTab(\'rec\')">Recette</button><button type="button" class="'+(rec?'':'on')+'" onclick="chPickTab(\'ing\')">Ingrédient</button></div>'+
+  el.innerHTML=chPickSeg()+
     '<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
     '<div class="ch-pl">'+(list.length?list.map(function(x){ return '<button type="button" class="ch-pi" onclick="chAttach(\''+(rec?'rec':'ing')+'\',\''+x.id+'\')">'+ic(rec?'book':'box')+'<span>'+esc(x.name)+'</span></button>'; }).join(''):'<div class="ch-none">Rien trouvé.</div>')+'</div>';
   if(keepFocus){ var i=document.getElementById('ch-pq'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } }
@@ -11064,20 +11128,25 @@ function chAttach(t,id){
   var i=document.getElementById('ch-in'); if(i) i.focus();
 }
 function chRenderAtt(){
-  var el=document.getElementById('ch-att'); if(!el) return; var a=CHAT.att, r=CHAT.reply;
-  if(!a&&!r){ el.style.display='none'; el.innerHTML=''; return; }
+  var el=document.getElementById('ch-att'); if(!el) return; var a=CHAT.att, r=CHAT.reply, fl=CHAT.files||[];
+  if(!a&&!r&&!fl.length){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='block';
   el.innerHTML=(r?'<div class="ch-ab"><span class="ch-abq"><b>Réponse à '+esc(r.name||'')+'</b><span>'+esc(r.text||'')+'</span></span><button type="button" class="ch-del" aria-label="Annuler la réponse" onclick="CHAT.reply=null;chRenderAtt()">'+ic('x')+'</button></div>':'')+
-    (a?'<div class="ch-ab">'+ic(a.t==='rec'?'book':'box')+'<span class="ch-abq"><b>'+esc(a.t==='rec'?a.name:a.ing.name)+'</b><span>'+(a.t==='rec'?'Recette jointe':'Ingrédient joint')+'</span></span><button type="button" class="ch-del" aria-label="Retirer la pièce jointe" onclick="CHAT.att=null;chRenderAtt()">'+ic('x')+'</button></div>':'');
+    (a?'<div class="ch-ab">'+ic(a.t==='rec'?'book':(a.t==='bon'?'bon':'box'))+'<span class="ch-abq"><b>'+esc(a.t==='ing'?a.ing.name:a.name)+'</b><span>'+(a.t==='rec'?'Recette jointe':(a.t==='bon'?'Bon d’économat joint':'Ingrédient joint'))+'</span></span><button type="button" class="ch-del" aria-label="Retirer la pièce jointe" onclick="CHAT.att=null;chRenderAtt()">'+ic('x')+'</button></div>':'')+
+    chPendingHTML();
 }
 
 // ── envoi / suppression ──
 function chSend(){
-  var i=document.getElementById('ch-in'); if(!i) return; var body=i.value.trim(), a=CHAT.att, rp=CHAT.reply, ch=CHAT.ch;
-  if(!body&&!a) return;
+  var i=document.getElementById('ch-in'); if(!i) return; var body=i.value.trim(), a=CHAT.att, rp=CHAT.reply, ch=CHAT.ch, fl=(CHAT.files||[]).slice();
+  if(!body&&!a&&!fl.length) return;
   var att=a?Object.assign({},a):null; if(rp){ att=att||{}; att.reply=rp; }
   var btn=document.querySelector('.ch-send'); if(btn) btn.disabled=true;
-  clRpc('chat_send',{p_channel:ch,p_body:body,p_attach:att}).then(function(m){
+  chUploadAll(ch,fl).then(function(metas){
+    if(metas.length){ att=att||{t:'files'}; att.files=metas; }
+    return clRpc('chat_send',{p_channel:ch,p_body:body,p_attach:att});
+  }).then(function(m){
+    CHAT.files=[];
     var cur=CHAT.msgs[ch]||(CHAT.msgs[ch]=[]); if(m&&!cur.some(function(x){ return x.id===m.id; })) cur.push(m);
     if(m){ CHAT.seen[ch]=m.id; chSaveSeen(); }
     CHAT.att=null; CHAT.reply=null; CHAT.emoji=false; CHAT.drafts[ch]=''; i.value=''; chGrow(i); chRenderAtt(); chRenderEmo();
@@ -11086,7 +11155,7 @@ function chSend(){
   }).catch(function(e){ toast(chErr(e),'err'); }).then(function(){ if(btn) btn.disabled=false; });
 }
 function chDelete(id){
-  if(!confirm('Supprimer ce message ?')) return;
+  if(!confirm('Supprimer ce message'+(((chMsg(id)||{}).attach||{}).files?' et ses fichiers':'')+' ?')) return;
   clRpc('chat_delete',{p_id:id}).then(function(){
     var cur=CHAT.msgs[CHAT.ch]||[]; CHAT.msgs[CHAT.ch]=cur.filter(function(m){ return m.id!==id; }); CHAT.sel=null; chRenderThread(false);
   }).catch(function(e){ toast(chErr(e),'err'); });
@@ -11140,6 +11209,249 @@ function chInit(){
     }catch(e){}
   },4000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',chNav); else chNav();
+})();
+
+// ══ MESSAGERIE : FICHIERS JOINTS ET GROUPES PRIVÉS ═════════════
+// Les fichiers sont envoyés sur le serveur (chat_file_put) dans la conversation
+// où ils sont postés ; on ne peut les relire (chat_file_get) que si l'on a
+// accès à cette conversation. Groupes : « grp:<id> », membres et rôles gardés
+// par le serveur (supabase-update-v14.sql). Une personne retirée d'un groupe
+// n'accède plus ni aux messages ni aux fichiers.
+var CH_EXT=['pdf','jpg','jpeg','png','webp','gif','heic','heif','bmp','svg','doc','docx','odt','rtf','txt','md','csv','xls','xlsx','xlsm','ods','ppt','pptx','odp','key','pages','numbers','zip','7z','rar','json','xml'];
+var CH_ACCEPT=CH_EXT.map(function(e){ return '.'+e; }).join(',')+',image/*';
+var CH_MAXF=10*1024*1024, CH_MAXN=10;
+function chIsGrp(ch){ return /^grp:/.test(String(ch||'')); }
+function chGroup(ch){ var id=String(ch).slice(4); return (CHAT.groups||[]).find(function(g){ return g.id===id; }); }
+function chGroupSub(ch){ var g=chGroup(ch); var n=g&&g.members?g.members.length:0; return 'Groupe privé · '+n+' membre'+(n>1?'s':''); }
+// sans la mise à jour v14 du serveur : groupes et fichiers masqués, le reste marche comme avant
+function chV14(on){ CHAT.v14=on; document.body.classList.toggle('ch-nov14',!on); }
+function chLoadGroups(){ return clRpc('chat_groups_mine',{}).then(function(g){ chV14(true); CHAT.groups=g||[]; return CHAT.groups; },function(e){ if(/chat_groups_mine|function|schema cache|404/i.test((e&&e.message)||'')) chV14(false); CHAT.groups=[]; return []; }); }
+function chLostGroup(ch){
+  CHAT.busy=false; delete CHAT.msgs[ch];
+  chLoadGroups().then(function(){ if(CHAT.ch===ch){ CHAT.open=false; CHAT.ch='general'; } toast('Tu ne fais plus partie de ce groupe','info'); if(CUR==='chat') chRender(); });
+}
+function chExt(n){ var m=/\.([a-z0-9]+)$/i.exec(String(n||'')); return m?m[1].toLowerCase():''; }
+function chIsImg(f){ return /^image\//.test(f.mime||'')||/^(jpe?g|png|webp|gif|bmp|svg)$/.test(chExt(f.name)); }
+function chIsPdf(f){ return f.mime==='application/pdf'||chExt(f.name)==='pdf'; }
+function chFIcon(f){ return chIsImg(f)?'image':(chIsPdf(f)?'pdf':(/^(xls|xlsx|xlsm|ods|csv|numbers)$/.test(chExt(f.name))?'sheet':'file')); }
+function chFSize(n){ n=Number(n)||0; return n<1024?n+' o':(n<1048576?Math.round(n/1024)+' Ko':(Math.round(n/104857.6)/10).toString().replace('.',',')+' Mo'); }
+
+// ── choix des fichiers ──
+function chFilePick(){ CHAT.pick=null; chRenderPick(); var f=document.getElementById('ch-file'); if(f) f.click(); }
+function chFilesAdd(list){
+  var bad=[];
+  Array.prototype.forEach.call(list||[],function(f){
+    if(CH_EXT.indexOf(chExt(f.name))<0){ bad.push('« '+f.name+' » : format non accepté'); return; }
+    if(f.size>CH_MAXF){ bad.push('« '+f.name+' » : trop gros (10 Mo maximum)'); return; }
+    if(!f.size){ bad.push('« '+f.name+' » est vide'); return; }
+    if(CHAT.files.length>=CH_MAXN){ bad.push('10 fichiers au maximum par message'); return; }
+    CHAT.files.push({name:f.name,mime:f.type||'',size:f.size,file:f});
+  });
+  if(bad.length) toast(bad[0]+(bad.length>1?' (+'+(bad.length-1)+')':''),'err');
+  chRenderAtt();
+}
+function chFileDel(i){ CHAT.files.splice(i,1); chRenderAtt(); }
+function chPendingHTML(){
+  var fl=CHAT.files||[]; if(!fl.length) return '';
+  return '<div class="ch-pend">'+fl.map(function(f,i){
+    var th=''; if(chIsImg(f)&&f.file){ try{ f.url=f.url||URL.createObjectURL(f.file); th='<img src="'+f.url+'" alt="">'; }catch(e){} }
+    return '<div class="ch-pf">'+(th||ic(chFIcon(f)))+'<span><b>'+esc(f.name)+'</b><small>'+esc((chExt(f.name)||'?').toUpperCase())+' · '+chFSize(f.size)+'</small></span><button type="button" class="ch-del" aria-label="Retirer '+esc(f.name)+'" onclick="chFileDel('+i+')">'+ic('x')+'</button></div>';
+  }).join('')+'</div>';
+}
+function chReadFile(f){
+  if(f.data) return Promise.resolve(f.data);
+  if(f.attId) return attGet(f.attId);
+  return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=function(){ rej(new Error('Lecture impossible : '+f.name)); }; r.readAsDataURL(f.file); });
+}
+// envoie les fichiers un par un, puis renvoie leurs fiches (id, nom, format, taille)
+function chUploadAll(ch,fl){
+  var out=[], p=Promise.resolve();
+  fl.forEach(function(f,i){
+    p=p.then(function(){
+      if(fl.length>1) toast('Envoi des fichiers '+(i+1)+' / '+fl.length+'…','info');
+      return chReadFile(f).then(function(d){
+        var id='cf'+uid()+uid();
+        return clRpc('chat_file_put',{p_channel:ch,p_id:id,p_name:f.name,p_mime:f.mime||'',p_size:f.size,p_data:d}).then(function(r){
+          out.push({id:id,name:f.name,mime:f.mime||'',size:f.size}); CHAT.fc[id]=d; return r;
+        });
+      });
+    });
+  });
+  return p.then(function(){ return out; });
+}
+
+// ── affichage dans la conversation ──
+function chFilesHTML(m){
+  var fl=m.attach.files||[], imgs=fl.filter(chIsImg), docs=fl.filter(function(f){ return !chIsImg(f); });
+  return (imgs.length?'<div class="ch-imgs n'+Math.min(imgs.length,4)+'">'+imgs.map(function(f){
+      return '<button type="button" class="ch-img" onclick="event.stopPropagation();chFileOpen(\''+f.id+'\','+m.id+')" aria-label="Voir '+esc(f.name)+'"><img data-cf="'+f.id+'" alt="'+esc(f.name)+'"'+(CHAT.fc[f.id]?' src="'+CHAT.fc[f.id]+'"':'')+'></button>';
+    }).join('')+'</div>':'')+
+    docs.map(function(f){
+      return '<div class="ch-att ch-file">'+ic(chFIcon(f))+'<div class="ch-att-t"><b>'+esc(f.name)+'</b><small>'+esc((chExt(f.name)||'?').toUpperCase())+' · '+chFSize(f.size)+'</small></div>'+
+        (chIsPdf(f)?'<button type="button" class="btn btn-sm btn-ghost ch-fo" onclick="event.stopPropagation();chFileOpen(\''+f.id+'\','+m.id+')">'+ic('eye')+' Aperçu</button>':'')+
+        '<button type="button" class="btn btn-sm btn-ghost ch-fd" aria-label="Télécharger '+esc(f.name)+'" onclick="event.stopPropagation();chFileDl(\''+f.id+'\','+m.id+')">'+ic('download')+'</button></div>';
+    }).join('');
+}
+function chFileMeta(id,mid){ var m=chMsg(mid); return m&&m.attach&&(m.attach.files||[]).find(function(f){ return f.id===id; }); }
+function chFileData(id){
+  if(CHAT.fc[id]) return Promise.resolve(CHAT.fc[id]);
+  return clRpc('chat_file_get',{p_id:id}).then(function(r){ if(!r||!r.data) throw new Error('Fichier inaccessible'); CHAT.fc[id]=r.data; return r.data; });
+}
+function chFileOpen(id,mid){ var f=chFileMeta(id,mid); if(!f) return; attOpen({id:id,name:f.name,mime:f.mime||(chIsPdf(f)?'application/pdf':''),size:f.size},chFileData); }
+function chFileDl(id,mid){
+  var f=chFileMeta(id,mid); if(!f) return;
+  chFileData(id).then(function(d){ return fetch(d).then(function(r){ return r.blob(); }); }).then(function(bl){
+    var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=f.name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  }).catch(function(e){ toast(e.message||'Téléchargement impossible','err'); });
+}
+// miniatures : chargées une fois affichées
+function chLoadThumbs(){
+  document.querySelectorAll('#ch-msgs img[data-cf]:not([src])').forEach(function(im){
+    var id=im.getAttribute('data-cf'); if(im._ld) return; im._ld=1;
+    chFileData(id).then(function(d){ im.src=d; },function(){ im.alt='Image inaccessible'; im.parentNode.classList.add('err'); });
+  });
+}
+(function(){ var _t=chRenderThread; chRenderThread=function(){ var r=_t.apply(this,arguments); try{ chLoadThumbs(); }catch(e){} return r; }; })();
+
+// ── bons et documents de l'appli ──
+function chPickSeg(){
+  var t=CHAT.pick; function b(k,l){ return '<button type="button" class="'+(t===k?'on':'')+'" onclick="chPickTab(\''+k+'\')">'+l+'</button>'; }
+  return '<div class="seg ch-seg">'+b('rec','Recette')+b('bon','Bon')+(CHAT.v14===false?'':b('doc','Document'))+b('ing','Ingrédient')+'</div>';
+}
+function chDocList(){
+  var out=[];
+  try{ shDocs().forEach(function(d){ if(d&&d.att) out.push({key:'s:'+d.id,name:d.name||d.att.name,att:d.att,from:'Partage'}); }); }catch(e){}
+  recipes.forEach(function(r){ (r.attachments||[]).forEach(function(a){ out.push({key:'r:'+a.id,name:a.name,att:a,from:r.name}); }); });
+  var seen={}; return out.filter(function(x){ if(seen[x.att.id]) return false; seen[x.att.id]=1; return true; });
+}
+function chRenderPick2(el,keepFocus){
+  var q=normTxt(CHAT.pq||''), bon=CHAT.pick==='bon', list;
+  if(bon) list=orders.slice().sort(function(a,b){ return String(b.updatedAt||b.date||'').localeCompare(String(a.updatedAt||a.date||'')); }).filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; }).slice(0,60);
+  else list=chDocList().filter(function(d){ return !q||normTxt(d.name+' '+d.from).indexOf(q)>=0; }).slice(0,80);
+  el.innerHTML=chPickSeg()+'<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
+    '<div class="ch-pl">'+(list.length?list.map(function(x){
+      return bon?'<button type="button" class="ch-pi" onclick="chAttachBon(\''+x.id+'\')">'+ic('bon')+'<span>'+esc(x.name)+'<small> · '+esc(fDate(x.date||''))+' · '+x.items.length+' article'+(x.items.length>1?'s':'')+'</small></span></button>'
+        :'<button type="button" class="ch-pi" onclick="chAttachDoc(\''+esc(x.key)+'\')">'+ic(attIsPdf(x.att)?'pdf':'image')+'<span>'+esc(x.name)+'<small> · '+esc(x.from)+'</small></span></button>';
+    }).join(''):'<div class="ch-none">'+(bon?'Aucun bon.':'Aucun document dans l’appli.')+'</div>')+'</div>';
+  if(keepFocus){ var i=document.getElementById('ch-pq'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } }
+}
+function chAttachBon(id){
+  var o=orders.find(function(x){ return x.id===id; }); if(!o) return;
+  var a={t:'bon',name:o.name||'Bon',data:shOrderSnap(o)};
+  if(JSON.stringify(a).length>190000){ toast('Ce bon est trop volumineux pour être envoyé','err'); return; }
+  CHAT.att=a; CHAT.pick=null; chRenderPick(); chRenderAtt();
+}
+function chAttachDoc(key){
+  var d=chDocList().find(function(x){ return x.key===key; }); if(!d) return;
+  if(CHAT.files.length>=CH_MAXN){ toast('10 fichiers au maximum par message','err'); return; }
+  if((d.att.size||0)>CH_MAXF){ toast('Document trop gros (10 Mo maximum)','err'); return; }
+  var nm=d.att.name||d.name; if(!chExt(nm)) nm+=attIsPdf(d.att)?'.pdf':'.jpg';
+  CHAT.files.push({name:nm,mime:d.att.mime||'',size:d.att.size||0,attId:d.att.id}); CHAT.pick=null; chRenderPick(); chRenderAtt();
+}
+function chBonHTML(m){
+  var a=m.attach, d=a.data||{}, mine=m.author===chMe();
+  return '<div class="ch-att">'+ic('bon')+'<div class="ch-att-t"><b>'+esc(a.name||'Bon')+'</b><small>Bon d’économat · '+(d.items||[]).length+' article'+((d.items||[]).length>1?'s':'')+(d.cost?' · '+fEur(d.cost):'')+'</small></div>'+
+    (mine?'':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeBon('+m.id+')">Copier</button>')+'</div>';
+}
+function chTakeBon(id){
+  var m=chMsg(id); if(!m||!m.attach||m.attach.t!=='bon') return;
+  var r=shrCopyBon({id:'chat_'+m.id,data:m.attach.data,owner_name:m.name||'',updated_at:m.at});
+  persist(); try{ updBadges(); }catch(e){}
+  toast('« '+r.bon.name+' » copié dans tes bons'+(r.ing?' · '+r.ing+' ingrédient'+(r.ing>1?'s':'')+' ajouté'+(r.ing>1?'s':'')+' au catalogue':''),'ok');
+}
+
+// ── groupes privés ──
+var CHG={mode:null,sel:{},q:''};
+function chGrpModal(){
+  var m=document.getElementById('m-chgrp');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-chgrp"><div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3 id="chg-title">Groupe</h3><button class="m-x" onclick="closeMod(\'m-chgrp\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="chg-body"></div><div class="m-foot" id="chg-foot"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  return m;
+}
+function chgUsersHTML(exclude){
+  var q=normTxt(CHG.q||''), ex={}; (exclude||[]).forEach(function(id){ ex[id]=1; });
+  var list=CHAT.users.filter(function(u){ return !ex[u.id]&&(!q||normTxt(u.name).indexOf(q)>=0); });
+  return '<label class="cn-srch chg-q"><input type="search" placeholder="Chercher une personne…" value="'+esc(CHG.q)+'" oninput="CHG.q=this.value;chgPaintUsers()" aria-label="Chercher une personne">'+ic('search')+'</label>'+
+    '<div class="chg-users" id="chg-users">'+(list.length?list.map(function(u){
+      return '<label class="chg-u"><input type="checkbox"'+(CHG.sel[u.id]?' checked':'')+' onchange="CHG.sel[\''+u.id+'\']=this.checked?1:0;chgCount()">'+chAv(u.name,'sm')+'<span>'+esc(u.name)+'</span></label>';
+    }).join(''):'<div class="ch-none">Personne à ajouter.</div>')+'</div>';
+}
+function chgPaintUsers(){ var b=document.getElementById('chg-users'); if(!b) return; var g=CHG.mode==='add'?chGroup(CHAT.ch):null; var tmp=document.createElement('div'); tmp.innerHTML=chgUsersHTML(g?(g.members||[]).map(function(x){ return x.id; }):[]); b.replaceWith(tmp.querySelector('#chg-users')); }
+function chgSel(){ return Object.keys(CHG.sel).filter(function(k){ return CHG.sel[k]; }); }
+function chgCount(){ var b=document.getElementById('chg-go'); if(b&&CHG.mode==='add'){ var n=chgSel().length; b.disabled=!n; b.textContent=n?'Ajouter '+n+' personne'+(n>1?'s':''):'Ajouter'; } }
+function chGrpNew(){
+  CHG={mode:'new',sel:{},q:''}; chGrpModal();
+  document.getElementById('chg-title').textContent='Nouveau groupe privé';
+  document.getElementById('chg-body').innerHTML='<label class="fl">Nom du groupe</label><input class="fi" id="chg-name" maxlength="80" placeholder="Ex. : Équipe viennoiserie">'+
+    '<div class="chg-info">'+ic('lock')+'<span>Seuls les membres voient les messages et les fichiers du groupe. Tu en seras administrateur.</span></div>'+
+    '<label class="fl" style="margin-top:12px">Membres</label>'+chgUsersHTML([]);
+  document.getElementById('chg-foot').innerHTML='<button class="btn btn-ghost" onclick="closeMod(\'m-chgrp\')">Annuler</button><button class="btn btn-gold" id="chg-go" onclick="chGrpCreate()">'+ic('check')+' Créer le groupe</button>';
+  openMod('m-chgrp'); setTimeout(function(){ var n=document.getElementById('chg-name'); if(n) n.focus(); },50);
+}
+function chGrpCreate(){
+  var n=(document.getElementById('chg-name').value||'').trim(); if(!n){ toast('Donne un nom au groupe','err'); return; }
+  var b=document.getElementById('chg-go'); if(b) b.disabled=true;
+  clRpc('chat_group_create',{p_name:n,p_members:chgSel()}).then(function(r){
+    return chLoadGroups().then(function(){ closeMod('m-chgrp'); toast('Groupe « '+n+' » créé','ok'); chOpen(r.channel); });
+  }).catch(function(e){ toast(chErr(e),'err'); if(b) b.disabled=false; });
+}
+function chGrpOpen(){
+  var g=chGroup(CHAT.ch); if(!g) return; CHG={mode:'info',sel:{},q:''}; chGrpModal();
+  var me=chMe(), adm=g.my_role==='admin', canAdd=adm||g.members_invite;
+  document.getElementById('chg-title').textContent=g.name;
+  document.getElementById('chg-body').innerHTML=
+    (adm?'<label class="fl">Nom du groupe</label><input class="fi" id="chg-name" maxlength="80" value="'+esc(g.name)+'">'+
+      '<label class="fl" style="margin-top:10px">Description</label><textarea class="fi" id="chg-descr" rows="2" maxlength="400" placeholder="Facultatif">'+esc(g.descr||'')+'</textarea>'+
+      '<label class="chg-ck"><input type="checkbox" id="chg-inv"'+(g.members_invite?' checked':'')+'><span>Les membres peuvent ajouter des personnes</span></label>'
+      :(g.descr?'<p class="chg-descr">'+esc(g.descr)+'</p>':''))+
+    '<div class="chg-info">'+ic('lock')+'<span>Groupe privé : seuls ses membres voient les messages et les fichiers.</span></div>'+
+    '<div class="chg-h">'+(g.members||[]).length+' membre'+((g.members||[]).length>1?'s':'')+(canAdd?'<button type="button" class="btn btn-ghost btn-sm" onclick="chGrpAdd()">'+ic('plus')+' Ajouter</button>':'')+'</div>'+
+    '<div class="chg-mem">'+(g.members||[]).map(function(x){
+      var self=x.id===me;
+      return '<div class="chg-m">'+chAv(x.name,'sm')+'<span class="chg-mn"><b>'+esc(x.name)+(self?' (toi)':'')+'</b>'+(x.role==='admin'?'<small class="chg-adm">Administrateur</small>':'<small>Membre</small>')+'</span>'+
+        (adm&&!self?'<span class="chg-ma"><button type="button" class="btn btn-ghost btn-sm" onclick="chGrpRole(\''+x.id+'\',\''+(x.role==='admin'?'member':'admin')+'\')">'+(x.role==='admin'?'Retirer admin':'Rendre admin')+'</button><button type="button" class="btn btn-ghost btn-sm chg-rm" onclick="chGrpRemove(\''+x.id+'\')" aria-label="Retirer '+esc(x.name)+' du groupe">'+ic('x')+'</button></span>':'')+'</div>';
+    }).join('')+'</div>';
+  document.getElementById('chg-foot').innerHTML='<button class="btn btn-ghost chg-leave" onclick="chGrpLeave()">'+ic('logout')+' Quitter le groupe</button>'+(adm?'<button class="btn btn-gold" onclick="chGrpSave()">'+ic('check')+' Enregistrer</button>':'<button class="btn btn-ghost" onclick="closeMod(\'m-chgrp\')">Fermer</button>');
+  openMod('m-chgrp');
+}
+function chGrpAfter(msg){ return chLoadGroups().then(function(){ if(msg) toast(msg,'ok'); if(CUR==='chat'){ chRender(); chFetch(false); } if(CHG.mode==='info'&&document.getElementById('m-chgrp').classList.contains('show')) chGrpOpen(); }); }
+function chGrpSave(){
+  var g=chGroup(CHAT.ch); if(!g) return;
+  clRpc('chat_group_update',{p_id:g.id,p_name:document.getElementById('chg-name').value,p_descr:document.getElementById('chg-descr').value,p_invite:document.getElementById('chg-inv').checked})
+    .then(function(){ closeMod('m-chgrp'); return chGrpAfter('Groupe enregistré'); }).catch(function(e){ toast(chErr(e),'err'); });
+}
+function chGrpAdd(){
+  var g=chGroup(CHAT.ch); if(!g) return; CHG={mode:'add',sel:{},q:''};
+  document.getElementById('chg-title').textContent='Ajouter au groupe';
+  document.getElementById('chg-body').innerHTML=chgUsersHTML((g.members||[]).map(function(x){ return x.id; }));
+  document.getElementById('chg-foot').innerHTML='<button class="btn btn-ghost" onclick="chGrpOpen()">Retour</button><button class="btn btn-gold" id="chg-go" disabled onclick="chGrpAddGo()">Ajouter</button>';
+}
+function chGrpAddGo(){
+  var g=chGroup(CHAT.ch), ids=chgSel(); if(!g||!ids.length) return;
+  clRpc('chat_group_add',{p_id:g.id,p_users:ids}).then(function(n){ CHG.mode='info'; return chGrpAfter((n||0)+' personne'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')); }).catch(function(e){ toast(chErr(e),'err'); });
+}
+function chGrpRole(uid2,role){
+  var g=chGroup(CHAT.ch); if(!g) return;
+  clRpc('chat_group_role',{p_id:g.id,p_user:uid2,p_role:role}).then(function(){ return chGrpAfter(role==='admin'?'Nouvel administrateur':'Droits retirés'); }).catch(function(e){ toast(chErr(e),'err'); });
+}
+function chGrpRemove(uid2){
+  var g=chGroup(CHAT.ch); if(!g) return; var x=(g.members||[]).find(function(m){ return m.id===uid2; });
+  if(!confirm('Retirer '+(x?x.name:'cette personne')+' du groupe ? Elle n’aura plus accès aux messages ni aux fichiers.')) return;
+  clRpc('chat_group_remove',{p_id:g.id,p_user:uid2}).then(function(){ return chGrpAfter('Membre retiré'); }).catch(function(e){ toast(chErr(e),'err'); });
+}
+function chGrpLeave(){
+  var g=chGroup(CHAT.ch); if(!g) return;
+  var last=(g.members||[]).length===1;
+  if(!confirm(last?'Tu es le dernier membre : le groupe, ses messages et ses fichiers seront supprimés. Continuer ?':'Quitter « '+g.name+' » ? Tu n’auras plus accès à ses messages.')) return;
+  clRpc('chat_group_remove',{p_id:g.id,p_user:chMe()}).then(function(){
+    closeMod('m-chgrp'); delete CHAT.msgs['grp:'+g.id]; CHAT.ch='general'; CHAT.open=false;
+    return chLoadGroups().then(function(){ toast('Tu as quitté « '+g.name+' »','ok'); chRender(); });
+  }).catch(function(e){ toast(chErr(e),'err'); });
+}
+// la liste des groupes se met à jour avec les fils (ajout par quelqu'un d'autre)
+(function(){
+  var _f=chFetch, n=0;
+  chFetch=function(first){ n++; if(first||n%4===0) chLoadGroups().then(function(){ if(CUR==='chat') chRenderList(); }); return _f.apply(this,arguments); };
 })();
 
 // ══ NOTIFICATIONS DE MESSAGES (comme une vraie appli) ═════════
@@ -11749,6 +12061,209 @@ function archKeepDeleted(before){
   });
   var fa=window.bonAppendFiches;
   if(typeof fa==='function') window.bonAppendFiches=function(){ return withArch(fa,this,arguments,true); };
+})();
+
+// ══ MOTEUR COMMUN : RECHERCHE + CALCUL DES BONS ═══════════════
+// Une seule recherche pour le Livre, les bons d'économat et la page Recettes,
+// et un seul calcul de quantités pour l'ajout d'une recette à un bon comme pour
+// la génération d'un bon depuis le Livre.
+
+// ── 1. Recherche ──
+// Chaque mot tapé doit se retrouver (début de mot ou morceau de mot, accents
+// et majuscules ignorés, pluriel toléré) dans le nom, la catégorie, la
+// sous-catégorie, les tags (recettes) ou le fournisseur (ingrédients).
+function ecoNorm(s){ return normTxt(s||'').replace(/[’'`]/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
+function ecoWords(q){ return ecoNorm(q).split(' ').filter(Boolean); }
+function ecoStem(w){ return w.length>3?w.replace(/(aux|eaux|x|s)$/,''):w; }
+function ecoHayIng(g){
+  var sup=''; try{ var s=typeof supById==='function'&&supById(g.supplierId); if(s) sup=s.name||''; }catch(e){}
+  return ecoNorm([g.name,g.cat,g.sub,sup].join(' '));
+}
+function ecoHayRec(r){ return ecoNorm([r.name,r.cat,r.sub,(r.tags||[]).join(' ')].join(' ')); }
+// -1 = ne correspond pas ; sinon rang (0 = meilleur)
+function ecoScore(name,hay,words){
+  if(!words.length) return 0;
+  var hw=hay.split(' ');
+  // mot tapé = début d'un mot (« far » → farine) ; à partir de 4 lettres il peut
+  // aussi être au milieu (« gruau » dans « farinedegruau ») ; la phrase entière compte aussi
+  var phrase=hay.indexOf(words.join(' '))>=0;
+  var all=phrase||words.every(function(w){ var st=ecoStem(w); return hw.some(function(x){ return x.indexOf(st)===0; })||(w.length>=4&&hay.indexOf(w)>=0); });
+  if(!all) return -1;
+  var n=ecoNorm(name), q=words.join(' ');
+  if(n===q) return 0;
+  if(n.indexOf(q)===0) return 1;
+  var nw=n.split(' ');
+  if(words.every(function(w){ var st=ecoStem(w); return nw.some(function(x){ return x.indexOf(st)===0; }); })) return 2;
+  if(words.every(function(w){ return n.indexOf(ecoStem(w))>=0; })) return 3;
+  return 4;
+}
+function ecoMatchIng(g,q){ return ecoScore(g.name,ecoHayIng(g),ecoWords(q))>=0; }
+function ecoMatchRec(r,q){ return ecoScore(r.name,ecoHayRec(r),ecoWords(q))>=0; }
+// classe une liste déjà filtrée : pertinence d'abord, l'ordre reçu ensuite
+function ecoRank(list,q,kind){
+  var w=ecoWords(q); if(!w.length) return list;
+  var sc=list.map(function(x,i){ return {x:x,i:i,s:ecoScore(x.name,kind==='rec'?ecoHayRec(x):ecoHayIng(x),w)}; });
+  return sc.filter(function(o){ return o.s>=0; }).sort(function(a,b){ return a.s-b.s||a.i-b.i; }).map(function(o){ return o.x; });
+}
+function ecoFindIngs(q,max){ return ecoRank(ingredients.slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'fr',{sensitivity:'base'}); }),q,'ing').slice(0,max||1e9); }
+function ecoFindRecs(q,max,exclude){ return ecoRank(recipes.filter(function(r){ return r.id!==exclude; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'fr',{sensitivity:'base'}); }),q,'rec').slice(0,max||1e9); }
+
+// ── 2. Calcul des quantités ──
+// list : [{id, m}] (m = nombre de réalisations). Les sous-recettes sont
+// reconnues par leur identifiant : une même sous-recette utilisée par
+// plusieurs recettes (ou plusieurs fois) est cumulée une seule fois, puis ses
+// ingrédients sont calculés pour la quantité totale. Deux préparations de même
+// nom mais d'identifiants différents restent séparées.
+function ecoRecById(id){ return recipes.find(function(r){ return r.id===id; }); }
+function ecoPlan(list){
+  var batches={}, order=[], parents={}, roots={};
+  function walk(id,m,stack,depth,parent){
+    if(stack[id]||depth>8) return;
+    var r=ecoRecById(id); if(!r) return;
+    if(!(id in batches)){ batches[id]=0; order.push(id); }
+    batches[id]+=m;
+    if(parent){ parents[id]=parents[id]||{}; parents[id][parent]=1; }
+    var st=Object.assign({},stack); st[id]=1;
+    (r.items||[]).forEach(function(it){ if(it.type!=='ingredient') walk(it.refId,(Number(it.qty)||0)*m,st,depth+1,r.id); });
+  }
+  (list||[]).forEach(function(x){ var m=Number(x.m)>0?Number(x.m):1; roots[x.id]=(roots[x.id]||0)+m; walk(x.id,m,{},0,null); });
+  var flat=[];
+  order.forEach(function(id){
+    var r=ecoRecById(id), b=batches[id];
+    (r.items||[]).forEach(function(it){
+      if(it.type!=='ingredient') return;
+      var g=ingredients.find(function(x){ return x.id===it.refId; });
+      flat.push({ingId:it.refId,qty:rnd(toKg(it.qty,it.unit,g)*b),from:r.name,node:id});
+    });
+  });
+  var preps=order.filter(function(id){ return parents[id]; }).map(function(id){
+    var r=ecoRecById(id), w=0; try{ w=recWeight(id); }catch(e){}
+    return {id:id,name:r.name,batches:rnd(batches[id]),kg:rnd(w*batches[id]),
+      users:Object.keys(parents[id]).map(function(p){ var x=ecoRecById(p); return x?x.name:'?'; })};
+  });
+  return {flat:flat,preps:preps,batches:batches,roots:roots};
+}
+// même forme que flatten(recId,mult) : utilisé pour l'ajout d'une recette
+function ecoFlat(recId,mult){ return ecoPlan([{id:recId,m:mult||1}]).flat; }
+// ajoute les lignes au bon (fusion par ingrédient, comme un ajout manuel)
+function ecoApplyFlat(order,flat){
+  flat.forEach(function(fi){
+    var ing=ingredients.find(function(i){ return i.id===fi.ingId; });
+    var ex=order.items.find(function(oi){ return oi.ingId===fi.ingId; });
+    if(ex){ ex.qty=rnd(ex.qty+fi.qty); ex.cost=rnd(ex.qty*(ing?ing.price:0)); bonAddUse(ex,fi.from,fi.qty); }
+    else order.items.push({id:uid(),ingId:fi.ingId,qty:fi.qty,cost:rnd(fi.qty*(ing?ing.price:0)),uses:[{n:fi.from,q:fi.qty}]});
+  });
+}
+// garde dans le bon les recettes d'origine (avec leur nombre de réalisations)
+// et les préparations intermédiaires fusionnées
+// (order.recs = [{id,m}] : la liste déjà utilisée par le bon pour joindre les
+// fiches ; l'ajout d'une recette depuis le bon la tient déjà à jour lui-même)
+function ecoNoteSrc(order,list,plan,withRecs){
+  order.recipesUsed=order.recipesUsed||[];
+  list.forEach(function(x){
+    var r=ecoRecById(x.id); if(!r) return; var m=Number(x.m)>0?Number(x.m):1;
+    if(withRecs){ order.recs=order.recs||[]; var e=order.recs.find(function(s){ return s.id===x.id; }); if(e) e.m=Math.round((e.m+m)*1000)/1000; else order.recs.push({id:x.id,m:m}); }
+    if(order.recipesUsed.indexOf(r.name)<0) order.recipesUsed.push(r.name);
+  });
+  order.preps=order.preps||[];
+  (plan.preps||[]).forEach(function(p){
+    var e=order.preps.find(function(s){ return s.id===p.id; });
+    if(e){ e.kg=rnd(e.kg+p.kg); e.batches=rnd((e.batches||0)+p.batches); p.users.forEach(function(u){ if(e.users.indexOf(u)<0) e.users.push(u); }); }
+    else order.preps.push({id:p.id,name:p.name,kg:p.kg,batches:p.batches,users:p.users.slice()});
+  });
+}
+// ajoute un ensemble de recettes à un bon (Livre → bon, ou bon existant)
+function ecoAddRecipes(order,list){
+  var plan=ecoPlan(list);
+  ecoApplyFlat(order,plan.flat);
+  ecoNoteSrc(order,list,plan,true);
+  return plan;
+}
+
+// ── 3. Bon d'économat généré depuis le Livre ──
+function bkMakeBon(){
+  var b=bkGet(), list=(b.items||[]).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; });
+  if(!list.length){ toast('Ajoute au moins une recette au livre','err'); return null; }
+  var o=mkOrder(), plan;
+  o.name='Bon – '+((b.title||'').trim()||'Livre de recettes');
+  // recettes telles qu'adaptées dans le livre (ingrédients propres au livre)
+  try{ plan=bkWith(b,function(){ return ecoAddRecipes(o,list); }); }
+  catch(e){ if(window.console) console.error(e); toast('Impossible de générer le bon','err'); return null; }
+  o.fromBook={id:b.id,title:(b.title||'').trim()};
+  o.history.push({ts:now(),desc:'Généré depuis le livre « '+(o.fromBook.title||'Livre')+' » : '+o.recs.map(function(s){ var r=ecoRecById(s.id); return (r?r.name:'?')+' ×'+fQ(s.m); }).join(', ')});
+  orders.unshift(o); persist(); try{ updBadges(); }catch(e){}
+  var np=plan.preps.filter(function(p){ return p.users.length>1; }).length;
+  toast('Bon créé : '+o.items.length+' ingrédient'+(o.items.length>1?'s':'')+' pour '+list.length+' recette'+(list.length>1?'s':'')+(np?' · '+np+' préparation'+(np>1?'s':'')+' commune'+(np>1?'s':''):''),'ok');
+  openEditBon(o.id);
+  return o;
+}
+
+// ── 4. Récapitulatif du bon : recettes d'origine et préparations ──
+(function(){
+  var _r=window.beRecap; if(typeof _r!=='function') return;
+  window.beRecap=function(){
+    var res=_r.apply(this,arguments);
+    try{
+      var box=document.getElementById('be-recap'); if(!box||!curBon) return res;
+      var adm=typeof permOk==='function'&&permOk('book');
+      var src=adm?[]:(curBon.recs||[]).map(function(x){ var r=ecoRecById(x.id); return r?{name:r.name,m:x.m}:null; }).filter(Boolean), pr=(curBon.preps||[]).filter(function(p){ return p.kg>0||p.batches>0; });
+      if(!src.length&&!pr.length) return res;
+      var recs=box.querySelector('.be-recs'); if(recs&&src.length){ var lab=recs.previousElementSibling; if(lab&&lab.classList.contains('re-lb')) lab.remove(); recs.remove(); }
+      var h='';
+      if(src.length) h+='<div class="re-lb" style="margin-top:12px">Recettes du bon</div><div class="be-recs eco-src">'+src.map(function(s){ return '<span>'+ic('book')+esc(s.name)+' <b>×'+esc(String(fQ(s.m)).replace('.',','))+'</b></span>'; }).join('')+'</div>';
+      if(pr.length) h+='<div class="re-lb" style="margin-top:12px">Préparations intermédiaires</div><div class="eco-preps">'+pr.map(function(p){
+        return '<div class="be-rr"><span class="be-rn">'+ic('sub')+esc(p.name)+'<small>'+esc(p.users.join(' · '))+'</small></span><b>'+(p.kg>0?fQtyNice(p.kg):'×'+String(fQ(p.batches)).replace('.',','))+'</b></div>';
+      }).join('')+'</div>';
+      if(curBon.fromBook) h+='<div class="re-hint" style="margin-top:8px">'+ic('book')+' Généré depuis le livre « '+esc(curBon.fromBook.title||'Livre')+' »</div>';
+      var d=document.createElement('div'); d.className='eco-recap'; d.innerHTML=h; box.appendChild(d);
+    }catch(e){ if(window.console) console.warn(e); }
+    return res;
+  };
+})();
+
+// ── 5. Livre : même fenêtre « Ajouter un ingrédient » que les bons ──
+var ECO_PICK=null;
+function ecoPickIngFor(kind,id){ openMod('m-ing'); ECO_PICK={kind:kind,id:id}; try{ var h=document.querySelector('#m-ing .m-hdr h3'); if(h) h.textContent='Ajouter un ingrédient à la recette du livre'; }catch(e){} }
+(function(){
+  var _c=window.confirmIng, _x=window.closeMod, _o=window.openMod;
+  window.openMod=function(id){ if(id==='m-ing') ECO_PICK=null; return _o.apply(this,arguments); };
+  window.confirmIng=function(){
+    if(ECO_PICK&&CUR!=='livre') ECO_PICK=null;
+    if(!ECO_PICK) return _c.apply(this,arguments);
+    if(!selIng){ toast('Sélectionnez un ingrédient','err'); return; }
+    var qty=parseFloat(String(document.getElementById('ing-q').value).replace(',','.'))||0, unit=document.getElementById('ing-u').value, P=ECO_PICK, g=selIng;
+    if(P.kind==='book'){ var l=bkiItems(P.id); l.push({type:'ingredient',refId:g.id,qty:qty,unit:unit}); bkiPut(P.id,l,true); }
+    else if(P.kind==='bke'&&window.BKE){ BKE.items.push({type:'ingredient',refId:g.id,qty:qty,unit:unit}); bkeRender(); }
+    closeMod('m-ing'); toast('✓ '+g.name+' ajouté au livre','ok');
+  };
+  window.closeMod=function(id){
+    var r=_x.apply(this,arguments);
+    if(id==='m-ing'&&ECO_PICK){ ECO_PICK=null; try{ var h=document.querySelector('#m-ing .m-hdr h3'); if(h) h.textContent='Ajouter un ingrédient'; }catch(e){} }
+    return r;
+  };
+})();
+
+// ── 6. Fenêtres superposées : la dernière ouverte passe devant ──
+// Toutes les fenêtres (.ov) ont le même z-index : jusqu'ici c'était leur place
+// dans la page qui décidait. Le lecteur de documents (#m-att) est placé avant
+// la fenêtre « Recette partagée » (#m-shr), la fiche, l'adaptation du livre…
+// et s'ouvrait donc derrière elles. On tient maintenant une pile d'ouverture :
+// chaque fenêtre qui s'ouvre reçoit le rang au-dessus de celles déjà ouvertes,
+// et le reprend en se fermant. Rien ne dépend plus de l'ordre dans la page.
+var OV_STACK=[];
+function ovRestack(){ OV_STACK=OV_STACK.filter(function(el){ return el.isConnected&&el.classList.contains('show'); }); OV_STACK.forEach(function(el,i){ el.style.zIndex=String(1000+i); }); }
+function ovFront(el){ OV_STACK=OV_STACK.filter(function(x){ return x!==el; }); OV_STACK.push(el); ovRestack(); }
+function ovDrop(el){ OV_STACK=OV_STACK.filter(function(x){ return x!==el; }); el.style.zIndex=''; ovRestack(); }
+(function(){
+  if(typeof MutationObserver!=='function') return;
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      var el=m.target; if(!el.classList||!el.classList.contains('ov')) return;
+      var on=el.classList.contains('show'), was=(' '+(m.oldValue||'')+' ').indexOf(' show ')>=0;
+      if(on&&!was) ovFront(el); else if(!on&&was) ovDrop(el);
+    });
+  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  document.querySelectorAll('.ov.show').forEach(ovFront);
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────

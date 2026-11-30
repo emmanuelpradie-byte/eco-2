@@ -5,7 +5,7 @@
 // Données : Supabase (fonctions chat_* du fichier supabase-update-v9.sql).
 // Pas de temps réel : la conversation ouverte se rafraîchit toutes les 4 s,
 // les pastilles toutes les 30 s.
-var CHAT={ch:'general',users:[],threads:[],msgs:{},seen:{},att:null,pick:null,pq:'',open:false,err:'',loaded:false,busy:false,tick:0,
+var CHAT={ch:'general',users:[],groups:[],files:[],fc:{},threads:[],msgs:{},seen:{},att:null,pick:null,pq:'',open:false,err:'',loaded:false,busy:false,tick:0,
   reply:null,drafts:{},sel:null,emoji:false,lq:'',newN:0};
 try{ CHAT.seen=JSON.parse(LS.getItem('v4_chat_seen')||'{}')||{}; }catch(e){}
 var CH_EMO=['😀','😂','🥹','😍','😘','😎','🤔','😅','🙏','👍','👏','🙌','💪','🔥','✨','🎉','❤️','🥐','🥖','🍞','🥨','🧁','🍰','🎂','🍪','🍫','🥚','🧈','🌾','☕','👨‍🍳','👩‍🍳','⏰','📦','✅','❌','⚠️','👀','😴','🤝'];
@@ -15,7 +15,7 @@ function chSaveSeen(){ try{ LS.setItem('v4_chat_seen',JSON.stringify(CHAT.seen))
 function chDm(other){ var a=String(chMe()), b=String(other); return 'dm:'+(a<b?a+':'+b:b+':'+a); }
 function chOther(ch){ var p=String(ch).split(':'); return p[1]===String(chMe())?p[2]:p[1]; }
 function chUser(id){ return CHAT.users.find(function(u){ return u.id===id; }); }
-function chTitle(ch){ if(ch==='general') return 'Salon général'; var u=chUser(chOther(ch)); return u?u.name:'Conversation'; }
+function chTitle(ch){ if(ch==='general') return 'Salon général'; if(chIsGrp(ch)){ var g=chGroup(ch); return g?g.name:'Groupe'; } var u=chUser(chOther(ch)); return u?u.name:'Conversation'; }
 function chHue(s){ var h=0; String(s||'?').split('').forEach(function(c){ h=(h*31+c.charCodeAt(0))%360; }); return h; }
 function chAv(name,cls,general){
   return '<span class="ch-av '+(cls||'')+'" style="background:'+(general?'var(--i)':'hsl('+chHue(name)+' 38% 42%)')+'">'+(general?ic('users'):esc((name||'?').trim().charAt(0).toUpperCase()))+'</span>';
@@ -39,7 +39,7 @@ function chNav(){
   if(!on) chBadge();
 }
 function chLoadBase(){
-  return Promise.all([clRpc('chat_users',{}),clRpc('chat_threads',{})]).then(function(r){
+  return Promise.all([clRpc('chat_users',{}),clRpc('chat_threads',{}),chLoadGroups()]).then(function(r){
     CHAT.users=r[0]||[]; CHAT.threads=r[1]||[]; CHAT.err=''; CHAT.loaded=true; chBadge();
   });
 }
@@ -55,11 +55,11 @@ function chFetch(first){
     var last=chLast(ch); if(last){ CHAT.seen[ch]=last; chSaveSeen(); }
     if(CUR==='chat'&&CHAT.ch===ch&&(first||rows.length)){ chRenderThread(first,fresh); }
     if(rows.length||first) return clRpc('chat_threads',{}).then(function(t){ CHAT.threads=t||[]; chBadge(); if(CUR==='chat') chRenderList(); });
-  }).catch(function(e){ CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
+  }).catch(function(e){ if(chIsGrp(ch)&&/inaccessible/i.test((e&&e.message)||'')){ chLostGroup(ch); return; } CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
 }
 function chOpen(ch){
   var i=document.getElementById('ch-in'); if(i) CHAT.drafts[CHAT.ch]=i.value;
-  CHAT.ch=ch; CHAT.open=true; CHAT.att=null; CHAT.pick=null; CHAT.reply=null; CHAT.sel=null; CHAT.emoji=false; CHAT.newN=0; chRender();
+  CHAT.ch=ch; CHAT.open=true; CHAT.att=null; CHAT.files=[]; CHAT.pick=null; CHAT.reply=null; CHAT.sel=null; CHAT.emoji=false; CHAT.newN=0; chRender();
   var n=document.getElementById('ch-in'); if(n&&CHAT.drafts[ch]){ n.value=CHAT.drafts[ch]; chGrow(n); }
   CHAT.busy=false; chFetch(true);
 }
@@ -81,17 +81,20 @@ function chDay(iso){
 function chText(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,'<br>'); }
 function chAttachHTML(m){
   var a=m.attach; if(!a) return '';
+  var fh=(a.files&&a.files.length)?chFilesHTML(m):'';
+  if(a.t==='bon') return chBonHTML(m)+fh;
+  if(a.t==='files'||(!a.t&&fh)) return fh;
   if(a.t==='rec'){
     var d=a.data||{}, mine=m.author===chMe(), has=recipes.some(function(r){ return normTxt(r.name)===normTxt(a.name||d.name); });
     return '<div class="ch-att">'+ic('book')+'<div class="ch-att-t"><b>'+esc(a.name||d.name||'Recette')+'</b><small>Recette'+(d.cat?' · '+esc(d.cat):'')+'</small></div>'+
-      (mine?'':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeRec('+m.id+')">'+(has?'Copier à nouveau':'Copier')+'</button>')+'</div>';
+      (mine?'':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeRec('+m.id+')">'+(has?'Copier à nouveau':'Copier')+'</button>')+'</div>'+fh;
   }
   if(a.t==='ing'){
     var g=a.ing||{}, mine2=m.author===chMe(), has2=ingredients.some(function(i){ return normTxt(i.name)===normTxt(g.name); });
     return '<div class="ch-att">'+ic('box')+'<div class="ch-att-t"><b>'+esc(g.name||'Ingrédient')+'</b><small>Ingrédient'+(g.cat?' · '+esc(g.cat):'')+(g.price?' · '+fEur(g.price)+'/'+esc(g.unit||'kg'):'')+'</small></div>'+
-      (mine2?'':(has2?'<span class="ch-has">'+ic('check')+' Au catalogue</span>':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeIng('+m.id+')">Ajouter</button>'))+'</div>';
+      (mine2?'':(has2?'<span class="ch-has">'+ic('check')+' Au catalogue</span>':'<button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation();chTakeIng('+m.id+')">Ajouter</button>'))+'</div>'+fh;
   }
-  return '';
+  return fh;
 }
 function chPreview(t,me){
   if(!t) return '';
@@ -116,7 +119,11 @@ function chRenderList(){
   // Recherche : les autres comptes pour démarrer une nouvelle discussion
   var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&normTxt(d.u.name).indexOf(q)>=0; }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
   var showGen=!q||normTxt('salon général').indexOf(q)>=0;
+  var grs=(CHAT.groups||[]).map(function(g){ return {g:g,ch:'grp:'+g.id,t:tmap['grp:'+g.id]}; })
+    .filter(function(d){ return !q||normTxt(d.g.name).indexOf(q)>=0; })
+    .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.g.name.localeCompare(b.g.name,'fr'); });
   el.innerHTML=(showGen?row('general','Salon général',true):'')+
+    (grs.length?'<div class="ch-sec">Groupes privés</div>'+grs.map(function(d){ return row(d.ch,d.g.name,false).replace('class="ch-av ','class="ch-av grp '); }).join(''):'')+
     (dms.length?'<div class="ch-sec">Discussions</div>'+dms.map(function(d){ return row(d.ch,d.u.name,false); }).join(''):'')+
     (others.length?'<div class="ch-sec">Nouvelle discussion</div>'+others.map(function(d){ return row(d.ch,d.u.name,false); }).join(''):'')+
     (q&&!dms.length&&!others.length&&!showGen?'<div class="ch-none">Personne ne correspond à « '+esc(CHAT.lq)+' ».</div>':'')+
@@ -129,17 +136,18 @@ function chRenderThread(scrollEnd,fresh){
   el.innerHTML=arr.length?arr.map(function(m){
     var mine=m.author===me, day=chDay(m.at), h='';
     if(day!==lastDay){ h+='<div class="ch-day"><span>'+esc(day)+'</span></div>'; lastDay=day; prev=null; }
+    if(m.attach&&m.attach.t==='sys'){ prev=null; return h+'<div class="ch-sys" id="chm-'+m.id+'"><span>'+esc(m.body)+'</span></div>'; }
     var grp=prev&&prev.author===m.author; prev=m;
     var rp=m.attach&&m.attach.reply, sel=CHAT.sel===m.id;
     h+='<div class="ch-m'+(mine?' me':'')+(grp?' grp':'')+(sel?' sel':'')+'" id="chm-'+m.id+'" onclick="chSel('+m.id+')">'+
-      (!mine&&!grp&&CHAT.ch==='general'?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(m.name||'—')+'</div>':'')+
+      (!mine&&!grp&&(CHAT.ch==='general'||chIsGrp(CHAT.ch))?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(m.name||'—')+'</div>':'')+
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
       (sel?'<div class="ch-act"><button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>'+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
-  }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie une recette ou un ingrédient avec le bouton +.</small></div>';
+  }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';
   if(scrollEnd===true||nearEnd){ el.scrollTop=el.scrollHeight; CHAT.newN=0; }
   else if(fresh) CHAT.newN+=fresh;
   chDownBtn();
@@ -172,15 +180,16 @@ function chRender(){
   var inp=document.getElementById('ch-in'), draft=inp?inp.value:(CHAT.drafts[CHAT.ch]||'');
   var gen=CHAT.ch==='general';
   w.innerHTML='<div class="ch'+(CHAT.open?' open':'')+'">'+
-    '<div class="ch-l"><div class="ch-lh"><span>Discussions</span></div>'+
+    '<div class="ch-l"><div class="ch-lh"><span>Discussions</span><button type="button" class="btn btn-ghost btn-sm ch-newg" onclick="chGrpNew()">'+ic('plus')+' Groupe</button></div>'+
     '<label class="ch-ls-q">'+ic('search')+'<input type="search" placeholder="Rechercher ou démarrer une discussion…" value="'+esc(CHAT.lq)+'" oninput="chLq(this.value)" aria-label="Rechercher une personne"></label>'+
     '<div id="ch-list" class="ch-ls"></div></div>'+
-    '<div class="ch-r"><div class="ch-rh"><button type="button" class="icbtn ch-back" aria-label="Retour aux discussions" onclick="chBack()">'+ic('chev-left')+'</button>'+chAv(chTitle(CHAT.ch),'sm',gen)+'<div class="ch-rt2"><b>'+esc(chTitle(CHAT.ch))+'</b><small>'+(gen?'Visible par tous les comptes':'Conversation privée')+'</small></div></div>'+
+    '<div class="ch-r"><div class="ch-rh"><button type="button" class="icbtn ch-back" aria-label="Retour aux discussions" onclick="chBack()">'+ic('chev-left')+'</button>'+chAv(chTitle(CHAT.ch),'sm'+(chIsGrp(CHAT.ch)?' grp':''),gen)+'<div class="ch-rt2"><b>'+esc(chTitle(CHAT.ch))+'</b><small>'+(gen?'Visible par tous les comptes':(chIsGrp(CHAT.ch)?chGroupSub(CHAT.ch):'Conversation privée'))+'</small></div>'+(chIsGrp(CHAT.ch)?'<button type="button" class="icbtn ch-ginfo" aria-label="Infos du groupe" title="Membres et réglages du groupe" onclick="chGrpOpen()">'+ic('users')+'</button>':'')+'</div>'+
     '<div class="ch-wall"><div id="ch-msgs" class="ch-ms" aria-live="polite" onscroll="chDownBtn()"></div><button type="button" id="ch-down" class="ch-down" aria-label="Aller aux derniers messages" onclick="chToEnd()" style="display:none"></button></div>'+
     '<div id="ch-pick" class="ch-pick"></div>'+
     '<div id="ch-emo" class="ch-emo"></div>'+
     '<div id="ch-att" class="ch-attbar"></div>'+
-    '<div class="ch-comp"><button type="button" class="ch-ib" aria-label="Joindre une recette ou un ingrédient" onclick="chPickToggle()">'+ic('plus')+'</button>'+
+    '<input type="file" id="ch-file" multiple style="display:none" accept="'+CH_ACCEPT+'" onchange="chFilesAdd(this.files);this.value=\'\'">'+
+    '<div class="ch-comp"><button type="button" class="ch-ib" aria-label="Joindre un fichier, une recette, un bon ou un ingrédient" onclick="chPickToggle()">'+ic('plus')+'</button>'+
     '<div class="ch-pill"><button type="button" class="ch-emb" aria-label="Emojis" onclick="chEmoToggle()">🙂</button>'+
     '<textarea id="ch-in" rows="1" placeholder="Message" aria-label="Message" onkeydown="chKey(event)" oninput="chGrow(this)"></textarea></div>'+
     '<button type="button" class="ch-send" aria-label="Envoyer" onclick="chSend()">'+ic('send')+'</button></div></div></div>';
@@ -212,13 +221,17 @@ function chRenderPick(keepFocus){
   if(!CHAT.pick){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='block';
   if(CHAT.pick==='menu'){
-    el.innerHTML='<div class="ch-menu"><button type="button" onclick="chPickTab(\'rec\')"><span class="ch-mi" style="background:#2f7d5b">'+ic('book')+'</span>Recette</button>'+
+    el.innerHTML='<div class="ch-menu"><button type="button" class="v14" onclick="chFilePick()"><span class="ch-mi" style="background:#2a6fb0">'+ic('clip')+'</span>Fichiers</button>'+
+      '<button type="button" onclick="chPickTab(\'rec\')"><span class="ch-mi" style="background:#2f7d5b">'+ic('book')+'</span>Recette</button>'+
+      '<button type="button" onclick="chPickTab(\'bon\')"><span class="ch-mi" style="background:#7a4fa0">'+ic('bon')+'</span>Bon</button>'+
+      '<button type="button" class="v14" onclick="chPickTab(\'doc\')"><span class="ch-mi" style="background:#a0453a">'+ic('pdf')+'</span>Document</button>'+
       '<button type="button" onclick="chPickTab(\'ing\')"><span class="ch-mi" style="background:#b2702e">'+ic('box')+'</span>Ingrédient</button></div>'; return;
   }
+  if(CHAT.pick==='bon'||CHAT.pick==='doc') return chRenderPick2(el,keepFocus);
   var q=normTxt(CHAT.pq||''), rec=CHAT.pick==='rec';
   var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||normTxt(x.name).indexOf(q)>=0; })
     .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }).slice(0,60);
-  el.innerHTML='<div class="seg"><button type="button" class="'+(rec?'on':'')+'" onclick="chPickTab(\'rec\')">Recette</button><button type="button" class="'+(rec?'':'on')+'" onclick="chPickTab(\'ing\')">Ingrédient</button></div>'+
+  el.innerHTML=chPickSeg()+
     '<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
     '<div class="ch-pl">'+(list.length?list.map(function(x){ return '<button type="button" class="ch-pi" onclick="chAttach(\''+(rec?'rec':'ing')+'\',\''+x.id+'\')">'+ic(rec?'book':'box')+'<span>'+esc(x.name)+'</span></button>'; }).join(''):'<div class="ch-none">Rien trouvé.</div>')+'</div>';
   if(keepFocus){ var i=document.getElementById('ch-pq'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } }
@@ -240,20 +253,25 @@ function chAttach(t,id){
   var i=document.getElementById('ch-in'); if(i) i.focus();
 }
 function chRenderAtt(){
-  var el=document.getElementById('ch-att'); if(!el) return; var a=CHAT.att, r=CHAT.reply;
-  if(!a&&!r){ el.style.display='none'; el.innerHTML=''; return; }
+  var el=document.getElementById('ch-att'); if(!el) return; var a=CHAT.att, r=CHAT.reply, fl=CHAT.files||[];
+  if(!a&&!r&&!fl.length){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='block';
   el.innerHTML=(r?'<div class="ch-ab"><span class="ch-abq"><b>Réponse à '+esc(r.name||'')+'</b><span>'+esc(r.text||'')+'</span></span><button type="button" class="ch-del" aria-label="Annuler la réponse" onclick="CHAT.reply=null;chRenderAtt()">'+ic('x')+'</button></div>':'')+
-    (a?'<div class="ch-ab">'+ic(a.t==='rec'?'book':'box')+'<span class="ch-abq"><b>'+esc(a.t==='rec'?a.name:a.ing.name)+'</b><span>'+(a.t==='rec'?'Recette jointe':'Ingrédient joint')+'</span></span><button type="button" class="ch-del" aria-label="Retirer la pièce jointe" onclick="CHAT.att=null;chRenderAtt()">'+ic('x')+'</button></div>':'');
+    (a?'<div class="ch-ab">'+ic(a.t==='rec'?'book':(a.t==='bon'?'bon':'box'))+'<span class="ch-abq"><b>'+esc(a.t==='ing'?a.ing.name:a.name)+'</b><span>'+(a.t==='rec'?'Recette jointe':(a.t==='bon'?'Bon d’économat joint':'Ingrédient joint'))+'</span></span><button type="button" class="ch-del" aria-label="Retirer la pièce jointe" onclick="CHAT.att=null;chRenderAtt()">'+ic('x')+'</button></div>':'')+
+    chPendingHTML();
 }
 
 // ── envoi / suppression ──
 function chSend(){
-  var i=document.getElementById('ch-in'); if(!i) return; var body=i.value.trim(), a=CHAT.att, rp=CHAT.reply, ch=CHAT.ch;
-  if(!body&&!a) return;
+  var i=document.getElementById('ch-in'); if(!i) return; var body=i.value.trim(), a=CHAT.att, rp=CHAT.reply, ch=CHAT.ch, fl=(CHAT.files||[]).slice();
+  if(!body&&!a&&!fl.length) return;
   var att=a?Object.assign({},a):null; if(rp){ att=att||{}; att.reply=rp; }
   var btn=document.querySelector('.ch-send'); if(btn) btn.disabled=true;
-  clRpc('chat_send',{p_channel:ch,p_body:body,p_attach:att}).then(function(m){
+  chUploadAll(ch,fl).then(function(metas){
+    if(metas.length){ att=att||{t:'files'}; att.files=metas; }
+    return clRpc('chat_send',{p_channel:ch,p_body:body,p_attach:att});
+  }).then(function(m){
+    CHAT.files=[];
     var cur=CHAT.msgs[ch]||(CHAT.msgs[ch]=[]); if(m&&!cur.some(function(x){ return x.id===m.id; })) cur.push(m);
     if(m){ CHAT.seen[ch]=m.id; chSaveSeen(); }
     CHAT.att=null; CHAT.reply=null; CHAT.emoji=false; CHAT.drafts[ch]=''; i.value=''; chGrow(i); chRenderAtt(); chRenderEmo();
@@ -262,7 +280,7 @@ function chSend(){
   }).catch(function(e){ toast(chErr(e),'err'); }).then(function(){ if(btn) btn.disabled=false; });
 }
 function chDelete(id){
-  if(!confirm('Supprimer ce message ?')) return;
+  if(!confirm('Supprimer ce message'+(((chMsg(id)||{}).attach||{}).files?' et ses fichiers':'')+' ?')) return;
   clRpc('chat_delete',{p_id:id}).then(function(){
     var cur=CHAT.msgs[CHAT.ch]||[]; CHAT.msgs[CHAT.ch]=cur.filter(function(m){ return m.id!==id; }); CHAT.sel=null; chRenderThread(false);
   }).catch(function(e){ toast(chErr(e),'err'); });

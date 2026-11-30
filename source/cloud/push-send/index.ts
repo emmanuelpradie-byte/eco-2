@@ -13,6 +13,8 @@ function preview(m: any): string {
   else if (!t && a.t === "ing") t = "📦 Ingrédient : " + ((a.ing && a.ing.name) || "");
   else if (a.t === "rec") t = "📖 " + t;
   else if (a.t === "ing") t = "📦 " + t;
+  else if (!t && a.t === "bon") t = "🧾 Bon : " + (a.name || "");
+  if (!t && a.files && a.files.length) t = "📎 " + (a.files.length > 1 ? a.files.length + " fichiers" : (a.files[0].name || "Fichier"));
   if (!t) t = "Nouveau message";
   return t.length > 140 ? t.slice(0, 137) + "…" : t;
 }
@@ -29,10 +31,22 @@ Deno.serve(async (req) => {
 
     const { data: m } = await db.from("chat_messages").select("id,channel,author,author_name,body,attach").eq("id", id).single();
     if (!m) return Response.json({ sent: 0, why: "no message" });
+    if (m.attach && m.attach.t === "sys") return Response.json({ sent: 0, why: "system" });
+    const grp = String(m.channel).startsWith("grp:");
+    let gname = "";
 
     let q = db.from("push_subs").select("endpoint,p256dh,auth,user_id,general").neq("user_id", m.author);
     if (m.channel === "general") q = q.eq("general", true);
-    else {
+    else if (grp) {
+      // groupe privé : seulement ses membres
+      const gid = String(m.channel).slice(4);
+      const { data: mem } = await db.from("chat_group_members").select("user_id").eq("group_id", gid);
+      const { data: g } = await db.from("chat_groups").select("name").eq("id", gid).single();
+      gname = (g && g.name) || "Groupe";
+      const ids = (mem || []).map((x: any) => x.user_id).filter((u: string) => u !== m.author);
+      if (!ids.length) return Response.json({ sent: 0 });
+      q = q.in("user_id", ids);
+    } else {
       const p = String(m.channel).split(":");
       const other = p[1] === m.author ? p[2] : p[1];
       q = q.eq("user_id", other);
@@ -47,7 +61,7 @@ Deno.serve(async (req) => {
 
     const gen = m.channel === "general";
     const payload = JSON.stringify({
-      title: gen ? (m.author_name || "Quelqu’un") + " · Salon général" : (m.author_name || "Nouveau message"),
+      title: gen ? (m.author_name || "Quelqu’un") + " · Salon général" : (grp ? (m.author_name || "Quelqu’un") + " · " + gname : (m.author_name || "Nouveau message")),
       body: preview(m),
       ch: m.channel,
       tag: "chat-" + m.channel,

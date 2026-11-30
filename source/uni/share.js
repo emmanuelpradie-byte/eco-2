@@ -66,11 +66,12 @@ function attRemove(i){
 }
 function attOpenEd(i){ var a=REC_ED.att[i]; if(a) attOpen(a); }
 var ATT_URLS=[];
-function attOpen(a){
+// get : lecture du contenu (par défaut : documents des recettes) ; la messagerie passe le sien
+function attOpen(a,get){
   var t=document.getElementById('att-title'), b=document.getElementById('att-body'), f=document.getElementById('att-foot');
   t.textContent=a.name; b.innerHTML='<div class="att-load">'+ic('refresh')+' Chargement…</div>'; f.innerHTML='<button class="btn btn-ghost" onclick="attClose()">Fermer</button>';
   document.getElementById('m-att').classList.add('show');
-  attGet(a.id).then(function(d){ return fetch(d).then(function(r){ return r.blob(); }).then(function(bl){ return {d:d,bl:bl}; }); }).then(function(o){
+  (get||attGet)(a.id).then(function(d){ return fetch(d).then(function(r){ return r.blob(); }).then(function(bl){ return {d:d,bl:bl}; }); }).then(function(o){
     var url=URL.createObjectURL(o.bl); ATT_URLS.push(url);
     if(attIsPdf(a)) b.innerHTML=(isWide()?'<iframe class="att-pdf" src="'+url+'" title="'+esc(a.name)+'"></iframe>':'<div class="att-pdf-m">'+ic('pdf')+'<b>'+esc(a.name)+'</b><small>'+attSize(a.size)+'</small></div>');
     else b.innerHTML='<img class="att-img" src="'+url+'" alt="">';
