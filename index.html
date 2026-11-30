@@ -2373,6 +2373,10 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .bo-l small{font-weight:400;color:var(--i4)}
 .po-tip{font-size:11.5px;color:var(--i4);line-height:1.45;margin-top:12px}
 @media (max-width:820px){ .po-tip{display:none} }
+.bkc-t{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--i2);margin:0 0 10px}
+.bkc-t svg{width:18px;height:18px;flex:none}
+.bkc-in{font-size:20px;letter-spacing:6px;text-align:center}
+.bkc-err{min-height:18px;margin-top:6px;font-size:12.5px;color:#b3261e;text-align:center}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2413,7 +2417,7 @@ html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="45e07d44e8";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="ae03a8db3a";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -6537,7 +6541,7 @@ function attOpen(a,get){
     var url=URL.createObjectURL(o.bl); ATT_URLS.push(url);
     if(attIsPdf(a)) b.innerHTML=(isWide()?'<iframe class="att-pdf" src="'+url+'" title="'+esc(a.name)+'"></iframe>':'<div class="att-pdf-m">'+ic('pdf')+'<b>'+esc(a.name)+'</b><small>'+attSize(a.size)+'</small></div>');
     else b.innerHTML='<img class="att-img" src="'+url+'" alt="">';
-    f.innerHTML=(attIsPdf(a)&&typeof poOpenCur==='function'?'<button type="button" class="btn btn-ghost po-open" onclick="poOpenCur()">'+ic('grid')+' Organiser les pages</button>':'')+'<a class="btn btn-ghost" href="'+url+'" download="'+esc(a.name)+'">'+ic('download')+' Télécharger</a><a class="btn btn-gold" href="'+url+'" target="_blank" rel="noopener">'+ic('eye')+' Ouvrir</a>';
+    f.innerHTML='<a class="btn btn-ghost" href="'+url+'" download="'+esc(a.name)+'">'+ic('download')+' Télécharger</a><a class="btn btn-gold" href="'+url+'" target="_blank" rel="noopener">'+ic('eye')+' Ouvrir</a>';
   }).catch(function(e){ b.innerHTML='<div class="att-load err">'+ic('alert')+' '+esc(e.message)+'</div>'; });
 }
 function attClose(){ document.getElementById('m-att').classList.remove('show'); setTimeout(function(){ ATT_URLS.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); ATT_URLS=[]; document.getElementById('att-body').innerHTML=''; },300); }
@@ -7799,7 +7803,7 @@ function admShRow(x){
   return '<div class="adm-r"><span onclick="openShared(\''+escJS(x.id)+'\')">'+esc(x.data.name)+'</span><button class="lnk" onclick="admUnshare(\''+escJS(x.id)+'\')">Retirer</button></div>';
 }
 // ── droits par compte : blason, « C », livres ──
-var ADM_PERMS=[['crest','Blason'],['cmark','« C »'],['book','Livres']];
+var ADM_PERMS=[['crest','Blason'],['cmark','« C »']];   // « Livres » : ouvert à tous avec le code 1811
 function admPermsHTML(u){
   if(u.status!=='active') return '';
   if(u.is_admin) return '<div class="adm-perms"><span class="adm-pall">'+ic('shield')+' Toutes les options (admin)</span></div>';
@@ -10349,7 +10353,29 @@ function rteView(r){ var h=rteHtmlOf(r); return h?'<div class="rt-view">'+h+'</d
 // cliquable (par catégorie, numéros de page), puis une fiche par recette.
 var BK_KEY='v4_book';
 if(window.ALLP&&ALLP.indexOf('livre')<0) ALLP.push('livre');
-function bkAdm(){ try{ return typeof permOk==='function'&&permOk('book'); }catch(e){ return false; } }
+// Livre : visible par tout le monde ; on y entre avec le code 1811 (retenu sur
+// l'appareil). L'administrateur entre sans code. Simple verrou d'usage : le
+// code n'est pas un secret (il est dans l'appli).
+var BK_CODE='1811';
+function bkAdm(){ return true; }
+function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; if(typeof permOk==='function'&&permOk('book')) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
+function bkCodeAsk(after){
+  var m=document.getElementById('m-bkcode');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bkcode"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3>Livres de recettes</h3><button class="m-x" onclick="closeMod(\'m-bkcode\')" aria-label="Fermer">'+ic('x')+'</button></div>'+
+    '<div class="m-body"><p class="bkc-t">'+ic('lock')+' Entre le code pour accéder aux livres.</p><input class="fi bkc-in" id="bkc-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Code" aria-label="Code des livres" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bkCodeGo();}"><div class="bkc-err" id="bkc-err" role="alert"></div></div>'+
+    '<div class="m-foot"><button type="button" class="btn btn-ghost" onclick="closeMod(\'m-bkcode\')">Annuler</button><button type="button" class="btn btn-gold" onclick="bkCodeGo()">'+ic('unlock')+' Ouvrir</button></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  BK_CODE_AFTER=after||null;
+  document.getElementById('bkc-in').value=''; document.getElementById('bkc-err').textContent='';
+  openMod('m-bkcode'); setTimeout(function(){ var i=document.getElementById('bkc-in'); if(i) i.focus(); },60);
+}
+var BK_CODE_AFTER=null;
+function bkCodeGo(){
+  var v=String((document.getElementById('bkc-in')||{}).value||'').trim();
+  if(v!==BK_CODE){ document.getElementById('bkc-err').textContent='Code incorrect'; var i=document.getElementById('bkc-in'); i.value=''; i.focus(); return; }
+  try{ LS.setItem('v4_bk_ok','1'); }catch(e){}
+  closeMod('m-bkcode'); toast('Livres déverrouillés sur cet appareil','ok');
+  var f=BK_CODE_AFTER; BK_CODE_AFTER=null; if(f) f(); else goPage('livre');
+}
 // Plusieurs livres, comme les bons : liste → éditeur
 var BKS_KEY='v4_books';
 function bkAll(){
@@ -10985,7 +11011,7 @@ function bkNav(){
 (function(){
   var _g=goPage;
   goPage=function(p){
-    if(p==='livre'&&!bkAdm()){ toast('Livres : demande l’accès à un administrateur','err'); p='home'; }
+    if(p==='livre'&&!bkUnlocked()){ bkCodeAsk(); return; }
     if(p==='livre'&&CUR!=='livre'&&!BK.keep) BK.cur=null;
     var home=BKP.kind==='share'?'partage':(BKP.kind==='bon'?'edit':'livre');
     if(BKP.on&&p!=='recettes'&&p!==home){ BKP.on=false; bkPickBar(); try{ renderRec(); }catch(e){} }
@@ -11937,12 +11963,12 @@ function selPaint(){
   if(!SEL.on){ if(bar) bar.remove(); return; }
   if(!bar){ bar=document.createElement('div'); bar.id='sel-bar'; bar.className='sel-bar'; bar.setAttribute('role','toolbar'); document.body.appendChild(bar); }
   var n=selIds().length, rec=SEL.kind==='rec', vis=selTiles(SEL.kind).map(selIdOf).filter(Boolean), all=vis.length&&vis.every(function(i){ return SEL.ids[i]; });
-  var adm=typeof permOk==='function'&&permOk('book'), chat=typeof chReady==='function'&&chReady();
+  var adm=true, chat=typeof chReady==='function'&&chReady();
   function A(fn,icn,lb,cls){ return '<button type="button" class="sel-a'+(cls?' '+cls:'')+'" onclick="'+fn+'"'+(n?'':' disabled')+'>'+ic(icn)+'<span>'+lb+'</span></button>'; }
   bar.innerHTML='<div class="sel-top"><button type="button" class="sel-x" onclick="selEnd()" aria-label="Quitter la sélection">'+ic('x')+'</button>'+
     '<b>'+(n?n+' '+(rec?'recette':'ingrédient')+(n>1?'s':'')+' sélectionné'+(rec?'e':'')+(n>1?'s':''):'Touche pour sélectionner')+'</b>'+
     '<button type="button" class="sel-all" onclick="selAll()">'+(all?'Tout désélectionner':'Tout sélectionner')+'</button></div>'+
-    '<div class="sel-acts">'+A('selToBon()','bon','Ajouter à un bon')+(rec&&adm?A('selToBook()','list','Ajouter à un livre'):'')+(chat?A('selToMsg()','chat','Envoyer par message'):'')+A('selDel()','trash','Supprimer','del')+'</div>';
+    '<div class="sel-acts">'+A('selToBon()','bon','Ajouter à un bon')+(rec&&adm?A('bkUnlocked()?selToBook():bkCodeAsk(selToBook)','list','Ajouter à un livre'):'')+(chat?A('selToMsg()','chat','Envoyer par message'):'')+A('selDel()','trash','Supprimer','del')+'</div>';
 }
 
 // ── gestes : appui long, toucher en mode sélection, clic droit ──
@@ -12784,7 +12810,7 @@ function bkMakeBon(){
     var res=_r.apply(this,arguments);
     try{
       var box=document.getElementById('be-recap'); if(!box||!curBon) return res;
-      var adm=typeof permOk==='function'&&permOk('book');
+      var adm=typeof uxAdmin==='function'&&uxAdmin();
       var src=adm?[]:(curBon.recs||[]).map(function(x){ var r=ecoRecById(x.id); return r?{name:r.name,m:x.m}:null; }).filter(Boolean), pr=(curBon.preps||[]).filter(function(p){ return (p.users||[]).length&&(p.kg>0||p.batches>0); });
       if(!src.length&&!pr.length) return res;
       var recs=box.querySelector('.be-recs'); if(recs&&src.length){ var lab=recs.previousElementSibling; if(lab&&lab.classList.contains('re-lb')) lab.remove(); recs.remove(); }

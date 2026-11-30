@@ -6,7 +6,29 @@
 // cliquable (par catégorie, numéros de page), puis une fiche par recette.
 var BK_KEY='v4_book';
 if(window.ALLP&&ALLP.indexOf('livre')<0) ALLP.push('livre');
-function bkAdm(){ try{ return typeof permOk==='function'&&permOk('book'); }catch(e){ return false; } }
+// Livre : visible par tout le monde ; on y entre avec le code 1811 (retenu sur
+// l'appareil). L'administrateur entre sans code. Simple verrou d'usage : le
+// code n'est pas un secret (il est dans l'appli).
+var BK_CODE='1811';
+function bkAdm(){ return true; }
+function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; if(typeof permOk==='function'&&permOk('book')) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
+function bkCodeAsk(after){
+  var m=document.getElementById('m-bkcode');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bkcode"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3>Livres de recettes</h3><button class="m-x" onclick="closeMod(\'m-bkcode\')" aria-label="Fermer">'+ic('x')+'</button></div>'+
+    '<div class="m-body"><p class="bkc-t">'+ic('lock')+' Entre le code pour accéder aux livres.</p><input class="fi bkc-in" id="bkc-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Code" aria-label="Code des livres" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bkCodeGo();}"><div class="bkc-err" id="bkc-err" role="alert"></div></div>'+
+    '<div class="m-foot"><button type="button" class="btn btn-ghost" onclick="closeMod(\'m-bkcode\')">Annuler</button><button type="button" class="btn btn-gold" onclick="bkCodeGo()">'+ic('unlock')+' Ouvrir</button></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  BK_CODE_AFTER=after||null;
+  document.getElementById('bkc-in').value=''; document.getElementById('bkc-err').textContent='';
+  openMod('m-bkcode'); setTimeout(function(){ var i=document.getElementById('bkc-in'); if(i) i.focus(); },60);
+}
+var BK_CODE_AFTER=null;
+function bkCodeGo(){
+  var v=String((document.getElementById('bkc-in')||{}).value||'').trim();
+  if(v!==BK_CODE){ document.getElementById('bkc-err').textContent='Code incorrect'; var i=document.getElementById('bkc-in'); i.value=''; i.focus(); return; }
+  try{ LS.setItem('v4_bk_ok','1'); }catch(e){}
+  closeMod('m-bkcode'); toast('Livres déverrouillés sur cet appareil','ok');
+  var f=BK_CODE_AFTER; BK_CODE_AFTER=null; if(f) f(); else goPage('livre');
+}
 // Plusieurs livres, comme les bons : liste → éditeur
 var BKS_KEY='v4_books';
 function bkAll(){
@@ -642,7 +664,7 @@ function bkNav(){
 (function(){
   var _g=goPage;
   goPage=function(p){
-    if(p==='livre'&&!bkAdm()){ toast('Livres : demande l’accès à un administrateur','err'); p='home'; }
+    if(p==='livre'&&!bkUnlocked()){ bkCodeAsk(); return; }
     if(p==='livre'&&CUR!=='livre'&&!BK.keep) BK.cur=null;
     var home=BKP.kind==='share'?'partage':(BKP.kind==='bon'?'edit':'livre');
     if(BKP.on&&p!=='recettes'&&p!==home){ BKP.on=false; bkPickBar(); try{ renderRec(); }catch(e){} }

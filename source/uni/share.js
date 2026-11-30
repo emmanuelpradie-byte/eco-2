@@ -76,7 +76,7 @@ function attOpen(a,get){
     var url=URL.createObjectURL(o.bl); ATT_URLS.push(url);
     if(attIsPdf(a)) b.innerHTML=(isWide()?'<iframe class="att-pdf" src="'+url+'" title="'+esc(a.name)+'"></iframe>':'<div class="att-pdf-m">'+ic('pdf')+'<b>'+esc(a.name)+'</b><small>'+attSize(a.size)+'</small></div>');
     else b.innerHTML='<img class="att-img" src="'+url+'" alt="">';
-    f.innerHTML=(attIsPdf(a)&&typeof poOpenCur==='function'?'<button type="button" class="btn btn-ghost po-open" onclick="poOpenCur()">'+ic('grid')+' Organiser les pages</button>':'')+'<a class="btn btn-ghost" href="'+url+'" download="'+esc(a.name)+'">'+ic('download')+' Télécharger</a><a class="btn btn-gold" href="'+url+'" target="_blank" rel="noopener">'+ic('eye')+' Ouvrir</a>';
+    f.innerHTML='<a class="btn btn-ghost" href="'+url+'" download="'+esc(a.name)+'">'+ic('download')+' Télécharger</a><a class="btn btn-gold" href="'+url+'" target="_blank" rel="noopener">'+ic('eye')+' Ouvrir</a>';
   }).catch(function(e){ b.innerHTML='<div class="att-load err">'+ic('alert')+' '+esc(e.message)+'</div>'; });
 }
 function attClose(){ document.getElementById('m-att').classList.remove('show'); setTimeout(function(){ ATT_URLS.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); ATT_URLS=[]; document.getElementById('att-body').innerHTML=''; },300); }

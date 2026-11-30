@@ -173,7 +173,7 @@ function admShRow(x){
   return '<div class="adm-r"><span onclick="openShared(\''+escJS(x.id)+'\')">'+esc(x.data.name)+'</span><button class="lnk" onclick="admUnshare(\''+escJS(x.id)+'\')">Retirer</button></div>';
 }
 // ── droits par compte : blason, « C », livres ──
-var ADM_PERMS=[['crest','Blason'],['cmark','« C »'],['book','Livres']];
+var ADM_PERMS=[['crest','Blason'],['cmark','« C »']];   // « Livres » : ouvert à tous avec le code 1811
 function admPermsHTML(u){
   if(u.status!=='active') return '';
   if(u.is_admin) return '<div class="adm-perms"><span class="adm-pall">'+ic('shield')+' Toutes les options (admin)</span></div>';

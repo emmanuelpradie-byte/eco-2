@@ -142,7 +142,7 @@ function bkMakeBon(){
     var res=_r.apply(this,arguments);
     try{
       var box=document.getElementById('be-recap'); if(!box||!curBon) return res;
-      var adm=typeof permOk==='function'&&permOk('book');
+      var adm=typeof uxAdmin==='function'&&uxAdmin();
       var src=adm?[]:(curBon.recs||[]).map(function(x){ var r=ecoRecById(x.id); return r?{name:r.name,m:x.m}:null; }).filter(Boolean), pr=(curBon.preps||[]).filter(function(p){ return (p.users||[]).length&&(p.kg>0||p.batches>0); });
       if(!src.length&&!pr.length) return res;
       var recs=box.querySelector('.be-recs'); if(recs&&src.length){ var lab=recs.previousElementSibling; if(lab&&lab.classList.contains('re-lb')) lab.remove(); recs.remove(); }
