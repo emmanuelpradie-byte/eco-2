@@ -48,7 +48,12 @@ with sync_playwright() as p:
         page.evaluate("goPage('livre'); bkNew('Livre test')"); page.wait_for_timeout(300)
         page.evaluate("bkStartPick()"); page.wait_for_timeout(400)
         page.fill('#rec-srch','r'); page.dispatch_event('#rec-srch','input'); page.wait_for_timeout(400)
-        page.click('#rec-grid [data-bk="r2"]'); page.click('#rec-grid [data-bk="r3"]'); page.wait_for_timeout(200)
+        # toucher une recette ouvre la fenêtre du bon (poids / multiplicateur) : on valide chaque recette
+        page.click('#rec-grid [data-bk="r2"]'); page.wait_for_timeout(300)
+        ok(page.is_visible('#m-rec') and 'Ajouter au livre' in page.inner_text('#m-rec .m-hdr h3'), 'livre : fenêtre « Ajouter au livre »')
+        page.click('#m-rec .m-foot .btn-gold'); page.wait_for_timeout(300)
+        page.click('#rec-grid [data-bk="r3"]'); page.wait_for_timeout(300)
+        page.click('#m-rec .m-foot .btn-gold'); page.wait_for_timeout(300)
         page.click('#bkp-bar .btn-gold'); page.wait_for_timeout(400)
         ok(page.evaluate("CUR")=='livre' and page.evaluate("bkGet().items.length")==2, 'livre : 2 recettes ajoutées depuis la page Recettes')
         # ── 3. livre : ingrédients modifiés directement ──

@@ -71,10 +71,12 @@ function ecoPlan(list){
       flat.push({ingId:it.refId,qty:rnd(toKg(it.qty,it.unit,g)*b),from:r.name,node:id});
     });
   });
-  var preps=order.filter(function(id){ return parents[id]; }).map(function(id){
+  // toutes les préparations du calcul : recette ajoutée telle quelle (direct) et/ou
+  // utilisée comme sous-recette (users) — une même recette n'a qu'un total
+  var preps=order.map(function(id){
     var r=ecoRecById(id), w=0; try{ w=recWeight(id); }catch(e){}
-    return {id:id,name:r.name,batches:rnd(batches[id]),kg:rnd(w*batches[id]),
-      users:Object.keys(parents[id]).map(function(p){ var x=ecoRecById(p); return x?x.name:'?'; })};
+    return {id:id,name:r.name,batches:rnd(batches[id]),kg:rnd(w*batches[id]),direct:!!roots[id],
+      users:Object.keys(parents[id]||{}).map(function(p){ var x=ecoRecById(p); return x?x.name:'?'; })};
   });
   return {flat:flat,preps:preps,batches:batches,roots:roots};
 }
@@ -103,8 +105,8 @@ function ecoNoteSrc(order,list,plan,withRecs){
   order.preps=order.preps||[];
   (plan.preps||[]).forEach(function(p){
     var e=order.preps.find(function(s){ return s.id===p.id; });
-    if(e){ e.kg=rnd(e.kg+p.kg); e.batches=rnd((e.batches||0)+p.batches); p.users.forEach(function(u){ if(e.users.indexOf(u)<0) e.users.push(u); }); }
-    else order.preps.push({id:p.id,name:p.name,kg:p.kg,batches:p.batches,users:p.users.slice()});
+    if(e){ e.kg=rnd(e.kg+p.kg); e.batches=rnd((e.batches||0)+p.batches); if(p.direct) e.direct=true; p.users.forEach(function(u){ if(e.users.indexOf(u)<0) e.users.push(u); }); }
+    else order.preps.push({id:p.id,name:p.name,kg:p.kg,batches:p.batches,direct:!!p.direct,users:p.users.slice()});
   });
 }
 // ajoute un ensemble de recettes à un bon (Livre → bon, ou bon existant)
@@ -127,7 +129,7 @@ function bkMakeBon(){
   o.fromBook={id:b.id,title:(b.title||'').trim()};
   o.history.push({ts:now(),desc:'Généré depuis le livre « '+(o.fromBook.title||'Livre')+' » : '+o.recs.map(function(s){ var r=ecoRecById(s.id); return (r?r.name:'?')+' ×'+fQ(s.m); }).join(', ')});
   orders.unshift(o); persist(); try{ updBadges(); }catch(e){}
-  var np=plan.preps.filter(function(p){ return p.users.length>1; }).length;
+  var np=plan.preps.filter(function(p){ return p.users.length+(p.direct?1:0)>1; }).length;
   toast('Bon créé : '+o.items.length+' ingrédient'+(o.items.length>1?'s':'')+' pour '+list.length+' recette'+(list.length>1?'s':'')+(np?' · '+np+' préparation'+(np>1?'s':'')+' commune'+(np>1?'s':''):''),'ok');
   openEditBon(o.id);
   return o;
@@ -141,13 +143,13 @@ function bkMakeBon(){
     try{
       var box=document.getElementById('be-recap'); if(!box||!curBon) return res;
       var adm=typeof permOk==='function'&&permOk('book');
-      var src=adm?[]:(curBon.recs||[]).map(function(x){ var r=ecoRecById(x.id); return r?{name:r.name,m:x.m}:null; }).filter(Boolean), pr=(curBon.preps||[]).filter(function(p){ return p.kg>0||p.batches>0; });
+      var src=adm?[]:(curBon.recs||[]).map(function(x){ var r=ecoRecById(x.id); return r?{name:r.name,m:x.m}:null; }).filter(Boolean), pr=(curBon.preps||[]).filter(function(p){ return (p.users||[]).length&&(p.kg>0||p.batches>0); });
       if(!src.length&&!pr.length) return res;
       var recs=box.querySelector('.be-recs'); if(recs&&src.length){ var lab=recs.previousElementSibling; if(lab&&lab.classList.contains('re-lb')) lab.remove(); recs.remove(); }
       var h='';
       if(src.length) h+='<div class="re-lb" style="margin-top:12px">Recettes du bon</div><div class="be-recs eco-src">'+src.map(function(s){ return '<span>'+ic('book')+esc(s.name)+' <b>×'+esc(String(fQ(s.m)).replace('.',','))+'</b></span>'; }).join('')+'</div>';
       if(pr.length) h+='<div class="re-lb" style="margin-top:12px">Préparations intermédiaires</div><div class="eco-preps">'+pr.map(function(p){
-        return '<div class="be-rr"><span class="be-rn">'+ic('sub')+esc(p.name)+'<small>'+esc(p.users.join(' · '))+'</small></span><b>'+(p.kg>0?fQtyNice(p.kg):'×'+String(fQ(p.batches)).replace('.',','))+'</b></div>';
+        return '<div class="be-rr"><span class="be-rn">'+ic('sub')+esc(p.name)+'<small>'+esc((p.direct?['recette ajoutée']:[]).concat(p.users).join(' · '))+'</small></span><b>'+(p.kg>0?fQtyNice(p.kg):'×'+String(fQ(p.batches)).replace('.',','))+'</b></div>';
       }).join('')+'</div>';
       if(curBon.fromBook) h+='<div class="re-hint" style="margin-top:8px">'+ic('book')+' Généré depuis le livre « '+esc(curBon.fromBook.title||'Livre')+' »</div>';
       var d=document.createElement('div'); d.className='eco-recap'; d.innerHTML=h; box.appendChild(d);
@@ -199,4 +201,106 @@ function ovDrop(el){ OV_STACK=OV_STACK.filter(function(x){ return x!==el; }); el
     });
   }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
   document.querySelectorAll('.ov.show').forEach(ovFront);
+})();
+
+// ── 7. Fenêtre « Ajouter une recette » : sous-recettes additionnées ──
+// Montre, pour la recette choisie et ses sous-recettes, ce qui est déjà dans le
+// bon (ou le livre) : « Pâte de tradition +2,35 kg → total 9,47 kg ».
+function ecoPrepBox(order){
+  if(!selRec) return '';
+  var pl=ecoPlan([{id:selRec.id,m:curMult}]), have=(order&&order.preps)||[], rs=(order&&order.recs)||[];
+  var rows=pl.preps.filter(function(p){ return p.users.length||have.some(function(h){ return h.id===p.id; })||rs.some(function(x){ return x.id===p.id; }); });
+  if(!rows.length) return '';
+  return '<div class="eco-pb"><div class="lbl">Préparations</div>'+rows.map(function(p){
+    var h=have.find(function(x){ return x.id===p.id; }), before=h?h.kg:0;
+    if(!h){ var rr=rs.find(function(x){ return x.id===p.id; }); if(rr){ try{ before=recWeight(p.id)*rr.m; }catch(e){} } }
+    var add=p.kg>0?fQtyNice(p.kg):'×'+String(fQ(p.batches)).replace('.',',');
+    return '<div class="pbr eco-pr"><span class="pbr-n">'+ic('sub')+esc(p.name)+(p.users.length?'<span class="pbr-f">'+esc(p.users.join(', '))+'</span>':'')+'</span><div class="pbr-r">'+
+      (before>0?'<span class="pq">+'+add+' → '+fQtyNice(before+p.kg)+'</span><span class="tm">ADDITIONNÉ</span>':'<span class="pq">'+add+'</span><span class="tn">NOUVEAU</span>')+'</div></div>';
+  }).join('')+'</div>';
+}
+(function(){
+  var _rp=window.refreshRecPrev;
+  window.refreshRecPrev=function(){
+    var save=curBon, bk=!!(window.BKM&&BKM.fake);
+    if(bk) curBon=BKM.fake;
+    try{
+      var r=_rp.apply(this,arguments);
+      var w=document.getElementById('rec-prev-w'), old=document.getElementById('eco-pbw');
+      if(old) old.remove();
+      if(w&&selRec&&curBon){ var h=ecoPrepBox(curBon); if(h){ var d=document.createElement('div'); d.id='eco-pbw'; d.innerHTML=h; w.parentNode.insertBefore(d,w); } }
+      return r;
+    } finally { if(bk) curBon=save; }
+  };
+})();
+
+// ── 8. Livre : même fenêtre que le bon, une recette après l'autre ──
+var BKM=null, BKM_OPEN=false;
+function bkmFake(skipId){
+  var b=bkGet(), o={items:[],recipesUsed:[],recs:[],preps:[]};
+  var list=b.items.filter(function(x){ return x.id!==skipId; }).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; });
+  if(list.length) try{ bkWith(b,function(){ var pl=ecoPlan(list); ecoApplyFlat(o,pl.flat); ecoNoteSrc(o,list,pl,true); }); }catch(e){}
+  return o;
+}
+function bkmUI(on){
+  var m=document.getElementById('m-rec'); if(!m) return;
+  m.classList.toggle('eco-bk',on);
+  var h=m.querySelector('.m-hdr h3'), lab=m.querySelector('.rec-incl-h>span'), go=m.querySelector('.m-foot .btn-gold'), sk=document.getElementById('eco-skip');
+  if(!sk){ sk=document.createElement('button'); sk.type='button'; sk.id='eco-skip'; sk.className='btn btn-ghost'; sk.textContent='Passer'; sk.onclick=function(){ bkmSkip(); }; go.parentNode.insertBefore(sk,go); }
+  if(on){
+    var n=BKM.q.length; h.textContent='Ajouter au livre'+(n>1?' — recette '+(BKM.i+1)+' sur '+n:'');
+    if(lab) lab.textContent='Ce que la recette ajoute au livre';
+    go.innerHTML=ic('check')+(BKM.i+1<n?' Ajouter et suivante':' Ajouter au livre');
+    sk.style.display=n>1?'':'none';
+    var rm=document.getElementById('eco-rm'); if(!rm){ rm=document.createElement('button'); rm.type='button'; rm.id='eco-rm'; rm.className='btn btn-ghost'; rm.textContent='Retirer du livre'; rm.onclick=function(){ bkmRemove(); }; sk.parentNode.insertBefore(rm,sk); }
+    rm.style.display=selRec&&bkItem(bkGet(),selRec.id)?'':'none';
+    var mo=document.getElementById('rec-more'); if(mo) mo.style.display='none';
+  } else {
+    h.textContent='Ajouter une recette'; if(lab) lab.textContent='Ingrédients à mettre sur le bon';
+    go.innerHTML=ic('check')+' Ajouter'; sk.style.display='none';
+    var rm0=document.getElementById('eco-rm'); if(rm0) rm0.style.display='none';
+  }
+}
+function bkAskRecipes(ids){
+  ids=(ids||[]).filter(function(id){ return recipes.some(function(r){ return r.id===id; }); });
+  if(!ids.length) return;
+  BKM={q:ids,i:0,added:0}; bkmShow();
+}
+function bkmShow(){
+  if(!BKM) return;
+  if(BKM.i>=BKM.q.length){ var n=BKM.added; bkmEnd(); if(n) toast(n+' recette'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' au livre','ok'); return; }
+  var id=BKM.q[BKM.i], ex=bkItem(bkGet(),id);
+  BKM.fake=bkmFake(id);
+  BKM_OPEN=true; try{ if(!document.getElementById('m-rec').classList.contains('show')) openMod('m-rec'); } finally { BKM_OPEN=false; }
+  pickRec(id);
+  if(ex&&ex.m&&ex.m!==1){ document.getElementById('mult-custom').value=ex.m; setMultC(ex.m); }
+  bkmUI(true); refreshRecPrev();
+}
+function bkmEnd(){ BKM=null; bkmUI(false); try{ var m=document.getElementById('m-rec'); if(m&&m.classList.contains('show')){ BKM_OPEN=true; closeMod('m-rec'); BKM_OPEN=false; } }catch(e){ BKM_OPEN=false; } try{ bkPickSync(); }catch(e){} }
+function bkmRemove(){ if(!BKM||!selRec) return; var b=bkGet(), id=selRec.id; b.items=b.items.filter(function(x){ return x.id!==id; }); bkSave(b); toast('« '+selRec.name+' » retirée du livre','ok'); BKM.i++; try{ bkPickSync(id); }catch(e){} bkmShow(); }
+function bkmSkip(){ if(!BKM) return; BKM.i++; bkmShow(); }
+(function(){
+  var _c=window.confirmRec, _o=window.openMod, _x=window.closeMod;
+  window.confirmRec=function(){
+    if(!BKM) return _c.apply(this,arguments);
+    if(!selRec){ toast('Sélectionnez une recette','err'); return; }
+    var b=bkGet(), e=bkItem(b,selRec.id), m=curMult>0?curMult:1;
+    if(e) e.m=m; else b.items.push({id:selRec.id,m:m});
+    bkSave(b); BKM.added++; BKM.i++;
+    try{ bkPickSync(selRec.id); }catch(err){}
+    bkmShow();
+  };
+  window.openMod=function(id){ if(id==='m-rec'&&!BKM_OPEN&&BKM){ BKM=null; bkmUI(false); } return _o.apply(this,arguments); };
+  window.closeMod=function(id){ var r=_x.apply(this,arguments); if(id==='m-rec'&&!BKM_OPEN&&BKM){ BKM=null; bkmUI(false); try{ bkPickSync(); }catch(e){} } return r; };
+  // page Recettes en mode « livre » : toucher une recette ouvre la fenêtre
+  var _p=window.bkPick;
+  window.bkPick=function(id){ if(BKP.kind==='book') return bkAskRecipes([id]); return _p.apply(this,arguments); };
+  // « Tout sélectionner » : une fenêtre par recette pas encore dans le livre
+  var _a=window.bkPickAll;
+  window.bkPickAll=function(){
+    if(BKP.kind!=='book') return _a.apply(this,arguments);
+    var l=recFiltered(true), todo=l.filter(function(r){ return !bkpHas(r.id); }).map(function(r){ return r.id; });
+    if(!todo.length) return _a.apply(this,arguments);
+    bkAskRecipes(todo);
+  };
 })();
