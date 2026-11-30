@@ -12,7 +12,7 @@ def info(path):
         t=re.sub(r'\s+',' ',(p.extract_text() or '')).strip()
         out.append((t[:400], int(p.get('/Rotate',0) or 0)))
     return out
-SEED="""()=>{ window.permOk=function(){ return true; }; ingredients.length=0; recipes.length=0;
+SEED="""()=>{ window.permOk=function(){ return true; }; LS.setItem('v4_bk_ok','1'); ingredients.length=0; recipes.length=0;
   function G(id,n){ ingredients.push({id:id,name:n,cat:'Farines',unit:'kg',price:1,allergens:[]}); }
   G('far','Farine T65'); G('eau','Eau'); G('beu','Beurre');
   function R(id,n,cat,items){ recipes.push({id:id,name:n,cat:cat,items:items,notes:'',createdAt:now(),updatedAt:now()}); }

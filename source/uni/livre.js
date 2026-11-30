@@ -11,7 +11,7 @@ if(window.ALLP&&ALLP.indexOf('livre')<0) ALLP.push('livre');
 // code n'est pas un secret (il est dans l'appli).
 var BK_CODE='1811';
 function bkAdm(){ return true; }
-function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; if(typeof permOk==='function'&&permOk('book')) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
+function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
 function bkCodeAsk(after){
   var m=document.getElementById('m-bkcode');
   if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bkcode"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3>Livres de recettes</h3><button class="m-x" onclick="closeMod(\'m-bkcode\')" aria-label="Fermer">'+ic('x')+'</button></div>'+

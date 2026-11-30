@@ -6,7 +6,7 @@ APP='file:///mnt/user-data/outputs/economat-pro/index.html'
 NOGATE="document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html.gated #shell{visibility:visible!important}html.gated #gate{display:none!important}';document.head.appendChild(s);});"
 R=[0,0]
 def ok(c,m): R[0 if c else 1]+=1; print(('PASS ' if c else 'FAIL ')+m, flush=True)
-SEED="""()=>{ window.permOk=function(){ return true; }; ingredients.length=0; recipes.length=0; orders.length=0;
+SEED="""()=>{ window.permOk=function(){ return true; }; LS.setItem('v4_bk_ok','1'); ingredients.length=0; recipes.length=0; orders.length=0;
   function G(id,n){ ingredients.push({id:id,name:n,cat:'Farines',unit:'kg',price:1,allergens:[]}); }
   G('far','Farine T65'); G('eau','Eau'); G('sel','Sel'); G('mais','Farine de maïs'); G('sar','Farine de sarrasin');
   function R(id,n,items){ recipes.push({id:id,name:n,cat:'Pain',items:items,notes:'',createdAt:now(),updatedAt:now()}); }

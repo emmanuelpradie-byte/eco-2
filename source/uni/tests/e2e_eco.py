@@ -9,7 +9,7 @@ def ok(c,m):
     R[0 if c else 1]+=1; print(('PASS ' if c else 'FAIL ')+m, flush=True)
 PDF='data:application/pdf;base64,'+base64.b64encode(b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF").decode()
 SEED="""()=>{
-  window.permOk=function(){ return true; };
+  window.permOk=function(){ return true; }; LS.setItem('v4_bk_ok','1');
   ingredients.length=0; recipes.length=0; orders.length=0;
   function G(id,n,cat,u,p){ ingredients.push({id:id,name:n,cat:cat,unit:u||'kg',price:p||1,allergens:[]}); }
   G('far','Farine T65','Farines'); G('far45','Farine de gruau T45','Farines'); G('lait','Lait entier','Crèmerie','L',1); G('suc','Sucre semoule','Sucres');

@@ -2417,7 +2417,7 @@ html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="ae03a8db3a";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="02f046a64d";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -10358,7 +10358,7 @@ if(window.ALLP&&ALLP.indexOf('livre')<0) ALLP.push('livre');
 // code n'est pas un secret (il est dans l'appli).
 var BK_CODE='1811';
 function bkAdm(){ return true; }
-function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; if(typeof permOk==='function'&&permOk('book')) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
+function bkUnlocked(){ try{ if(typeof clIsAdmin==='function'&&clIsAdmin()) return true; return LS.getItem('v4_bk_ok')==='1'; }catch(e){ return false; } }
 function bkCodeAsk(after){
   var m=document.getElementById('m-bkcode');
   if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bkcode"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3>Livres de recettes</h3><button class="m-x" onclick="closeMod(\'m-bkcode\')" aria-label="Fermer">'+ic('x')+'</button></div>'+

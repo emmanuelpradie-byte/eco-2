@@ -5,7 +5,7 @@ APP='file:///mnt/user-data/outputs/economat-pro/index.html'
 NOGATE="document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html.gated #shell{visibility:visible!important}html.gated #gate{display:none!important}';document.head.appendChild(s);});"
 R=[0,0]
 def ok(c,m): R[0 if c else 1]+=1; print(('PASS ' if c else 'FAIL ')+m, flush=True)
-SEED="""()=>{ window.permOk=function(){ return true; }; ingredients.length=0; recipes.length=0;
+SEED="""()=>{ window.permOk=function(){ return true; }; LS.setItem('v4_bk_ok','1'); ingredients.length=0; recipes.length=0;
   function G(id,n,p){ ingredients.push({id:id,name:n,cat:'Farines',unit:'kg',price:p||1,allergens:[]}); }
   G('far','Farine T65',0.89); G('eau','Eau',0); G('sel','Sel fin',0.45); G('lev','Levure fraîche',4.2); G('sar','Farine de sarrasin',3.24); G('gr','Graine de sarrasin',5.1);
   function R(id,n,items,pcs){ recipes.push({id:id,name:n,cat:'Test',pcs:pcs||0,items:items,notes:'',createdAt:now(),updatedAt:now()}); }
