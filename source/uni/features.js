@@ -676,6 +676,44 @@ function fillStorageInfo(){
     }
   }catch(err){}
 }
+function attNameKey(s){ return normTxt(s).replace(/[’‘`]/g,"'").replace(/\s*[–—-]\s*/g,' - ').replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim(); }
+function attTagKey(t){ return attNameKey(t).replace(/[^a-z0-9]/g,''); }
+function attachByName(list){
+  var nl=0, hit={}, bookTags={};
+  list.forEach(function(e){ (e.tags||[]).forEach(function(t){ bookTags[attTagKey(t)]=1; }); });
+  function rTags(r){ return (r.tags||[]).map(attTagKey); }
+  function nameIs(r,keys){ var n=attNameKey(r.name); return keys.some(function(k){ return n===k; }); }
+  function subOf(r,keys){ var n=attNameKey(r.name); return keys.some(function(k){ return n.length>k.length+3&&n.slice(-(k.length+3))===' - '+k; }); }
+  list.forEach(function(e){
+    var keys=(e.names||[]).map(attNameKey).filter(Boolean), tg=(e.tags||[]).map(attTagKey);
+    var metas=(e.att||[]).filter(function(m){ return m&&m.id&&attLocal(m.id); });
+    if(!keys.length||!metas.length) return;
+    var book=recipes.filter(function(r){ return rTags(r).some(function(t){ return tg.indexOf(t)>=0; }); });
+    var pick=book.filter(function(r){ return nameIs(r,keys)||subOf(r,keys); });
+    // sous-recettes sans tag, utilisées par une recette du livre portant ce nom
+    book.filter(function(r){ return nameIs(r,keys); }).forEach(function(par){
+      (par.items||[]).forEach(function(it){
+        if(it.type!=='recipe') return;
+        var s=recipes.find(function(x){ return x.id===it.refId; });
+        if(s&&pick.indexOf(s)<0&&subOf(s,keys)&&!rTags(s).some(function(t){ return bookTags[t]&&tg.indexOf(t)<0; })) pick.push(s);
+      });
+    });
+    pick.forEach(function(r){
+      var add=metas.filter(function(m){ return !(r.attachments||[]).some(function(a){ return a.id===m.id; }); });
+      if(!add.length){ hit[r.id]=1; return; }
+      r.attachments=(r.attachments||[]).concat(add.map(function(m){ return {id:m.id,name:m.name,mime:m.mime,size:m.size,added:m.added||Date.now()}; }));
+      r.updatedAt=new Date().toISOString(); nl+=add.length; hit[r.id]=1;
+    });
+  });
+  var nr=Object.keys(hit).length;
+  var miss=recipes.filter(function(r){ return !hit[r.id]&&!(r.attachments||[]).length&&rTags(r).some(function(t){ return bookTags[t]; }); }).length;
+  setTimeout(function(){
+    if(nl) toast(nl+' page'+(nl>1?'s':'')+' du livre jointe'+(nl>1?'s':'')+' à '+nr+' recette'+(nr>1?'s':'')+(miss?' ('+miss+' recette'+(miss>1?'s':'')+' du livre sans page trouvée)':''),'ok');
+    else if(nr) toast('Les pages du livre étaient déjà jointes','info');
+    else toast('Aucune recette de ces livres trouvée (tags « '+list[0].tags[0]+' »…)','info');
+  },1800);
+  return {pages:nl,recipes:nr,miss:miss};
+}
 function restoreExtras(d,mode){
   if(d._nReplaced) setTimeout(function(){ toast(d._nReplaced+' recette'+(d._nReplaced>1?'s':'')+' corrigée'+(d._nReplaced>1?'s':'')+' (composition mise à jour)','ok'); },600);
   if(d.attachments) Object.keys(d.attachments).forEach(function(id){ if(!attLocal(id)) attPut(id,d.attachments[id]); });
@@ -708,6 +746,11 @@ function restoreExtras(d,mode){
     }
     if(nr) setTimeout(function(){ toast(nl+' page'+(nl>1?'s':'')+' source'+(nl>1?'s':'')+' jointe'+(nl>1?'s':'')+' à '+nr+' recette'+(nr>1?'s':''),'ok'); },1800);
   }
+  // Pages sources par NOM de recette (les identifiants changent d'un compte à l'autre).
+  // Une page n'est jointe qu'aux recettes qui portent le tag de son livre, et aux
+  // sous-recettes « Partie – Recette » utilisées par ces recettes : deux recettes
+  // homonymes de livres différents restent bien séparées.
+  if(d.attByName&&d.attByName.length) attachByName(d.attByName);
   // Les documents restaurés et utilisés par une recette partent aussi en ligne
   if(d.attachments&&typeof clQueueAttUp==='function'){
     var ref={}; recipes.forEach(function(r){ (r.attachments||[]).forEach(function(a){ ref[a.id]=1; }); });
