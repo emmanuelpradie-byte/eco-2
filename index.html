@@ -2336,7 +2336,7 @@ html.lay-mob #tb-bc{font-size:clamp(15px,4.6vw,18px)}
 html.lay-mob .ch{grid-template-columns:minmax(0,1fr)}
 html.lay-mob .chg-ma{width:100%;justify-content:flex-end}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="320ef6625e";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="3b87e568b7";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -12376,6 +12376,61 @@ function bkmSkip(){ if(!BKM) return; BKM.i++; bkmShow(); }
     if(!todo.length) return _a.apply(this,arguments);
     bkAskRecipes(todo);
   };
+})();
+
+// ── 9. Livre : chaque fiche additionne ce que demandent les autres recettes ──
+// Ex. Tradition ×1 dans le livre + 20 kg pour le Pain au sarrasin : la fiche
+// Tradition est faite pour 21,9 kg, avec le détail « dont… ». Même calcul que
+// le bon (sous-recettes reconnues par identifiant, tous niveaux).
+var BK_SUMS={}, BK_SUMS_ON=0;
+function ecoContrib(list){
+  var pl=ecoPlan(list), parts={};
+  Object.keys(pl.roots).forEach(function(id){ (parts[id]=parts[id]||{})['__own']=pl.roots[id]; });
+  Object.keys(pl.batches).forEach(function(pid){
+    var p=ecoRecById(pid); if(!p) return;
+    (p.items||[]).forEach(function(it){
+      if(it.type==='ingredient'||!pl.batches.hasOwnProperty(it.refId)) return;
+      var q=(Number(it.qty)||0)*pl.batches[pid]; parts[it.refId]=parts[it.refId]||{};
+      parts[it.refId][p.name]=(parts[it.refId][p.name]||0)+q;
+    });
+  });
+  var out={};
+  Object.keys(parts).forEach(function(id){
+    var w=0; try{ w=recWeight(id); }catch(e){}
+    var ks=Object.keys(parts[id]); if(ks.length<2&&ks[0]==='__own') return;   // rien à additionner
+    out[id]={batches:pl.batches[id],kg:w*pl.batches[id],parts:ks.map(function(k){ return {n:k,m:parts[id][k],kg:w*parts[id][k]}; })};
+  });
+  return {batches:pl.batches,sums:out};
+}
+(function(){
+  var _ex=window.bkExpand;
+  window.bkExpand=function(b,items){
+    var out=_ex.apply(this,arguments);
+    try{
+      var c=ecoContrib((items||[]).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; }));
+      BK_SUMS=c.sums;
+      out=out.map(function(x){ var t=c.batches[x.id]; return t>0&&Math.abs(t-(Number(x.m)||1))>1e-9?Object.assign({},x,{m:rnd(t)}):x; });
+    }catch(e){ if(window.console) console.warn(e); }
+    return out;
+  };
+  // seules les fiches du livre (PDF et aperçu) montrent le détail
+  ['bkPdf','bkPrev'].forEach(function(n){
+    var f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(){ BK_SUMS_ON++; try{ return f.apply(this,arguments); } finally{ BK_SUMS_ON--; } };
+  });
+  var _fd=window.ficheData;
+  window.ficheData=function(rec,mult,sep){
+    var f=_fd.apply(this,arguments);
+    try{
+      var m=Number(mult)>0?Number(mult):1;
+      if(rec&&rec.pcs&&Math.abs(m-1)>1e-9) f.pcs=Math.round(rec.pcs*m*100)/100;      // pièces × réalisations
+      var s=BK_SUMS_ON&&rec&&BK_SUMS[rec.id];
+      if(s) f.dont='dont '+s.parts.map(function(p){ return (p.kg>0?fQtyNice(p.kg):'×'+String(fQ(p.m)).replace('.',','))+' '+(p.n==='__own'?'pour la recette (×'+String(fQ(p.m)).replace('.',',')+')':'pour '+p.n); }).join(', ');
+    }catch(e){}
+    return f;
+  };
+  var _st=window.ficheSubtitle;
+  window.ficheSubtitle=function(f){ var t=_st.apply(this,arguments); return f&&f.dont?t+' · '+f.dont:t; };
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────
