@@ -2391,6 +2391,20 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .nw-lnk svg{width:15px;height:15px}
 .nw-lnk span{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--i4)}
 
+/* ── corrections d'interface (téléphone) ── */
+@media (max-width:430px){
+  #tb-act .tbtn.tb-ico{width:36px;padding:0;justify-content:center;gap:0}
+  #tb-act .tbtn.tb-ico .tb-lbl{display:none}
+  #tb-act .tbtn.tb-ico svg{width:18px;height:18px}
+}
+@media (max-width:767px){
+  html.re-full #scroll{padding-bottom:86px}
+  .bc-btns .btn{min-width:36px;min-height:34px}
+  .idel{min-width:36px}
+  .sh-m{padding:7px 0;display:inline-flex;align-items:center}
+}
+@media (max-width:430px){ #tb-bc{font-size:16px} }
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2430,7 +2444,7 @@ html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="d94f58ee13";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="4d46c8a4ae";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -2974,7 +2988,7 @@ html.lay-mob .po-tip{display:none}
 
 <div class="ov" id="m-rec"><div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Ajouter une recette</h3><button class="m-x" onclick="closeMod('m-rec')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="m-body"><div id="m-rec-no" class="empty" style="display:none;padding:12px;"><div class="empty-s">Aucune recette — créez-en d’abord</div></div><div id="m-rec-ok"><div id="rec-pick"><label class="cn-srch bp-srch"><input id="rec-mod-s" type="search" placeholder="Rechercher une recette…" oninput="buildRecList()" autocomplete="off" enterkeyhint="search"><span class="cn-srch-x" onclick="bpClear('rec')" title="Effacer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></label><div class="cn-filters bp-filters" id="brec-filters"></div><div class="cn-active" id="brec-active" style="display:none"></div><div id="rec-list-m"></div></div><div id="rec-conf" style="display:none;"><div class="selbox-h rec-selh"><span class="rpe" id="rec-sel-e"></span><span class="selbox-n" id="rec-sel-n"></span><button type="button" class="lnk" onclick="unpickRec()">Changer</button></div><div class="frow" style="margin-bottom:9px;"><div class="field" style="margin-bottom:0"><div class="fl">Poids voulu (kg)</div><input class="fi" type="number" inputmode="decimal" id="rec-kg-custom" placeholder="—" min="0" step="0.01" oninput="setRecKg(this.value)"></div><div class="field" style="margin-bottom:0"><div class="fl">Multiplicateur (×)</div><input class="fi" type="number" inputmode="decimal" id="mult-custom" value="1" min="0.1" step="0.1" oninput="setMultC(this.value)"></div></div><div class="mgrid"><div class="mb on" onclick="setMult(1,this)">×1</div><div class="mb" onclick="setMult(2,this)">×2</div><div class="mb" onclick="setMult(5,this)">×5</div><div class="mb" onclick="setMult(10,this)">×10</div><div class="mb" onclick="setMult(20,this)">×20</div></div><div class="seg rec-vseg" id="rec-vseg" style="display:none"><button type="button" id="rec-v-fiche" onclick="recPrevView('fiche')">Fiche</button><button type="button" id="rec-v-list" onclick="recPrevView('list')">Liste</button></div><div id="rec-fiche" style="display:none"></div><div id="rec-prev-w" style="display:none;"><div class="dvr"></div><div class="lbl rec-incl-h"><span>Ingrédients à mettre sur le bon</span><span class="rec-incl-a"><button type="button" class="lnk" onclick="recInclAll(true)">Tout</button> · <button type="button" class="lnk" onclick="recInclAll(false)">Aucun</button></span></div><div class="prevb" id="rec-prev-b"></div><div class="rec-incl-s" id="rec-incl-s"></div></div></div></div></div><div class="m-foot"><button class="btn btn-ghost" onclick="closeMod('m-rec')">Annuler</button><button class="btn btn-ghost" id="rec-more" style="display:none" onclick="confirmRec(true)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter et continuer</button><button class="btn btn-gold" onclick="confirmRec()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Ajouter</button></div></div></div>
 
-<div class="ov" id="m-ring"><div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Ingrédient de la recette</h3><button class="m-x" onclick="closeMod('m-ring')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="m-body"><div class="srch" style="margin-bottom:10px;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="sinp" id="ring-s" placeholder="Rechercher…" oninput="filterRIng()"></div><div id="ring-qty" class="selbox" style="display:none;"><div class="selbox-h"><span class="selbox-n" id="ring-sel-n"></span><button type="button" class="lnk" onclick="unpickRIng()">Changer</button></div><div class="frow"><div class="field" style="margin-bottom:0"><div class="fl">Quantité</div><input class="fi" type="number" inputmode="decimal" id="ring-q" placeholder="0" min="0" step="any" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRIng();}"></div><div class="field" style="margin-bottom:0"><div class="fl">Unité</div><div class="upills" id="ring-upills"></div><select class="fi" id="ring-u" style="display:none" onchange="syncUPills('ring')"><option>g</option><option>kg</option></select></div></div></div><div id="ring-list"></div></div><div class="m-foot"><button class="btn btn-ghost" onclick="closeMod('m-ring')">Annuler</button><button class="btn btn-gold" onclick="confirmRIng()">Ajouter <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
+<div class="ov" id="m-ring"><div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Ingrédient de la recette</h3><button class="m-x" onclick="closeMod('m-ring')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="m-body"><label class="cn-srch bp-srch"><input id="ring-s" type="search" placeholder="Rechercher un ingrédient…" oninput="filterRIng()" autocomplete="off" enterkeyhint="search"><span class="cn-srch-x" onclick="var i=document.getElementById('ring-s');i.value='';i.focus();filterRIng()" title="Effacer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></label><div class="cn-filters bp-filters" id="ring-filters"></div><div class="cn-active" id="ring-active" style="display:none"></div><div id="ring-qty" class="selbox" style="display:none;"><div class="selbox-h"><span class="selbox-n" id="ring-sel-n"></span><button type="button" class="lnk" onclick="unpickRIng()">Changer</button></div><div class="frow"><div class="field" style="margin-bottom:0"><div class="fl">Quantité</div><input class="fi" type="number" inputmode="decimal" id="ring-q" placeholder="0" min="0" step="any" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRIng();}"></div><div class="field" style="margin-bottom:0"><div class="fl">Unité</div><div class="upills" id="ring-upills"></div><select class="fi" id="ring-u" style="display:none" onchange="syncUPills('ring')"><option>g</option><option>kg</option></select></div></div></div><div id="ring-list"></div></div><div class="m-foot"><button class="btn btn-ghost" onclick="closeMod('m-ring')">Annuler</button><button class="btn btn-gold" onclick="confirmRIng()">Ajouter <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
 
 <div class="ov" id="m-subrec"><div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Sous-recette de la recette</h3><button class="m-x" onclick="closeMod('m-subrec')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="m-body"><div class="srch" style="margin-bottom:10px;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="sinp" id="subrec-s" placeholder="Rechercher une recette…" oninput="filterSubRec()" autocomplete="off"></div><div id="subrec-qty" class="selbox" style="display:none;"><div class="selbox-h"><span class="selbox-n" id="subrec-sel-n"></span><button type="button" class="lnk" onclick="unpickSubRec()">Changer</button></div><div class="frow"><div class="field" style="margin-bottom:0"><div class="fl">Quantité</div><input class="fi" type="number" inputmode="decimal" id="subrec-q" placeholder="0" min="0" step="any" oninput="updSubRecHint()" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmSubRec();}"></div><div class="field" style="margin-bottom:0"><div class="fl">Unité</div><div class="upills" id="subrec-upills"></div></div></div><div class="ustrip" id="subrec-hint" style="margin-top:8px"></div></div><div id="subrec-list-m"></div></div><div class="m-foot"><button class="btn btn-ghost" onclick="closeMod('m-subrec')">Annuler</button><button class="btn btn-gold" onclick="confirmSubRec()">Ajouter <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
 
@@ -4761,7 +4775,7 @@ function openSupAssign(supId){
     }).join('')+'</div></div><div class="m-foot"><button class="btn btn-ghost" onclick="document.getElementById(\'m-supas\').classList.remove(\'show\')">Annuler</button><button class="btn btn-gold" onclick="saveSupAssign(\''+supId+'\')">'+ic('check')+' Enregistrer</button></div></div>';
   ov.classList.add('show');
 }
-function filterSupAssign(q){ q=normTxt(q); document.querySelectorAll('#supas-list .pi2').forEach(function(e){ e.style.display=(!q||e.getAttribute('data-n').indexOf(q)>=0)?'':'none'; }); }
+function filterSupAssign(q){ var w=ecoWords(q); document.querySelectorAll('#supas-list .pi2').forEach(function(e){ var n=e.getAttribute('data-n'); e.style.display=(!w.length||ecoScore(n,ecoNorm(n),w)>=0)?'':'none'; }); }
 function saveSupAssign(supId){
   document.querySelectorAll('#supas-list input[type=checkbox]').forEach(function(cb){
     var ing=ingredients.find(function(i){ return i.id===cb.value; }); if(!ing) return;
@@ -4862,7 +4876,7 @@ function renderCat(){
   else if(window.CAT_FOLD==='cat') base=base.filter(function(i){ return !(i.sub&&subById('ing',i.sub)); });
   var sups=fbA('cat','sup'), algs=fbA('cat','alg'), units=fbA('cat','unit'), sts=fbA('cat','st'), use=catUseCount();
   base=base.filter(function(i){
-    if(words.length){ var hay=normTxt(i.name+' '+i.cat+' '+supName(i.supplierId)+' '+(i.ref||'')+' '+(i.sub?subLabel('ing',i.sub)||'':'')); if(!words.every(function(w){ return hay.indexOf(w)>=0; })) return false; }
+    if(words.length&&ecoScore(i.name,ecoNorm(i.name+' '+i.cat+' '+supName(i.supplierId)+' '+(i.ref||'')+' '+(i.sub?subLabel('ing',i.sub)||'':'')),ecoWords(q))<0) return false;
     if(sups.length&&sups.indexOf(supById(i.supplierId)?i.supplierId:'__none__')<0) return false;
     if(algs.length&&(i.allergens||[]).some(function(a){ return algs.indexOf(a)>=0; })) return false;
     if(units.length&&units.indexOf(i.unit)<0) return false;
@@ -8403,7 +8417,7 @@ function cnCat(c){ RF_OPEN=''; activeSub=''; activeCat=c; renderRec(); }
 function cnSub(s){ RF_OPEN=''; activeCat=''; activeSub=(activeSub===s?'':s); renderRec(); }
 function cnTog(k,v){ var a=RF[k], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); RF.letter=''; renderRec(); }
 function cnSet(k,v){ RF[k]=v; RF_OPEN=''; if(k==='sort'){ try{ LS.setItem('v4_recsort',v); }catch(e){} } renderRec(); }
-function cnIngSearch(v){ RF_IQ=v; var q=normTxt(v).trim(); document.querySelectorAll('#cn-ing-ol .cn-oi').forEach(function(d){ d.style.display=!q||d.getAttribute('data-n').indexOf(q)>=0?'':'none'; }); }
+function cnIngSearch(v){ RF_IQ=v; var w=ecoWords(v); document.querySelectorAll('#cn-ing-ol .cn-oi').forEach(function(d){ var n=d.getAttribute('data-n'); d.style.display=!w.length||ecoScore(n,ecoNorm(n),w)>=0?'':'none'; }); }
 function cnClearSearch(){ var i=document.getElementById('rec-srch'); if(i){ i.value=''; i.focus(); } renderRec(); }
 function cnReset(){ RF.letter=''; RF.alg=[]; RF.tags=[]; RF.ing=[]; RF.date=''; RF_OPEN=''; activeCat=''; activeSub=''; var i=document.getElementById('rec-srch'); if(i) i.value=''; renderRec(); }
 function filterCat(c){ cnCat(c); }
@@ -8683,10 +8697,9 @@ function initSubRec(){
   return true;
 }
 function filterSubRec(){
-  var q=normTxt((document.getElementById('subrec-s').value||'').trim()), w=q.split(/\s+/).filter(Boolean);
-  var list=recipes.filter(function(r){ return r.id!==editRecId&&!r._imp&&(typeof swpRecOk!=='function'||swpRecOk(r)); })
-    .filter(function(r){ var n=normTxt(r.name+' '+(r.cat||'')); return w.every(function(x){ return n.indexOf(x)>=0; }); })
-    .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
+  var q=(document.getElementById('subrec-s').value||'').trim();
+  var list=ecoRank(recipes.filter(function(r){ return r.id!==editRecId&&!r._imp&&(typeof swpRecOk!=='function'||swpRecOk(r)); })
+    .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }),q,'rec');
   document.getElementById('subrec-list-m').innerHTML=list.length?list.map(function(r){
     var wt=recWeight(r.id);
     return '<div class="pi2'+(SR.sel&&SR.sel.id===r.id?' sel':'')+'" onclick="pickSubRec(\''+r.id+'\')"><div><div class="pi2-n">'+ic('sub')+' '+esc(r.name)+'</div><div class="pi2-m">'+esc(r.cat||'')+(wt>0?' · '+fQtyNice(wt):'')+' · '+fEur(recCost(r.id))+'</div></div></div>';
@@ -8772,7 +8785,7 @@ function swpRow(val,on,title,meta,cls){
 function swpRender(){
   var o=SWP.o, box=document.getElementById('swp-list'); if(!o||!box) return;
   var q=normTxt(SWP.q.trim()), words=q.split(/\s+/).filter(Boolean);
-  var hit=function(name){ var n=normTxt(name); return words.every(function(w){ return n.indexOf(w)>=0; }); };
+  var ew=ecoWords(SWP.q), hit=function(name){ return ecoScore(name,ecoNorm(name),ew)>=0; };
   var cur=o.cur||{}, html='', shown={};
   var cl=document.getElementById('swp-cl'); if(cl) cl.style.visibility=q?'visible':'hidden';
   var ingMeta=function(i){ return esc(i.cat||'')+(i.price>0?' · '+fEur(i.price)+' / kg':''); };
@@ -8960,7 +8973,7 @@ function refRenderList(){
   var box=document.getElementById('ref-list'); if(!box) return;
   var adm=typeof clIsAdmin==='function'&&clIsAdmin();
   var q=normTxt(REF.q.trim()), w=q.split(/\s+/).filter(Boolean);
-  var list=refList().filter(function(r){ var n=normTxt(r.data.name+' '+(r.data.cat||'')); return w.every(function(x){ return n.indexOf(x)>=0; }); })
+  var ew=ecoWords(REF.q), list=refList().filter(function(r){ return ecoScore(r.data.name,ecoNorm(r.data.name+' '+(r.data.cat||'')),ew)>=0; })
     .map(function(r){ return {r:r,m:refMatch(r)}; })
     .filter(function(o){ return REF.f==='all'||(REF.f==='new'&&!o.m)||(REF.f==='diff'&&o.m&&refDiff(o.r,o.m)&&refBP(o.r.data)>0); })
     .sort(function(a,b){ return String(a.r.data.cat).localeCompare(String(b.r.data.cat),'fr')||a.r.data.name.localeCompare(b.r.data.name,'fr'); });
@@ -9573,9 +9586,9 @@ function bpSort(kind,list,costFn){
 }
 function bpClear(kind){ var i=document.getElementById(kind==='rec'?'rec-mod-s':'ing-s'); if(i){ i.value=''; try{ i.focus(); }catch(e){} } if(kind==='rec') buildRecList(); else filterIng(); }
 // en-têtes de catégorie quand la liste est triée par nom
-function bpGroup(kind,list,row){
-  var s=fbV('b'+kind,'sort','az'); if(s!=='az'||list.length<6) return list.map(row).join('');
-  var order=catAll(kind), by={};
+function bpGroup(kind,list,row,q){
+  var s=fbV('b'+kind,'sort','az'); if(q||s!=='az'||list.length<6) return list.map(row).join('');
+  var order=catAll(kind==='ring'?'ing':kind), by={};
   list.forEach(function(x){ (by[x.cat||'']=by[x.cat||'']||[]).push(x); });
   return order.filter(function(c){ return by[c]; }).map(function(c){
     return '<div class="bp-h">'+catDot(c)+esc(c||'Sans catégorie')+'<span>'+by[c].length+'</span></div>'+by[c].map(row).join('');
@@ -9614,7 +9627,7 @@ buildRecList=function(){
   fbRender('brec');
   box.innerHTML=list.length?bpGroup('rec',list,function(r){
     return '<div class="rpi'+(selRec&&selRec.id===r.id?' sel':'')+'" onclick="pickRec(\''+r.id+'\')"><div class="rpe">'+recThumb(r)+'</div><div><div class="rpn">'+esc(r.name)+'</div><div class="rpm">'+catDot(r.cat||'')+esc(r.cat||'')+' · '+fEur(recCost(r.id))+' TTC</div></div></div>';
-  }):'<div class="empty-s" style="padding:8px 2px">Aucune recette trouvée'+(fbCount('brec')?' — <button class="lnk" onclick="fbReset(\'brec\')">effacer les filtres</button>':'')+'</div>';
+  },q):'<div class="empty-s" style="padding:8px 2px">Aucune recette trouvée'+(fbCount('brec')?' — <button class="lnk" onclick="fbReset(\'brec\')">effacer les filtres</button>':'')+'</div>';
 };
 filterIng=function(){
   var list0=document.getElementById('ing-list'), emp=document.getElementById('ing-empty'); if(!list0) return;
@@ -9632,7 +9645,7 @@ filterIng=function(){
   emp.style.display='none';
   list0.innerHTML=f.length?bpGroup('ing',f,function(i){
     return '<div class="pi2'+(selIng&&selIng.id===i.id?' sel':'')+'" onclick="pickIng(\''+i.id+'\')"><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+catDot(i.cat||'')+esc(i.cat||'')+' · '+unitLabel(i)+' · '+dispPrice(i)+'</div></div><span class="badge bd-g">'+esc(i.unit)+'</span></div>';
-  }):'<div class="empty-s" style="padding:8px 2px">Aucun ingrédient trouvé'+(fbCount('bing')?' — <button class="lnk" onclick="fbReset(\'bing\')">effacer les filtres</button>':'')+'</div>';
+  },q):'<div class="empty-s" style="padding:8px 2px">Aucun ingrédient trouvé'+(fbCount('bing')?' — <button class="lnk" onclick="fbReset(\'bing\')">effacer les filtres</button>':'')+'</div>';
 };
 
 
@@ -13009,7 +13022,7 @@ function ecoScore(name,hay,words){
   var hw=hay.split(' ');
   // mot tapé = début d'un mot (« far » → farine) ; à partir de 4 lettres il peut
   // aussi être au milieu (« gruau » dans « farinedegruau ») ; la phrase entière compte aussi
-  var phrase=hay.indexOf(words.join(' '))>=0;
+  var ph=words.join(' '), phrase=(' '+hay).indexOf(' '+ph)>=0||(ph.length>=4&&hay.indexOf(ph)>=0);
   var all=phrase||words.every(function(w){ var st=ecoStem(w); return hw.some(function(x){ return x.indexOf(st)===0; })||(w.length>=4&&hay.indexOf(w)>=0); });
   if(!all) return -1;
   var n=ecoNorm(name), q=words.join(' ');
@@ -13346,6 +13359,68 @@ function ecoContrib(list){
   };
   var _st=window.ficheSubtitle;
   window.ficheSubtitle=function(f){ var t=_st.apply(this,arguments); return f&&f.dont?t+' · '+f.dont:t; };
+})();
+
+// ══ RECHERCHE D'INGRÉDIENTS : LA MÊME PARTOUT ═══════════════════════════
+// La fenêtre « Ingrédient de la recette » (éditeur de recette) utilise la
+// même recherche et les mêmes filtres que « Ajouter un ingrédient » du bon
+// d'économat : moteur commun d'eco.js, classement par pertinence, filtres
+// catégories / fournisseurs / allergènes / tri.
+fbReg('bring',{box:'ring-filters',active:'ring-active',q:'ring-s',render:function(){ filterRIng(); },onReset:function(){},defs:function(){ return FB_CFG.bing.defs(); }});
+fbS('bring').v.sort='az';
+filterRIng=function(){
+  var box=document.getElementById('ring-list'); if(!box) return;
+  var q=((document.getElementById('ring-s')||{}).value||'').trim(), sp=fbA('bring','sup'), a=fbA('bring','alg');
+  var f=ingredients.filter(function(i){
+    if(i._imp) return false;
+    if(q&&!ecoMatchIng(i,q)) return false;
+    if(!bpCatOk('ring',i)) return false;
+    if(sp.length){ var k=(typeof supById==='function'&&supById(i.supplierId))?i.supplierId:'__none__'; if(sp.indexOf(k)<0) return false; }
+    if(a.length&&a.some(function(x){ return (i.allergens||[]).indexOf(x)>=0; })) return false;
+    return true;
+  });
+  bpSort('ring',f,function(i){ return i.price; }); f=ecoRank(f,q,'ing');
+  fbRender('bring');
+  if(!ingredients.length){ box.innerHTML='<div class="empty-s" style="padding:8px 2px">Catalogue vide — ajoutez des ingrédients</div>'; return; }
+  box.innerHTML=f.length?bpGroup('ring',f,function(i){
+    return '<div class="pi2'+(selRIng&&selRIng.id===i.id?' sel':'')+'" onclick="pickRIng(\''+i.id+'\')"><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+catDot(i.cat||'')+esc(i.cat||'')+' · '+unitLabel(i)+' · '+dispPrice(i)+'</div></div><span class="badge bd-g">'+esc(i.unit)+'</span></div>';
+  },q):'<div class="empty-s" style="padding:8px 2px">Aucun ingrédient trouvé'+(fbCount('bring')?' — <button class="lnk" onclick="fbReset(\'bring\')">effacer les filtres</button>':'')+'</div>';
+};
+
+// ══ PETITES CORRECTIONS D'INTERFACE ═══════════════════════════════════
+// - bouton + flottant : toujours à jour, quelle que soit la page (Livre compris)
+// - téléphone : le bouton d'action de l'en-tête ne garde que son icône, pour
+//   que le titre de la page reste lisible (« Livre », « Catalogue »…)
+// - boutons « fermer » / « retour » sans nom : nommés pour les lecteurs d'écran
+(function(){
+  var _gp=goPage;
+  goPage=function(p){ var r=_gp.apply(this,arguments); try{ if(typeof uxFab==='function') uxFab(CUR); }catch(e){} return r; };
+  if(typeof bkOpen==='function'){ var _bo=bkOpen; bkOpen=function(){ var r=_bo.apply(this,arguments); try{ uxFab('livre-edit'); }catch(e){} return r; }; }
+
+  var narrow=window.matchMedia?matchMedia('(max-width: 430px)'):null;
+  function tbCompact(){
+    var act=document.getElementById('tb-act'); if(!act) return;
+    var on=!!(narrow&&narrow.matches);
+    act.querySelectorAll('.tbtn').forEach(function(b){
+      if(on){
+        if(!b.getAttribute('data-lbl')){ var t=b.textContent.replace(/[＋+]/g,'').trim(); if(!t) return; b.setAttribute('data-lbl',t); if(!b.getAttribute('aria-label')) b.setAttribute('aria-label',t); if(!b.title) b.title=t; }
+        if(!b.querySelector('svg')){ b.innerHTML=ic('plus')+'<span class="tb-lbl">'+esc(b.getAttribute('data-lbl'))+'</span>'; }
+        else if(!b.querySelector('.tb-lbl')){ [].slice.call(b.childNodes).forEach(function(n){ if(n.nodeType===3&&n.textContent.trim()){ var s=document.createElement('span'); s.className='tb-lbl'; s.textContent=n.textContent.replace(/[＋+]/g,'').trim(); b.replaceChild(s,n); } }); }
+      }
+      b.classList.toggle('tb-ico',on);
+    });
+  }
+  function names(root){
+    (root||document).querySelectorAll('.m-x:not([aria-label]),.ch-pb-x:not([aria-label])').forEach(function(b){ b.setAttribute('aria-label','Fermer'); if(!b.title) b.title='Fermer'; });
+    var bk=document.getElementById('tb-back'); if(bk&&!bk.getAttribute('aria-label')){ bk.setAttribute('aria-label','Retour'); bk.title='Retour'; }
+  }
+  var T=null;
+  function tick(){ T=null; try{ tbCompact(); names(); }catch(e){} }
+  try{
+    new MutationObserver(function(){ if(!T) T=setTimeout(tick,60); }).observe(document.body,{childList:true,subtree:true});
+    if(narrow&&narrow.addEventListener) narrow.addEventListener('change',tick);
+  }catch(e){}
+  setTimeout(tick,300);
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────

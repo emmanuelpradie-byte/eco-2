@@ -181,9 +181,9 @@ function bpSort(kind,list,costFn){
 }
 function bpClear(kind){ var i=document.getElementById(kind==='rec'?'rec-mod-s':'ing-s'); if(i){ i.value=''; try{ i.focus(); }catch(e){} } if(kind==='rec') buildRecList(); else filterIng(); }
 // en-têtes de catégorie quand la liste est triée par nom
-function bpGroup(kind,list,row){
-  var s=fbV('b'+kind,'sort','az'); if(s!=='az'||list.length<6) return list.map(row).join('');
-  var order=catAll(kind), by={};
+function bpGroup(kind,list,row,q){
+  var s=fbV('b'+kind,'sort','az'); if(q||s!=='az'||list.length<6) return list.map(row).join('');
+  var order=catAll(kind==='ring'?'ing':kind), by={};
   list.forEach(function(x){ (by[x.cat||'']=by[x.cat||'']||[]).push(x); });
   return order.filter(function(c){ return by[c]; }).map(function(c){
     return '<div class="bp-h">'+catDot(c)+esc(c||'Sans catégorie')+'<span>'+by[c].length+'</span></div>'+by[c].map(row).join('');
@@ -222,7 +222,7 @@ buildRecList=function(){
   fbRender('brec');
   box.innerHTML=list.length?bpGroup('rec',list,function(r){
     return '<div class="rpi'+(selRec&&selRec.id===r.id?' sel':'')+'" onclick="pickRec(\''+r.id+'\')"><div class="rpe">'+recThumb(r)+'</div><div><div class="rpn">'+esc(r.name)+'</div><div class="rpm">'+catDot(r.cat||'')+esc(r.cat||'')+' · '+fEur(recCost(r.id))+' TTC</div></div></div>';
-  }):'<div class="empty-s" style="padding:8px 2px">Aucune recette trouvée'+(fbCount('brec')?' — <button class="lnk" onclick="fbReset(\'brec\')">effacer les filtres</button>':'')+'</div>';
+  },q):'<div class="empty-s" style="padding:8px 2px">Aucune recette trouvée'+(fbCount('brec')?' — <button class="lnk" onclick="fbReset(\'brec\')">effacer les filtres</button>':'')+'</div>';
 };
 filterIng=function(){
   var list0=document.getElementById('ing-list'), emp=document.getElementById('ing-empty'); if(!list0) return;
@@ -240,7 +240,7 @@ filterIng=function(){
   emp.style.display='none';
   list0.innerHTML=f.length?bpGroup('ing',f,function(i){
     return '<div class="pi2'+(selIng&&selIng.id===i.id?' sel':'')+'" onclick="pickIng(\''+i.id+'\')"><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+catDot(i.cat||'')+esc(i.cat||'')+' · '+unitLabel(i)+' · '+dispPrice(i)+'</div></div><span class="badge bd-g">'+esc(i.unit)+'</span></div>';
-  }):'<div class="empty-s" style="padding:8px 2px">Aucun ingrédient trouvé'+(fbCount('bing')?' — <button class="lnk" onclick="fbReset(\'bing\')">effacer les filtres</button>':'')+'</div>';
+  },q):'<div class="empty-s" style="padding:8px 2px">Aucun ingrédient trouvé'+(fbCount('bing')?' — <button class="lnk" onclick="fbReset(\'bing\')">effacer les filtres</button>':'')+'</div>';
 };
 
 

@@ -293,7 +293,7 @@ function openSupAssign(supId){
     }).join('')+'</div></div><div class="m-foot"><button class="btn btn-ghost" onclick="document.getElementById(\'m-supas\').classList.remove(\'show\')">Annuler</button><button class="btn btn-gold" onclick="saveSupAssign(\''+supId+'\')">'+ic('check')+' Enregistrer</button></div></div>';
   ov.classList.add('show');
 }
-function filterSupAssign(q){ q=normTxt(q); document.querySelectorAll('#supas-list .pi2').forEach(function(e){ e.style.display=(!q||e.getAttribute('data-n').indexOf(q)>=0)?'':'none'; }); }
+function filterSupAssign(q){ var w=ecoWords(q); document.querySelectorAll('#supas-list .pi2').forEach(function(e){ var n=e.getAttribute('data-n'); e.style.display=(!w.length||ecoScore(n,ecoNorm(n),w)>=0)?'':'none'; }); }
 function saveSupAssign(supId){
   document.querySelectorAll('#supas-list input[type=checkbox]').forEach(function(cb){
     var ing=ingredients.find(function(i){ return i.id===cb.value; }); if(!ing) return;
@@ -394,7 +394,7 @@ function renderCat(){
   else if(window.CAT_FOLD==='cat') base=base.filter(function(i){ return !(i.sub&&subById('ing',i.sub)); });
   var sups=fbA('cat','sup'), algs=fbA('cat','alg'), units=fbA('cat','unit'), sts=fbA('cat','st'), use=catUseCount();
   base=base.filter(function(i){
-    if(words.length){ var hay=normTxt(i.name+' '+i.cat+' '+supName(i.supplierId)+' '+(i.ref||'')+' '+(i.sub?subLabel('ing',i.sub)||'':'')); if(!words.every(function(w){ return hay.indexOf(w)>=0; })) return false; }
+    if(words.length&&ecoScore(i.name,ecoNorm(i.name+' '+i.cat+' '+supName(i.supplierId)+' '+(i.ref||'')+' '+(i.sub?subLabel('ing',i.sub)||'':'')),ecoWords(q))<0) return false;
     if(sups.length&&sups.indexOf(supById(i.supplierId)?i.supplierId:'__none__')<0) return false;
     if(algs.length&&(i.allergens||[]).some(function(a){ return algs.indexOf(a)>=0; })) return false;
     if(units.length&&units.indexOf(i.unit)<0) return false;

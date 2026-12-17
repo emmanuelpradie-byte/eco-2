@@ -191,7 +191,7 @@ function cnCat(c){ RF_OPEN=''; activeSub=''; activeCat=c; renderRec(); }
 function cnSub(s){ RF_OPEN=''; activeCat=''; activeSub=(activeSub===s?'':s); renderRec(); }
 function cnTog(k,v){ var a=RF[k], i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); RF.letter=''; renderRec(); }
 function cnSet(k,v){ RF[k]=v; RF_OPEN=''; if(k==='sort'){ try{ LS.setItem('v4_recsort',v); }catch(e){} } renderRec(); }
-function cnIngSearch(v){ RF_IQ=v; var q=normTxt(v).trim(); document.querySelectorAll('#cn-ing-ol .cn-oi').forEach(function(d){ d.style.display=!q||d.getAttribute('data-n').indexOf(q)>=0?'':'none'; }); }
+function cnIngSearch(v){ RF_IQ=v; var w=ecoWords(v); document.querySelectorAll('#cn-ing-ol .cn-oi').forEach(function(d){ var n=d.getAttribute('data-n'); d.style.display=!w.length||ecoScore(n,ecoNorm(n),w)>=0?'':'none'; }); }
 function cnClearSearch(){ var i=document.getElementById('rec-srch'); if(i){ i.value=''; i.focus(); } renderRec(); }
 function cnReset(){ RF.letter=''; RF.alg=[]; RF.tags=[]; RF.ing=[]; RF.date=''; RF_OPEN=''; activeCat=''; activeSub=''; var i=document.getElementById('rec-srch'); if(i) i.value=''; renderRec(); }
 function filterCat(c){ cnCat(c); }
@@ -471,10 +471,9 @@ function initSubRec(){
   return true;
 }
 function filterSubRec(){
-  var q=normTxt((document.getElementById('subrec-s').value||'').trim()), w=q.split(/\s+/).filter(Boolean);
-  var list=recipes.filter(function(r){ return r.id!==editRecId&&!r._imp&&(typeof swpRecOk!=='function'||swpRecOk(r)); })
-    .filter(function(r){ var n=normTxt(r.name+' '+(r.cat||'')); return w.every(function(x){ return n.indexOf(x)>=0; }); })
-    .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
+  var q=(document.getElementById('subrec-s').value||'').trim();
+  var list=ecoRank(recipes.filter(function(r){ return r.id!==editRecId&&!r._imp&&(typeof swpRecOk!=='function'||swpRecOk(r)); })
+    .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }),q,'rec');
   document.getElementById('subrec-list-m').innerHTML=list.length?list.map(function(r){
     var wt=recWeight(r.id);
     return '<div class="pi2'+(SR.sel&&SR.sel.id===r.id?' sel':'')+'" onclick="pickSubRec(\''+r.id+'\')"><div><div class="pi2-n">'+ic('sub')+' '+esc(r.name)+'</div><div class="pi2-m">'+esc(r.cat||'')+(wt>0?' · '+fQtyNice(wt):'')+' · '+fEur(recCost(r.id))+'</div></div></div>';

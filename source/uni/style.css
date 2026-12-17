@@ -2377,3 +2377,17 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .nw-lnk{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--alt);color:var(--i);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
 .nw-lnk svg{width:15px;height:15px}
 .nw-lnk span{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--i4)}
+
+/* ── corrections d'interface (téléphone) ── */
+@media (max-width:430px){
+  #tb-act .tbtn.tb-ico{width:36px;padding:0;justify-content:center;gap:0}
+  #tb-act .tbtn.tb-ico .tb-lbl{display:none}
+  #tb-act .tbtn.tb-ico svg{width:18px;height:18px}
+}
+@media (max-width:767px){
+  html.re-full #scroll{padding-bottom:86px}
+  .bc-btns .btn{min-width:36px;min-height:34px}
+  .idel{min-width:36px}
+  .sh-m{padding:7px 0;display:inline-flex;align-items:center}
+}
+@media (max-width:430px){ #tb-bc{font-size:16px} }

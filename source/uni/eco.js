@@ -21,7 +21,7 @@ function ecoScore(name,hay,words){
   var hw=hay.split(' ');
   // mot tapé = début d'un mot (« far » → farine) ; à partir de 4 lettres il peut
   // aussi être au milieu (« gruau » dans « farinedegruau ») ; la phrase entière compte aussi
-  var phrase=hay.indexOf(words.join(' '))>=0;
+  var ph=words.join(' '), phrase=(' '+hay).indexOf(' '+ph)>=0||(ph.length>=4&&hay.indexOf(ph)>=0);
   var all=phrase||words.every(function(w){ var st=ecoStem(w); return hw.some(function(x){ return x.indexOf(st)===0; })||(w.length>=4&&hay.indexOf(w)>=0); });
   if(!all) return -1;
   var n=ecoNorm(name), q=words.join(' ');

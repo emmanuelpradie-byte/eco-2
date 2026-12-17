@@ -120,7 +120,7 @@ function refRenderList(){
   var box=document.getElementById('ref-list'); if(!box) return;
   var adm=typeof clIsAdmin==='function'&&clIsAdmin();
   var q=normTxt(REF.q.trim()), w=q.split(/\s+/).filter(Boolean);
-  var list=refList().filter(function(r){ var n=normTxt(r.data.name+' '+(r.data.cat||'')); return w.every(function(x){ return n.indexOf(x)>=0; }); })
+  var ew=ecoWords(REF.q), list=refList().filter(function(r){ return ecoScore(r.data.name,ecoNorm(r.data.name+' '+(r.data.cat||'')),ew)>=0; })
     .map(function(r){ return {r:r,m:refMatch(r)}; })
     .filter(function(o){ return REF.f==='all'||(REF.f==='new'&&!o.m)||(REF.f==='diff'&&o.m&&refDiff(o.r,o.m)&&refBP(o.r.data)>0); })
     .sort(function(a,b){ return String(a.r.data.cat).localeCompare(String(b.r.data.cat),'fr')||a.r.data.name.localeCompare(b.r.data.name,'fr'); });

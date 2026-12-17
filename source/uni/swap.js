@@ -37,7 +37,7 @@ function swpRow(val,on,title,meta,cls){
 function swpRender(){
   var o=SWP.o, box=document.getElementById('swp-list'); if(!o||!box) return;
   var q=normTxt(SWP.q.trim()), words=q.split(/\s+/).filter(Boolean);
-  var hit=function(name){ var n=normTxt(name); return words.every(function(w){ return n.indexOf(w)>=0; }); };
+  var ew=ecoWords(SWP.q), hit=function(name){ return ecoScore(name,ecoNorm(name),ew)>=0; };
   var cur=o.cur||{}, html='', shown={};
   var cl=document.getElementById('swp-cl'); if(cl) cl.style.visibility=q?'visible':'hidden';
   var ingMeta=function(i){ return esc(i.cat||'')+(i.price>0?' · '+fEur(i.price)+' / kg':''); };
