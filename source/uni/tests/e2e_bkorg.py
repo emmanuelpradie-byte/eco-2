@@ -39,13 +39,19 @@ with sync_playwright() as p:
     ok(labs==['Couverture','Sommaire','Pain au maïs','Brioche','Croissant','Tradition (sous-recette)'],'éléments du livre : '+str(labs))
     ok(pg.locator('#bo-grid .po-pg img').count()==6,'vignettes des vraies pages')
     # Croissant avant Brioche (flèche), Tradition retirée (sous-recette), page blanche après la couverture
-    pg.click('button[aria-label="Avancer « Croissant »"]'); pg.wait_for_timeout(150)
-    pg.click('button[aria-label="Retirer « Tradition »"]'); pg.wait_for_timeout(150)
+    def act(lab,label,txt):
+      # téléphone : les actions passent par le bouton « ⋯ » de la page
+      if tag=='bureau': pg.click('button[aria-label="%s"]'%label)
+      else:
+        i=pg.evaluate("BO.lay.findIndex(e=>boLabel(e)===%r)"%lab); pg.locator('#bo-grid .bo-more').nth(i).click(); pg.wait_for_timeout(150); pg.click('#bopg-b .bks-o:has-text("%s")'%txt)
+      pg.wait_for_timeout(150)
+    act('Croissant','Avancer « Croissant »','Avancer')
+    act('Tradition','Retirer « Tradition »','Retirer')
     pg.locator('#bo-grid .po-gap').nth(1).locator('.po-plus').click(); pg.wait_for_timeout(150); pg.click('#po-menu button:has-text("Page blanche")'); pg.wait_for_timeout(150)
     # PDF externe à la fin + pivoter la page Pain au maïs
     with pg.expect_file_chooser() as fc: pg.evaluate("boInsertPdf()")
     fc.value.set_files('/home/claude/t/po/annexe.pdf'); pg.wait_for_timeout(2500)
-    pg.click('button[aria-label="Pivoter « Pain au maïs » à droite"]'); pg.wait_for_timeout(150)
+    act('Pain au maïs','Pivoter « Pain au maïs » à droite','Pivoter à droite')
     labs=pg.evaluate("[...document.querySelectorAll('#bo-grid .bo-l')].map(e=>e.textContent)")
     ok(labs==['Couverture','Page blanche','Sommaire','Pain au maïs','Croissant','Brioche','annexe.pdf · p. 1','annexe.pdf · p. 2'],'nouvel ordre : '+str(labs))
     # glisser-déposer (bureau) : Brioche avant Pain au maïs, puis annuler

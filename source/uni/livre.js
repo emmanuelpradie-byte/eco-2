@@ -161,7 +161,6 @@ function renderLivre(keep){
       '<button class="re-x" onclick="bkClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
       '<div class="re-tabs" role="tablist"><button id="bk-t-items" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button id="bk-t-prev" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
       '<div class="re-top-r">'+
-        '<button class="re-ib dsk" onclick="bookBuild()" title="PDF du livre" aria-label="PDF du livre">'+ic('pdf')+'</button>'+
         '<button class="btn btn-gold btn-full re-save" onclick="bookBuild()">'+ic('download')+' Créer le livre</button>'+
       '</div></div>'+
     '<div class="re-body'+(fold.l?' l-off':'')+(fold.r?' r-off':'')+'" id="bkx-body">'+
@@ -169,6 +168,8 @@ function renderLivre(keep){
         '<details class="re-sec" open><summary>Informations '+ic('chev-down')+'</summary><div class="re-box">'+
           '<div class="re-lb">Sous-titre</div><input class="fi" id="bk-sub" value="'+esc(b.sub)+'" placeholder="Ex. Recueil de l’atelier — 2026" oninput="bkField(\'sub\',this.value)">'+
         '</div></details>'+
+        '<details class="re-sec" open><summary>Couverture '+ic('chev-down')+'</summary><div class="re-box" id="bk-cov">'+bkCovHTML(b)+'</div></details>'+
+        '<details class="re-sec" open><summary>Mise en page des fiches '+ic('chev-down')+'</summary><div class="re-box" id="bk-fm">'+bkFmHTML(b)+'</div></details>'+
         '<details class="re-sec" open><summary>Sous-recettes '+ic('chev-down')+'</summary>'+
           '<label class="bk-ck bk-auto"><input type="checkbox" id="bk-auto"'+(b.autoSubs!==false?' checked':'')+' onchange="bkAutoSubs(this.checked)"> Ajouter automatiquement les sous-recettes utilisées, sur leurs propres pages</label></details>'+
         '<details class="re-sec" open><summary>Ajouter '+ic('chev-down')+'</summary><div class="re-adds">'+
@@ -190,7 +191,6 @@ function renderLivre(keep){
       '<button onclick="bkStartPick()" title="Ajouter une recette" aria-label="Ajouter une recette">'+ic('plus-circle')+'</button>'+
       '<span class="re-dock-s"></span>'+
       '<button onclick="bkTab(BK.tab===\'prev\'?\'items\':\'prev\')" title="Aperçu du livre" aria-label="Aperçu du livre">'+ic('eye')+'</button>'+
-      '<button onclick="bookBuild()" title="Créer le PDF" aria-label="Créer le PDF">'+ic('pdf')+'</button>'+
     '</div>';
   bkSide();
   if(BK.tab==='prev') bkPrev();
@@ -343,8 +343,7 @@ function bkSide(){
     '<details class="re-sec" open><summary>Exporter '+ic('chev-down')+'</summary><div class="be-acts">'+
       (b.items.length?'<button class="re-add pri" onclick="bkMakeBon()"><span>Générer le bon d’économat</span>'+ic('bon')+'</button>':'')+
       '<button class="re-add" onclick="bkOrgOpen()"><span>Organiser les pages</span>'+ic('grid')+'</button>'+
-      '<button class="re-add" onclick="bookBuild()"><span>PDF du livre</span>'+ic('pdf')+'</button>'+
-      '<button class="re-add" onclick="bkTab(\'prev\')"><span>Aperçu</span>'+ic('eye')+'</button>'+
+      (b.items.length?'<button class="re-add" onclick="bkShare()"><span>Partager le livre</span>'+ic('users')+'</button>':'')+
       (b.items.length?'<button class="re-add" onclick="bkClear()"><span>Vider le livre</span>'+ic('trash')+'</button>':'')+
     '</div></details>';
 }
@@ -361,10 +360,10 @@ function bkPrev(){
     all.forEach(function(it){ var r=bkR(it.id), c=bkCatOf(r); if(c!==last){ toc+='<div class="bkv-c">'+esc(c)+'</div>'; last=c; } toc+='<div class="bkv-l"><span>'+esc(r.name)+'</span><i></i></div>'; });
     var max=24, fiches=all.slice(0,max).map(function(it){ var r=bkR(it.id); return '<div class="bkv-p">'+ficheHTML(ficheData(r,it.m,true))+'</div>'; }).join('');
     BK_AUTO={};
-    return '<div class="bkv-p bkv-cover"><div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div><small>'+all.length+' fiche'+(all.length>1?'s':'')+'</small></div>'+
+    return bkCovPrev(b,all.length)+
       '<div class="bkv-p bkv-toc"><h2>Sommaire</h2>'+toc+'</div>'+fiches+(all.length>max?'<div class="re-empty-t">… et '+(all.length-max)+' autres fiches dans le PDF.</div>':'');
   }); }catch(e){ if(window.console) console.error(e); html='<div class="re-empty-t">Aperçu indisponible.</div>'; }
-  el.innerHTML='<div class="bkv">'+html+'</div>';
+  var fm=bkFm(b); el.innerHTML='<div class="bkv'+(fm==='atelier'?' bkv-np':'')+(fm==='duo'?' bkv-duo':'')+'">'+html+'</div>';
 }
 
 // ── ajouter une recette : page Recettes en mode choix (comme le partage) ──
@@ -584,14 +583,18 @@ function bkPdf(b,items,opt){
   var byId={}; items.forEach(function(x){ byId[x.id]=x; });
   var lay=bkLayout(b,items), recEntries=lay.filter(function(e){ return e.k==='rec'; });
   var nRec=recEntries.length;
+  var CV=bkCov(b), CC=bkHex(CV.color)||INK;
   function drawCover(){
     chrome('',0);
     var y=PH/2-90;
-    rgb('setDrawColor',INK); doc.setLineWidth(2); doc.line(L+40,y,R-40,y); y+=58;
-    doc.setFont(F,'bold'); doc.setFontSize(32); rgb('setTextColor',INK);
+    if(CV.logo){ try{ var lg=bkImgSize(CV.logo,90,60); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',cx-lg.w/2,46,lg.w,lg.h,undefined,'FAST'); }catch(e){} }
+    if(CV.img){ try{ var im=bkImgSize(CV.img,R-L-60,300); var iy=CV.logo?130:80; doc.addImage(CV.img,/^data:image\/png/.test(CV.img)?'PNG':'JPEG',cx-im.w/2,iy,im.w,im.h,undefined,'FAST'); y=Math.max(y,iy+im.h+40); }catch(e){} }
+    rgb('setDrawColor',CC); doc.setLineWidth(2); doc.line(L+40,y,R-40,y); y+=58;
+    doc.setFont(F,'bold'); doc.setFontSize(32); rgb('setTextColor',CC);
     doc.splitTextToSize(title,R-L-60).forEach(function(t){ doc.text(t,cx,y,{align:'center'}); y+=42; });
     if(sub){ y-=4; doc.setFont(F,'normal'); doc.setFontSize(13); rgb('setTextColor',GREY); doc.splitTextToSize(sub,R-L-80).forEach(function(t){ doc.text(t,cx,y,{align:'center'}); y+=19; }); }
-    y+=14; doc.setLineWidth(2); rgb('setDrawColor',INK); doc.line(L+40,y,R-40,y);
+    y+=14; doc.setLineWidth(2); rgb('setDrawColor',CC); doc.line(L+40,y,R-40,y);
+    if(CV.shop){ var shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){} if(shop){ y+=34; doc.setFont(F,'bold'); doc.setFontSize(14); rgb('setTextColor',CC); doc.text(shop,cx,y,{align:'center'}); } }
     var who=''; try{ who=(loadProfile().name||'').trim(); }catch(e){}
     doc.setFont(F,'normal'); doc.setFontSize(10); rgb('setTextColor',GREY);
     doc.text(nRec+' recette'+(nRec>1?'s':'')+(who?' · '+who:'')+' · '+fDate(new Date().toISOString().slice(0,10)),cx,PH-70,{align:'center'});
@@ -603,7 +606,9 @@ function bkPdf(b,items,opt){
   var TOP=118, perPage=[], yy=TOP, pg=[];
   lines.forEach(function(l){ var h=l.cat?30:19; if(yy+h>BOTTOM){ perPage.push(pg); pg=[]; yy=TOP; } pg.push(l); yy+=h; });
   perPage.push(pg);
-  var first=true, tocFirst=0, pageOf={}, ranges=[];
+  var first=true, tocFirst=0, pageOf={}, ranges=[], FM=bkFm(b), final=!opt.ret||!!opt.final, duo=final&&FM==='duo';
+  var _np=window.FICHE_NOPRICE, _nn=window.FICHE_NONUM; window.FICHE_NOPRICE=FM==='atelier'; window.FICHE_NONUM=duo;
+  try{
   function np(){ if(first) first=false; else doc.addPage(); }
   lay.forEach(function(e,ei){
     var from=first?1:doc.getNumberOfPages()+1;
@@ -616,31 +621,36 @@ function bkPdf(b,items,opt){
     ranges.push({e:ei,from:from,to:doc.getNumberOfPages(),rot:e.rot||0});
   });
   if(first){ drawCover(); }
+  } finally { window.FICHE_NOPRICE=_np; window.FICHE_NONUM=_nn; }
+  // deux fiches par feuille : numéros de feuille
+  var sheets=duo?bkSheets(lay,ranges,doc.getNumberOfPages()):null, num=function(p){ return sheets?sheets.of[p]:p; };
   // remplissage du sommaire
   if(tocFirst) perPage.forEach(function(pgl,i){
-    var pn=tocFirst+i; doc.setPage(pn); chrome('SOMMAIRE',pn);
+    var pn=tocFirst+i; doc.setPage(pn); chrome('SOMMAIRE',sheets?0:pn);
     var y=60; doc.setFont(F,'bold'); doc.setFontSize(22); rgb('setTextColor',INK); doc.text(i?'Sommaire (suite)':'Sommaire',cx,y,{align:'center'});
     y=TOP-18; rgb('setDrawColor',INK); doc.setLineWidth(1.6); doc.line(L,y,R,y); y=TOP;
     pgl.forEach(function(l){
       if(l.cat){ y+=14; doc.setFont(F,'bold'); doc.setFontSize(10.5); rgb('setTextColor',GREEN); doc.text(l.cat.toUpperCase(),L,y); y+=16; return; }
-      var r=l.rec.r, p=String(pageOf[r.id]||''), name=r.name;
+      var r=l.rec.r, p=String(pageOf[r.id]?num(pageOf[r.id]):''), name=r.name;
       doc.setFont(F,'normal'); doc.setFontSize(10.5); rgb('setTextColor',INK);
       var maxW=R-L-70; while(name.length>3&&doc.getTextWidth(name)>maxW) name=name.slice(0,-2);
       if(name!==r.name) name=name.replace(/\s+$/,'')+'…';
       doc.text(name,L+10,y); var nw=doc.getTextWidth(name);
       doc.setFont(F,'bold'); doc.text(p,R,y,{align:'right'});
       try{ doc.setLineDashPattern([1,2.2],0); rgb('setDrawColor',[160,160,160]); doc.setLineWidth(.6); doc.line(L+10+nw+6,y-1.5,R-doc.getTextWidth(p)-6,y-1.5); doc.setLineDashPattern([],0); }catch(e){}
-      try{ doc.link(L,y-11,R-L,15,{pageNumber:pageOf[r.id]}); }catch(e){}
+      if(!sheets) try{ doc.link(L,y-11,R-L,15,{pageNumber:pageOf[r.id]}); }catch(e){}
       y+=19;
     });
   });
   var fname=(title.replace(/[^a-z0-9]/gi,'_')||'livre')+'.pdf';
   var rot=ranges.some(function(x){ return x.rot; });
-  if(opt.ret||rot){
+  if(opt.ret||rot||duo){
     var bytes=new Uint8Array(doc.output('arraybuffer'));
-    var done=function(bs){ if(opt.ret) return {bytes:bs,ranges:ranges,layout:lay}; bkDownload(bs,fname); toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok'); };
-    if(!rot) return done(bytes);
-    return bkRotate(bytes,ranges).then(done);
+    var done=function(bs){ if(opt.ret) return {bytes:bs,ranges:ranges,layout:lay,name:fname,n:nRec}; bkDownload(bs,fname); toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok'); };
+    if(!rot&&!duo) return done(bytes);
+    var pr=rot?bkRotate(bytes,ranges):Promise.resolve(bytes);
+    if(duo) pr=pr.then(function(bs){ return bkDuo(bs,sheets); });
+    return pr.then(done);
   }
   doc.save(fname);
   toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok');

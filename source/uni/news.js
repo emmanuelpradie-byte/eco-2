@@ -4,6 +4,12 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-17b',date:'17 décembre 2026 (soir)',items:[
+    ['image','Couverture du livre','Choisis une couleur, ajoute une photo, ton logo et le nom de ta boulangerie.'],
+    ['book','Fiches du livre','Complètes, « atelier » sans prix pour les stagiaires, ou deux fiches par feuille.'],
+    ['users','Partager un livre','En un geste : dans un dossier de Partage ou dans une conversation.'],
+    ['search','Même recherche partout','Ajouter un ingrédient à une recette se fait comme dans le bon : mêmes résultats, mêmes filtres.']
+  ]},
   {id:'2026-12-17',date:'17 décembre 2026',items:[
     ['book','Livres sauvegardés','Tes livres de recettes sont maintenant enregistrés sur ton compte : tu les retrouves sur tous tes appareils.'],
     ['users','Partages protégés','Un document partagé ne peut plus disparaître tout seul : seul celui qui le retire peut le retirer.'],

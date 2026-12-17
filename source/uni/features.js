@@ -802,7 +802,7 @@ function ficheData(rec,mult0,sep){
     date:new Date().toLocaleDateString('fr-FR'), weight:sections[0].weight, cost:sections[0].cost, sections:sections, process:process, allergens:a, pcs:rec.pcs||0, time:rec.time||0};
 }
 function ficheSubtitle(f){
-  return [f.cat+(f.sub?' · '+f.sub:''),'Poids total '+fQtyNice(f.weight),(f.pcs?f.pcs+' pièce'+(f.pcs>1?'s':'')+' de '+fQtyNice(f.weight/f.pcs):''),(f.time?'Durée '+fDur(f.time):''),'Coût matière '+fEur(f.cost)+' TTC',(f.shop?f.shop+' — ':'')+'édité le '+f.date].filter(function(x){return x&&x.trim();}).join(' · ');
+  return [f.cat+(f.sub?' · '+f.sub:''),'Poids total '+fQtyNice(f.weight),(f.pcs?f.pcs+' pièce'+(f.pcs>1?'s':'')+' de '+fQtyNice(f.weight/f.pcs):''),(f.time?'Durée '+fDur(f.time):''),(window.FICHE_NOPRICE?'':'Coût matière '+fEur(f.cost)+' TTC'),(f.shop?f.shop+' — ':'')+'édité le '+f.date].filter(function(x){return x&&x.trim();}).join(' · ');
 }
 function ficheHTML(f){
   var rows=f.sections.map(function(s,si){
@@ -850,7 +850,8 @@ function ficheDoPDF(f){
 function ficheDrawPDF(doc,F,f,first){
   {
     var PW=595.28, PH=841.89, L=40, R=513, BAND=539, BOTTOM=792;
-    var X={name:44, qtyR:318, price:330, costR:507, sep1:325, sep2:418};
+    var X={name:44, qtyR:318, price:330, costR:507, sep1:325, sep2:418}, NP=!!window.FICHE_NOPRICE;
+    if(NP) X.qtyR=X.costR;   // livre « atelier » : sans prix ni coûts
     var INK=bonPal().ink, GREY=[140,140,140], LGREY=[150,150,150], BEIGE=bonPal().beige, ALT=bonPal().alt, SEP=bonPal().sep;
     if(!first) doc.addPage();
     var page=doc.getNumberOfPages(), y=0;
@@ -863,13 +864,13 @@ function ficheDrawPDF(doc,F,f,first){
       var tw=doc.getTextWidth('FICHE TECHNIQUE');
       doc.text('FICHE TECHNIQUE', 579, PH/2+tw/2, {angle:90});
       doc.setFont(F,'normal'); doc.setFontSize(10); rgb('setTextColor',GREY);
-      doc.text(String(page), 514, 815, {align:'right'});
+      if(!window.FICHE_NONUM) doc.text(String(page), 514, 815, {align:'right'});
     }
     function header(){
       rgb('setFillColor',INK); doc.rect(L,y,R-L,19,'F');
       doc.setFont(F,'bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255);
       doc.text('Ingrédients',X.name,y+12.5); doc.text('Quantité',X.qtyR,y+12.5,{align:'right'});
-      doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'});
+      if(!NP){ doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'}); }
       y+=19;
     }
     function newPage(){ doc.addPage(); page=doc.getNumberOfPages(); chrome(); y=46; }
@@ -905,13 +906,13 @@ function ficheDrawPDF(doc,F,f,first){
         if(ensure(rh,true)) band((si===0?s.title:'Sous-recette : '+s.title)+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
         rgb('setDrawColor',SEP); doc.setLineWidth(0.6);
-        doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2);
+        if(!NP){ doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2); }
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
         doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
-        doc.setFont(F,'normal'); doc.setFontSize(8.5); doc.text(r.price, X.price, by);
-        doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'});
+        if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); doc.text(r.price, X.price, by);
+          doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'}); }
         y+=rh;
       });
       if(s.main){
@@ -919,9 +920,9 @@ function ficheDrawPDF(doc,F,f,first){
         rgb('setFillColor',INK); doc.rect(L,y,R-L,21,'F');
         doc.setFont(F,'bold'); doc.setFontSize(9.5); doc.setTextColor(255,255,255);
         doc.text('TOTAL', X.name, y+14); doc.text(fQtyNice(s.weight), X.qtyR, y+14, {align:'right'});
-        doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
+        if(!NP) doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
         y+=21;
-      } else {
+      } else if(!NP){
         ensure(16,true);
         doc.setFont(F,'italic'); doc.setFontSize(8); rgb('setTextColor',GREY);
         doc.text('Coût de la sous-recette', X.sep2-6, y+11, {align:'right'});
@@ -932,7 +933,7 @@ function ficheDrawPDF(doc,F,f,first){
     });
     ensure(20);
     y+=11; doc.setFont(F,'italic'); doc.setFontSize(7.5); rgb('setTextColor',GREY);
-    doc.text('Prix indicatifs TTC, calculés à partir des prix du catalogue.', L, y);
+    if(!NP) doc.text('Prix indicatifs TTC, calculés à partir des prix du catalogue.', L, y);
     function heading(t){ ensure(40); y+=24; doc.setFont(F,'bold'); doc.setFontSize(11); rgb('setTextColor',INK); doc.text(t, L, y); y+=6; }
     function para(t,style,col,size){
       doc.setFont(F,style||'normal'); doc.setFontSize(size||9); rgb('setTextColor',col||INK);

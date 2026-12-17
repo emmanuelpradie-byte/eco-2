@@ -2405,6 +2405,41 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 }
 @media (max-width:430px){ #tb-bc{font-size:16px} }
 
+/* ── livre : couverture, mise en page, partage ── */
+.bkc-sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bkc-c{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--bd2);cursor:pointer}
+.bkc-c.on{box-shadow:0 0 0 2px var(--i)}
+.bkc-pic{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bkc-pic img,.bkc-none{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--bd);flex:none}
+.bkc-none{display:flex;align-items:center;justify-content:center;color:var(--i4);background:var(--alt)}
+.bkc-none svg{width:18px;height:18px}
+.bkf-opts{display:flex;flex-direction:column;gap:6px}
+.bkf-o{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--i);font:inherit;cursor:pointer}
+.bkf-o b{font-size:13px}.bkf-o small{font-size:11.5px;color:var(--i3)}
+.bkf-o.on{border-color:var(--i);box-shadow:inset 0 0 0 1px var(--i)}
+.bkv-cover h1{color:var(--cc,#231F20)}
+.bkv-cover .bkv-rule{background:var(--cc,#231F20)}
+.bkv-logo{max-width:90px;max-height:60px;object-fit:contain;margin-bottom:14px}
+.bkv-img{max-width:85%;max-height:240px;object-fit:contain;border-radius:6px;margin-bottom:22px}
+.bkv-shop{color:var(--cc,#231F20);margin-top:16px;font-size:15px}
+.bkv-np .bx-tb th:nth-child(n+3),.bkv-np .bx-tb td:nth-child(n+3),.bkv-np .bx-tb col:nth-child(n+3){display:none}
+.bks-p{font-size:13px;color:var(--i3);margin:0 0 12px;display:flex;gap:6px;align-items:center}
+.bks-o{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--i);font:inherit;text-align:left;cursor:pointer}
+.bks-o:disabled{opacity:.45;cursor:default}
+.bks-o svg{width:20px;height:20px;flex:none}
+.bks-o span{display:flex;flex-direction:column}.bks-o b{font-size:13.5px}.bks-o small{font-size:11.5px;color:var(--i3)}
+.po-pa .bo-more{display:none}
+@media (max-width:820px){
+  .po-pa button{display:none}
+  .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+  .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}
+  .po-side .po-h,.po-side .po-tip{display:none}
+  .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}
+  .po-side .po-act span{display:none}
+}
+#bk-cov .bk-ck{white-space:normal;display:flex;align-items:flex-start;gap:8px;line-height:1.35}
+#bk-cov .bk-ck small{color:var(--i4)}
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2443,8 +2478,9 @@ html.lay-mob .chg-ma{width:100%;justify-content:flex-end}
 html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0}html.lay-mob .po-wrap{flex-direction:column}html.lay-mob .po-side{width:auto;max-height:30vh;flex:none;border-right:0;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:10px}html.lay-mob .po-side .po-h{width:100%;margin:2px 0}html.lay-mob .po-side #po-seltxt{flex:1;min-width:120px}html.lay-mob .po-selb{margin:0;width:100%}html.lay-mob .po-icons{margin:0}html.lay-mob .po-act{width:auto;min-height:36px;border:1px solid var(--bd);background:var(--card);padding:4px 10px;font-size:12.5px}html.lay-mob .po-zoom input{width:100px}html.lay-mob .po-grid{padding:8px}html.lay-mob .po-gap{width:18px}
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
+html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="4d46c8a4ae";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="59ce1e44fe";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -5284,7 +5320,7 @@ function ficheData(rec,mult0,sep){
     date:new Date().toLocaleDateString('fr-FR'), weight:sections[0].weight, cost:sections[0].cost, sections:sections, process:process, allergens:a, pcs:rec.pcs||0, time:rec.time||0};
 }
 function ficheSubtitle(f){
-  return [f.cat+(f.sub?' · '+f.sub:''),'Poids total '+fQtyNice(f.weight),(f.pcs?f.pcs+' pièce'+(f.pcs>1?'s':'')+' de '+fQtyNice(f.weight/f.pcs):''),(f.time?'Durée '+fDur(f.time):''),'Coût matière '+fEur(f.cost)+' TTC',(f.shop?f.shop+' — ':'')+'édité le '+f.date].filter(function(x){return x&&x.trim();}).join(' · ');
+  return [f.cat+(f.sub?' · '+f.sub:''),'Poids total '+fQtyNice(f.weight),(f.pcs?f.pcs+' pièce'+(f.pcs>1?'s':'')+' de '+fQtyNice(f.weight/f.pcs):''),(f.time?'Durée '+fDur(f.time):''),(window.FICHE_NOPRICE?'':'Coût matière '+fEur(f.cost)+' TTC'),(f.shop?f.shop+' — ':'')+'édité le '+f.date].filter(function(x){return x&&x.trim();}).join(' · ');
 }
 function ficheHTML(f){
   var rows=f.sections.map(function(s,si){
@@ -5332,7 +5368,8 @@ function ficheDoPDF(f){
 function ficheDrawPDF(doc,F,f,first){
   {
     var PW=595.28, PH=841.89, L=40, R=513, BAND=539, BOTTOM=792;
-    var X={name:44, qtyR:318, price:330, costR:507, sep1:325, sep2:418};
+    var X={name:44, qtyR:318, price:330, costR:507, sep1:325, sep2:418}, NP=!!window.FICHE_NOPRICE;
+    if(NP) X.qtyR=X.costR;   // livre « atelier » : sans prix ni coûts
     var INK=bonPal().ink, GREY=[140,140,140], LGREY=[150,150,150], BEIGE=bonPal().beige, ALT=bonPal().alt, SEP=bonPal().sep;
     if(!first) doc.addPage();
     var page=doc.getNumberOfPages(), y=0;
@@ -5345,13 +5382,13 @@ function ficheDrawPDF(doc,F,f,first){
       var tw=doc.getTextWidth('FICHE TECHNIQUE');
       doc.text('FICHE TECHNIQUE', 579, PH/2+tw/2, {angle:90});
       doc.setFont(F,'normal'); doc.setFontSize(10); rgb('setTextColor',GREY);
-      doc.text(String(page), 514, 815, {align:'right'});
+      if(!window.FICHE_NONUM) doc.text(String(page), 514, 815, {align:'right'});
     }
     function header(){
       rgb('setFillColor',INK); doc.rect(L,y,R-L,19,'F');
       doc.setFont(F,'bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255);
       doc.text('Ingrédients',X.name,y+12.5); doc.text('Quantité',X.qtyR,y+12.5,{align:'right'});
-      doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'});
+      if(!NP){ doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'}); }
       y+=19;
     }
     function newPage(){ doc.addPage(); page=doc.getNumberOfPages(); chrome(); y=46; }
@@ -5387,13 +5424,13 @@ function ficheDrawPDF(doc,F,f,first){
         if(ensure(rh,true)) band((si===0?s.title:'Sous-recette : '+s.title)+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
         rgb('setDrawColor',SEP); doc.setLineWidth(0.6);
-        doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2);
+        if(!NP){ doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2); }
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
         doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
-        doc.setFont(F,'normal'); doc.setFontSize(8.5); doc.text(r.price, X.price, by);
-        doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'});
+        if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); doc.text(r.price, X.price, by);
+          doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'}); }
         y+=rh;
       });
       if(s.main){
@@ -5401,9 +5438,9 @@ function ficheDrawPDF(doc,F,f,first){
         rgb('setFillColor',INK); doc.rect(L,y,R-L,21,'F');
         doc.setFont(F,'bold'); doc.setFontSize(9.5); doc.setTextColor(255,255,255);
         doc.text('TOTAL', X.name, y+14); doc.text(fQtyNice(s.weight), X.qtyR, y+14, {align:'right'});
-        doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
+        if(!NP) doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
         y+=21;
-      } else {
+      } else if(!NP){
         ensure(16,true);
         doc.setFont(F,'italic'); doc.setFontSize(8); rgb('setTextColor',GREY);
         doc.text('Coût de la sous-recette', X.sep2-6, y+11, {align:'right'});
@@ -5414,7 +5451,7 @@ function ficheDrawPDF(doc,F,f,first){
     });
     ensure(20);
     y+=11; doc.setFont(F,'italic'); doc.setFontSize(7.5); rgb('setTextColor',GREY);
-    doc.text('Prix indicatifs TTC, calculés à partir des prix du catalogue.', L, y);
+    if(!NP) doc.text('Prix indicatifs TTC, calculés à partir des prix du catalogue.', L, y);
     function heading(t){ ensure(40); y+=24; doc.setFont(F,'bold'); doc.setFontSize(11); rgb('setTextColor',INK); doc.text(t, L, y); y+=6; }
     function para(t,style,col,size){
       doc.setFont(F,style||'normal'); doc.setFontSize(size||9); rgb('setTextColor',col||INK);
@@ -10534,7 +10571,6 @@ function renderLivre(keep){
       '<button class="re-x" onclick="bkClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
       '<div class="re-tabs" role="tablist"><button id="bk-t-items" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button id="bk-t-prev" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
       '<div class="re-top-r">'+
-        '<button class="re-ib dsk" onclick="bookBuild()" title="PDF du livre" aria-label="PDF du livre">'+ic('pdf')+'</button>'+
         '<button class="btn btn-gold btn-full re-save" onclick="bookBuild()">'+ic('download')+' Créer le livre</button>'+
       '</div></div>'+
     '<div class="re-body'+(fold.l?' l-off':'')+(fold.r?' r-off':'')+'" id="bkx-body">'+
@@ -10542,6 +10578,8 @@ function renderLivre(keep){
         '<details class="re-sec" open><summary>Informations '+ic('chev-down')+'</summary><div class="re-box">'+
           '<div class="re-lb">Sous-titre</div><input class="fi" id="bk-sub" value="'+esc(b.sub)+'" placeholder="Ex. Recueil de l’atelier — 2026" oninput="bkField(\'sub\',this.value)">'+
         '</div></details>'+
+        '<details class="re-sec" open><summary>Couverture '+ic('chev-down')+'</summary><div class="re-box" id="bk-cov">'+bkCovHTML(b)+'</div></details>'+
+        '<details class="re-sec" open><summary>Mise en page des fiches '+ic('chev-down')+'</summary><div class="re-box" id="bk-fm">'+bkFmHTML(b)+'</div></details>'+
         '<details class="re-sec" open><summary>Sous-recettes '+ic('chev-down')+'</summary>'+
           '<label class="bk-ck bk-auto"><input type="checkbox" id="bk-auto"'+(b.autoSubs!==false?' checked':'')+' onchange="bkAutoSubs(this.checked)"> Ajouter automatiquement les sous-recettes utilisées, sur leurs propres pages</label></details>'+
         '<details class="re-sec" open><summary>Ajouter '+ic('chev-down')+'</summary><div class="re-adds">'+
@@ -10563,7 +10601,6 @@ function renderLivre(keep){
       '<button onclick="bkStartPick()" title="Ajouter une recette" aria-label="Ajouter une recette">'+ic('plus-circle')+'</button>'+
       '<span class="re-dock-s"></span>'+
       '<button onclick="bkTab(BK.tab===\'prev\'?\'items\':\'prev\')" title="Aperçu du livre" aria-label="Aperçu du livre">'+ic('eye')+'</button>'+
-      '<button onclick="bookBuild()" title="Créer le PDF" aria-label="Créer le PDF">'+ic('pdf')+'</button>'+
     '</div>';
   bkSide();
   if(BK.tab==='prev') bkPrev();
@@ -10716,8 +10753,7 @@ function bkSide(){
     '<details class="re-sec" open><summary>Exporter '+ic('chev-down')+'</summary><div class="be-acts">'+
       (b.items.length?'<button class="re-add pri" onclick="bkMakeBon()"><span>Générer le bon d’économat</span>'+ic('bon')+'</button>':'')+
       '<button class="re-add" onclick="bkOrgOpen()"><span>Organiser les pages</span>'+ic('grid')+'</button>'+
-      '<button class="re-add" onclick="bookBuild()"><span>PDF du livre</span>'+ic('pdf')+'</button>'+
-      '<button class="re-add" onclick="bkTab(\'prev\')"><span>Aperçu</span>'+ic('eye')+'</button>'+
+      (b.items.length?'<button class="re-add" onclick="bkShare()"><span>Partager le livre</span>'+ic('users')+'</button>':'')+
       (b.items.length?'<button class="re-add" onclick="bkClear()"><span>Vider le livre</span>'+ic('trash')+'</button>':'')+
     '</div></details>';
 }
@@ -10734,10 +10770,10 @@ function bkPrev(){
     all.forEach(function(it){ var r=bkR(it.id), c=bkCatOf(r); if(c!==last){ toc+='<div class="bkv-c">'+esc(c)+'</div>'; last=c; } toc+='<div class="bkv-l"><span>'+esc(r.name)+'</span><i></i></div>'; });
     var max=24, fiches=all.slice(0,max).map(function(it){ var r=bkR(it.id); return '<div class="bkv-p">'+ficheHTML(ficheData(r,it.m,true))+'</div>'; }).join('');
     BK_AUTO={};
-    return '<div class="bkv-p bkv-cover"><div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div><small>'+all.length+' fiche'+(all.length>1?'s':'')+'</small></div>'+
+    return bkCovPrev(b,all.length)+
       '<div class="bkv-p bkv-toc"><h2>Sommaire</h2>'+toc+'</div>'+fiches+(all.length>max?'<div class="re-empty-t">… et '+(all.length-max)+' autres fiches dans le PDF.</div>':'');
   }); }catch(e){ if(window.console) console.error(e); html='<div class="re-empty-t">Aperçu indisponible.</div>'; }
-  el.innerHTML='<div class="bkv">'+html+'</div>';
+  var fm=bkFm(b); el.innerHTML='<div class="bkv'+(fm==='atelier'?' bkv-np':'')+(fm==='duo'?' bkv-duo':'')+'">'+html+'</div>';
 }
 
 // ── ajouter une recette : page Recettes en mode choix (comme le partage) ──
@@ -10957,14 +10993,18 @@ function bkPdf(b,items,opt){
   var byId={}; items.forEach(function(x){ byId[x.id]=x; });
   var lay=bkLayout(b,items), recEntries=lay.filter(function(e){ return e.k==='rec'; });
   var nRec=recEntries.length;
+  var CV=bkCov(b), CC=bkHex(CV.color)||INK;
   function drawCover(){
     chrome('',0);
     var y=PH/2-90;
-    rgb('setDrawColor',INK); doc.setLineWidth(2); doc.line(L+40,y,R-40,y); y+=58;
-    doc.setFont(F,'bold'); doc.setFontSize(32); rgb('setTextColor',INK);
+    if(CV.logo){ try{ var lg=bkImgSize(CV.logo,90,60); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',cx-lg.w/2,46,lg.w,lg.h,undefined,'FAST'); }catch(e){} }
+    if(CV.img){ try{ var im=bkImgSize(CV.img,R-L-60,300); var iy=CV.logo?130:80; doc.addImage(CV.img,/^data:image\/png/.test(CV.img)?'PNG':'JPEG',cx-im.w/2,iy,im.w,im.h,undefined,'FAST'); y=Math.max(y,iy+im.h+40); }catch(e){} }
+    rgb('setDrawColor',CC); doc.setLineWidth(2); doc.line(L+40,y,R-40,y); y+=58;
+    doc.setFont(F,'bold'); doc.setFontSize(32); rgb('setTextColor',CC);
     doc.splitTextToSize(title,R-L-60).forEach(function(t){ doc.text(t,cx,y,{align:'center'}); y+=42; });
     if(sub){ y-=4; doc.setFont(F,'normal'); doc.setFontSize(13); rgb('setTextColor',GREY); doc.splitTextToSize(sub,R-L-80).forEach(function(t){ doc.text(t,cx,y,{align:'center'}); y+=19; }); }
-    y+=14; doc.setLineWidth(2); rgb('setDrawColor',INK); doc.line(L+40,y,R-40,y);
+    y+=14; doc.setLineWidth(2); rgb('setDrawColor',CC); doc.line(L+40,y,R-40,y);
+    if(CV.shop){ var shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){} if(shop){ y+=34; doc.setFont(F,'bold'); doc.setFontSize(14); rgb('setTextColor',CC); doc.text(shop,cx,y,{align:'center'}); } }
     var who=''; try{ who=(loadProfile().name||'').trim(); }catch(e){}
     doc.setFont(F,'normal'); doc.setFontSize(10); rgb('setTextColor',GREY);
     doc.text(nRec+' recette'+(nRec>1?'s':'')+(who?' · '+who:'')+' · '+fDate(new Date().toISOString().slice(0,10)),cx,PH-70,{align:'center'});
@@ -10976,7 +11016,9 @@ function bkPdf(b,items,opt){
   var TOP=118, perPage=[], yy=TOP, pg=[];
   lines.forEach(function(l){ var h=l.cat?30:19; if(yy+h>BOTTOM){ perPage.push(pg); pg=[]; yy=TOP; } pg.push(l); yy+=h; });
   perPage.push(pg);
-  var first=true, tocFirst=0, pageOf={}, ranges=[];
+  var first=true, tocFirst=0, pageOf={}, ranges=[], FM=bkFm(b), final=!opt.ret||!!opt.final, duo=final&&FM==='duo';
+  var _np=window.FICHE_NOPRICE, _nn=window.FICHE_NONUM; window.FICHE_NOPRICE=FM==='atelier'; window.FICHE_NONUM=duo;
+  try{
   function np(){ if(first) first=false; else doc.addPage(); }
   lay.forEach(function(e,ei){
     var from=first?1:doc.getNumberOfPages()+1;
@@ -10989,31 +11031,36 @@ function bkPdf(b,items,opt){
     ranges.push({e:ei,from:from,to:doc.getNumberOfPages(),rot:e.rot||0});
   });
   if(first){ drawCover(); }
+  } finally { window.FICHE_NOPRICE=_np; window.FICHE_NONUM=_nn; }
+  // deux fiches par feuille : numéros de feuille
+  var sheets=duo?bkSheets(lay,ranges,doc.getNumberOfPages()):null, num=function(p){ return sheets?sheets.of[p]:p; };
   // remplissage du sommaire
   if(tocFirst) perPage.forEach(function(pgl,i){
-    var pn=tocFirst+i; doc.setPage(pn); chrome('SOMMAIRE',pn);
+    var pn=tocFirst+i; doc.setPage(pn); chrome('SOMMAIRE',sheets?0:pn);
     var y=60; doc.setFont(F,'bold'); doc.setFontSize(22); rgb('setTextColor',INK); doc.text(i?'Sommaire (suite)':'Sommaire',cx,y,{align:'center'});
     y=TOP-18; rgb('setDrawColor',INK); doc.setLineWidth(1.6); doc.line(L,y,R,y); y=TOP;
     pgl.forEach(function(l){
       if(l.cat){ y+=14; doc.setFont(F,'bold'); doc.setFontSize(10.5); rgb('setTextColor',GREEN); doc.text(l.cat.toUpperCase(),L,y); y+=16; return; }
-      var r=l.rec.r, p=String(pageOf[r.id]||''), name=r.name;
+      var r=l.rec.r, p=String(pageOf[r.id]?num(pageOf[r.id]):''), name=r.name;
       doc.setFont(F,'normal'); doc.setFontSize(10.5); rgb('setTextColor',INK);
       var maxW=R-L-70; while(name.length>3&&doc.getTextWidth(name)>maxW) name=name.slice(0,-2);
       if(name!==r.name) name=name.replace(/\s+$/,'')+'…';
       doc.text(name,L+10,y); var nw=doc.getTextWidth(name);
       doc.setFont(F,'bold'); doc.text(p,R,y,{align:'right'});
       try{ doc.setLineDashPattern([1,2.2],0); rgb('setDrawColor',[160,160,160]); doc.setLineWidth(.6); doc.line(L+10+nw+6,y-1.5,R-doc.getTextWidth(p)-6,y-1.5); doc.setLineDashPattern([],0); }catch(e){}
-      try{ doc.link(L,y-11,R-L,15,{pageNumber:pageOf[r.id]}); }catch(e){}
+      if(!sheets) try{ doc.link(L,y-11,R-L,15,{pageNumber:pageOf[r.id]}); }catch(e){}
       y+=19;
     });
   });
   var fname=(title.replace(/[^a-z0-9]/gi,'_')||'livre')+'.pdf';
   var rot=ranges.some(function(x){ return x.rot; });
-  if(opt.ret||rot){
+  if(opt.ret||rot||duo){
     var bytes=new Uint8Array(doc.output('arraybuffer'));
-    var done=function(bs){ if(opt.ret) return {bytes:bs,ranges:ranges,layout:lay}; bkDownload(bs,fname); toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok'); };
-    if(!rot) return done(bytes);
-    return bkRotate(bytes,ranges).then(done);
+    var done=function(bs){ if(opt.ret) return {bytes:bs,ranges:ranges,layout:lay,name:fname,n:nRec}; bkDownload(bs,fname); toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok'); };
+    if(!rot&&!duo) return done(bytes);
+    var pr=rot?bkRotate(bytes,ranges):Promise.resolve(bytes);
+    if(duo) pr=pr.then(function(bs){ return bkDuo(bs,sheets); });
+    return pr.then(done);
   }
   doc.save(fname);
   toast('Livre créé : '+nRec+' recette'+(nRec>1?'s':''),'ok');
@@ -12913,6 +12960,12 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-17b',date:'17 décembre 2026 (soir)',items:[
+    ['image','Couverture du livre','Choisis une couleur, ajoute une photo, ton logo et le nom de ta boulangerie.'],
+    ['book','Fiches du livre','Complètes, « atelier » sans prix pour les stagiaires, ou deux fiches par feuille.'],
+    ['users','Partager un livre','En un geste : dans un dossier de Partage ou dans une conversation.'],
+    ['search','Même recherche partout','Ajouter un ingrédient à une recette se fait comme dans le bon : mêmes résultats, mêmes filtres.']
+  ]},
   {id:'2026-12-17',date:'17 décembre 2026',items:[
     ['book','Livres sauvegardés','Tes livres de recettes sont maintenant enregistrés sur ton compte : tu les retrouves sur tous tes appareils.'],
     ['users','Partages protégés','Un document partagé ne peut plus disparaître tout seul : seul celui qui le retire peut le retirer.'],
@@ -13422,6 +13475,161 @@ filterRIng=function(){
   }catch(e){}
   setTimeout(tick,300);
 })();
+
+// ══ LIVRE : COUVERTURE, MISE EN PAGE DES FICHES, PARTAGE ═══════════════
+// - couverture : couleur, photo, logo, nom de la boulangerie
+// - fiches : complètes (prix et coûts), « atelier » (sans prix ni coûts) ou
+//   deux fiches par feuille (A4 paysage)
+// - partager le livre : dans Partage (un dossier) ou dans une conversation
+// - organiser les pages au téléphone : un seul bouton « ⋯ » par page
+var BK_COLORS=[['#231F20','Encre'],['#7A1F2B','Bordeaux'],['#1F5A3A','Vert'],['#1F3F6E','Bleu'],['#9A6B1F','Or'],['#5A5A5A','Gris']];
+function bkCov(b){ var c=(b&&b.cover)||{}; return {color:c.color||'',img:c.img||'',imgW:c.imgW||0,imgH:c.imgH||0,logo:c.logo||'',logoW:c.logoW||0,logoH:c.logoH||0,shop:!!c.shop}; }
+function bkHex(h){ var m=/^#?([0-9a-f]{6})$/i.exec(h||''); if(!m) return null; var n=parseInt(m[1],16); return [n>>16&255,n>>8&255,n&255]; }
+function bkFm(b){ var f=b&&b.fiche; return f==='atelier'||f==='duo'?f:'full'; }
+// taille d'une image de couverture dans un cadre (dimensions gardées à l'envoi)
+function bkImgSize(src,maxW,maxH){
+  var w=0,h=0; try{ bkAll().some(function(b){ var c=b.cover||{}; if(c.img===src){ w=c.imgW; h=c.imgH; return true; } if(c.logo===src){ w=c.logoW; h=c.logoH; return true; } }); }catch(e){}
+  if(!w||!h){ w=4; h=3; }
+  var s=Math.min(maxW/w,maxH/h); return {w:w*s,h:h*s};
+}
+function bkCovHTML(b){
+  var c=bkCov(b), shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){}
+  var col=c.color||BK_COLORS[0][0];
+  function pic(k,label){
+    var v=c[k];
+    return '<div class="re-lb">'+label+'</div><div class="bkc-pic">'+(v?'<img src="'+v+'" alt="">':'<span class="bkc-none">'+ic('image')+'</span>')+
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovPick(\''+k+'\')">'+ic('upload')+' '+(v?'Changer':'Choisir')+'</button>'+
+      (v?'<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovSet(\''+k+'\',\'\')" aria-label="Retirer '+label.toLowerCase()+'">'+ic('trash')+'</button>':'')+'</div>';
+  }
+  return '<div class="re-lb">Couleur</div><div class="bkc-sw">'+BK_COLORS.map(function(x){
+      return '<button type="button" class="bkc-c'+(col.toLowerCase()===x[0].toLowerCase()?' on':'')+'" style="--c:'+x[0]+'" title="'+x[1]+'" aria-label="Couleur '+x[1]+'" onclick="bkCovSet(\'color\',\''+x[0]+'\')"></button>'; }).join('')+'</div>'+
+    pic('img','Photo')+pic('logo','Logo')+
+    '<label class="bk-ck"><input type="checkbox"'+(c.shop?' checked':'')+(shop?'':' disabled')+' onchange="bkCovSet(\'shop\',this.checked)"> '+(shop?'Afficher « '+esc(shop)+' »':'Nom de la boulangerie <small>(à indiquer dans Réglages)</small>')+'</label>'+
+    '<input type="file" id="bk-cov-file" accept="image/*" style="display:none" onchange="bkCovFile(this)">';
+}
+var BK_COVK='img';
+function bkCovPick(k){ BK_COVK=k; var i=document.getElementById('bk-cov-file'); if(i) i.click(); }
+function bkCovFile(input){
+  var f=input.files&&input.files[0]; input.value=''; if(!f) return;
+  if(!/^image\//.test(f.type)){ toast('Choisis une image','err'); return; }
+  var k=BK_COVK;
+  attReadFile(f).then(function(d){ return attShrinkImage(d,k==='logo'?600:1400,0.85); }).then(function(d){
+    var im=new Image(); im.onload=function(){ var b=bkGet(); if(!b.id) return; b.cover=b.cover||{}; b.cover[k]=d; b.cover[k==='logo'?'logoW':'imgW']=im.naturalWidth; b.cover[k==='logo'?'logoH':'imgH']=im.naturalHeight; bkSave(b); bkCovRefresh(); toast(k==='logo'?'Logo ajouté':'Photo ajoutée','ok'); };
+    im.onerror=function(){ toast('Image illisible','err'); }; im.src=d;
+  },function(){ toast('Image illisible','err'); });
+}
+function bkCovSet(k,v){ var b=bkGet(); if(!b.id) return; b.cover=b.cover||{}; if(v===''||v===false) delete b.cover[k]; else b.cover[k]=v; bkSave(b); bkCovRefresh(); }
+function bkCovRefresh(){ var b=bkGet(), e=document.getElementById('bk-cov'); if(e) e.innerHTML=bkCovHTML(b); if(BK.tab==='prev') bkPrev(); }
+function bkCovPrev(b,n){
+  var c=bkCov(b), col=c.color||'#231F20', shop=''; try{ shop=c.shop?(loadProfile().shop||'').trim():''; }catch(e){}
+  return '<div class="bkv-p bkv-cover" style="--cc:'+col+'">'+(c.logo?'<img class="bkv-logo" src="'+c.logo+'" alt="">':'')+(c.img?'<img class="bkv-img" src="'+c.img+'" alt="">':'')+
+    '<div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div>'+(shop?'<b class="bkv-shop">'+esc(shop)+'</b>':'')+'<small>'+n+' fiche'+(n>1?'s':'')+'</small></div>';
+}
+var BK_FMS=[['full','Complètes','Ingrédients, prix et coûts'],['atelier','Atelier','Sans prix ni coûts, pour les stagiaires'],['duo','2 par feuille','A4 à l’italienne, texte plus petit']];
+function bkFmHTML(b){
+  var f=bkFm(b);
+  return '<div class="bkf-opts">'+BK_FMS.map(function(x){ return '<button type="button" class="bkf-o'+(f===x[0]?' on':'')+'" aria-pressed="'+(f===x[0])+'" onclick="bkFmSet(\''+x[0]+'\')"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; }).join('')+'</div>';
+}
+function bkFmSet(v){ var b=bkGet(); if(!b.id) return; if(v==='full') delete b.fiche; else b.fiche=v; bkSave(b); var e=document.getElementById('bk-fm'); if(e) e.innerHTML=bkFmHTML(b); if(BK.tab==='prev') bkPrev(); }
+
+// ── deux fiches par feuille ──
+// feuilles : chaque page seule, sauf les pages de fiches qui se suivent, mises par deux
+function bkSheets(lay,ranges,total){
+  var kind={}; ranges.forEach(function(rg){ var e=lay[rg.e]; for(var p=rg.from;p<=rg.to;p++) kind[p]=e&&e.k; });
+  var list=[], of={}, cur=null;
+  for(var p=1;p<=total;p++){
+    if(kind[p]==='rec'){ if(cur&&cur.pages.length<2){ cur.pages.push(p); } else { cur={pages:[p],duo:true}; list.push(cur); } }
+    else { cur=null; list.push({pages:[p]}); }
+    of[p]=list.length;
+  }
+  return {list:list,of:of};
+}
+function bkDuo(bytes,sh){
+  return loadScript(CDN_PDFLIB).then(function(){ return PDFLib.PDFDocument.load(bytes); }).then(function(src){
+    return PDFLib.PDFDocument.create().then(function(out){
+      return out.embedFont(PDFLib.StandardFonts.Helvetica).then(function(font){
+        var pages=src.getPages(), chain=Promise.resolve(), W=841.89, H=595.28, s=H/841.89, grey=PDFLib.rgb(.43,.43,.43);
+        sh.list.forEach(function(sht,i){
+          chain=chain.then(function(){
+            if(!sht.duo) return out.copyPages(src,[sht.pages[0]-1]).then(function(cp){ var pg=out.addPage(cp[0]); if(i&&sht.pages[0]>2) pg.drawText(String(i+1),{x:pg.getWidth()-48,y:24,size:9,font:font,color:grey}); });
+            return out.embedPages(sht.pages.map(function(p){ return pages[p-1]; })).then(function(emb){
+              var pg=out.addPage([W,H]);
+              emb.forEach(function(e,j){ pg.drawPage(e,{x:j*W/2,y:0,xScale:s,yScale:s}); });
+              pg.drawLine({start:{x:W/2,y:18},end:{x:W/2,y:H-18},thickness:.5,color:PDFLib.rgb(.8,.8,.8)});
+              pg.drawText(String(i+1),{x:W-40,y:16,size:9,font:font,color:grey});
+            });
+          });
+        });
+        return chain.then(function(){ return out.save(); });
+      });
+    });
+  });
+}
+
+// ── partager le livre ──
+function bkBuildBytes(){
+  var b=bkGet(), items=bkSorted(b);
+  return new Promise(function(ok,ko){
+    withJsPDF(function(){ bkExtImages(b).then(function(ext){
+      try{ var r=bkWith(b,function(){ return bkPdf(b,bkExpand(b,items),{ret:true,final:true,ext:ext}); }); BK_AUTO={}; Promise.resolve(r).then(ok,ko); }catch(e){ BK_AUTO={}; ko(e); }
+    },ko); });
+  });
+}
+function bkShare(){
+  var b=bkGet(); if(!b.items.length){ toast('Ajoute d’abord des recettes au livre','err'); return; }
+  var on=typeof clActive==='function'&&clActive();
+  var m=document.getElementById('m-bkshare');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bkshare"><div class="modal" style="max-width:440px"><div class="m-grip"></div><div class="m-hdr"><h3>Partager le livre</h3><button type="button" class="m-x" onclick="closeMod(\'m-bkshare\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="bks-body"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  document.getElementById('bks-body').innerHTML='<p class="bks-p">Le livre est créé en PDF, puis envoyé là où tu veux.</p>'+
+    '<button type="button" class="bks-o" onclick="bkShareGo(\'part\')"'+(on?'':' disabled')+'>'+ic('users')+'<span><b>Dans Partage</b><small>Dans un de tes dossiers partagés, pour que les autres l’ouvrent</small></span></button>'+
+    '<button type="button" class="bks-o" onclick="bkShareGo(\'chat\')"'+(on?'':' disabled')+'>'+ic('chat')+'<span><b>Dans une conversation</b><small>Joint à un message, à une personne ou à un groupe</small></span></button>'+
+    '<button type="button" class="bks-o" onclick="closeMod(\'m-bkshare\');bookBuild()">'+ic('download')+'<span><b>Télécharger le PDF</b><small>Pour l’envoyer par e-mail ou l’imprimer</small></span></button>'+
+    (on?'':'<p class="bks-p">'+ic('info')+' Connecte-toi à ton compte pour partager.</p>');
+  openMod('m-bkshare');
+}
+var BK_CHAT_FILE=null;
+function bkShareGo(where){
+  closeMod('m-bkshare'); toast('Création du livre…','info');
+  bkBuildBytes().then(function(res){
+    var file=new File([res.bytes],res.name||'livre.pdf',{type:'application/pdf'});
+    if(where==='part'){
+      if(file.size>ATT_MAX){ toast('Livre trop gros pour Partage (15 Mo maximum) : télécharge-le plutôt','err'); return; }
+      bkClose(); PART.tab='mine'; goPage('partage');
+      setTimeout(function(){ partDocFiles({files:[file],value:''}); },250);
+    } else {
+      if(file.size>(typeof CH_MAXF!=='undefined'?CH_MAXF:10485760)){ toast('Livre trop gros pour un message (10 Mo maximum) : télécharge-le plutôt','err'); return; }
+      BK_CHAT_FILE=file; bkClose(); goPage('chat');
+      setTimeout(function(){ toast('Choisis la conversation : le livre y sera joint','info'); },300);
+    }
+  },function(e){ if(window.console) console.error(e); toast('Impossible de créer le livre','err'); });
+}
+
+(function(){
+  // une conversation ouverte reçoit le livre en pièce jointe
+  if(typeof chOpen==='function'){ var _o=chOpen; chOpen=function(){ var r=_o.apply(this,arguments); if(BK_CHAT_FILE){ var f=BK_CHAT_FILE; BK_CHAT_FILE=null; setTimeout(function(){ try{ chFilesAdd([f]); toast('Livre joint : écris un mot si tu veux, puis envoie','ok'); }catch(e){} },150); } return r; }; }
+  if(typeof goPage==='function'){ var _g=goPage; goPage=function(p){ if(p!=='chat') BK_CHAT_FILE=null; return _g.apply(this,arguments); }; }
+  // aperçu en mode atelier : pas de « coût matière » dans les sous-titres
+  if(typeof bkPrev==='function'){ var _p=bkPrev; bkPrev=function(){ var w=window.FICHE_NOPRICE; try{ window.FICHE_NOPRICE=bkFm(bkGet())==='atelier'; return _p.apply(this,arguments); } finally { window.FICHE_NOPRICE=w; } }; }
+  // organiser les pages : au téléphone, un bouton « ⋯ » par page
+  if(typeof boRender==='function'){
+    var _r=boRender; boRender=function(){
+      var r=_r.apply(this,arguments);
+      try{ document.querySelectorAll('#bo-side .po-act').forEach(function(b){ var t=(b.textContent||'').trim(); if(t&&!b.getAttribute('aria-label')){ b.setAttribute('aria-label',t); b.title=t; } }); }catch(e){}
+      try{ document.querySelectorAll('#bo-grid .po-pg').forEach(function(el,i){ var pa=el.querySelector('.po-pa'); if(pa&&!pa.querySelector('.bo-more')) pa.insertAdjacentHTML('beforeend','<button type="button" class="bo-more" onclick="boPgMenu('+i+')" aria-label="Actions sur cette page">'+ic('dots')+'</button>'); }); }catch(e){}
+      return r;
+    };
+  }
+})();
+function boPgMenu(i){
+  if(!BO||!BO.lay[i]) return; var L=BO.lay.length, lab=boLabel(BO.lay[i]);
+  var m=document.getElementById('m-bopg');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bopg"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3 id="bopg-t"></h3><button type="button" class="m-x" onclick="closeMod(\'m-bopg\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="bopg-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  document.getElementById('bopg-t').textContent=lab;
+  function a(fn,icn,l,dis){ return '<button type="button" class="bks-o"'+(dis?' disabled':'')+' onclick="closeMod(\'m-bopg\');'+fn+'">'+ic(icn)+'<span><b>'+l+'</b></span></button>'; }
+  document.getElementById('bopg-b').innerHTML=a('boMoveOne('+i+',-1)','chev-left','Avancer d’une place',!i)+a('boMoveOne('+i+',1)','chev-right','Reculer d’une place',i>=L-1)+
+    a('boRotOne('+i+',-90)','undo','Pivoter à gauche')+a('boRotOne('+i+',90)','redo','Pivoter à droite')+a('boInsMenu('+i+')','plus-circle','Insérer une page avant')+a('boDelOne('+i+')','trash','Retirer du livre');
+  openMod('m-bopg');
+}
 
 // ── BOOT ──────────────────────────────────────────────────────
 initApp();var _acctNew=!ingredients.length;loadDefaults();migrateUnits();if(_acctNew)acctMarkPristine();cloudInit();updBadges();renderHome();
