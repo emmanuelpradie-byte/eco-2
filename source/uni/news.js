@@ -17,6 +17,7 @@ var NEWS=[
     ['layers','Sous-recettes additionnées','Une même préparation utilisée dans plusieurs recettes est comptée une seule fois, avec les quantités additionnées.']
   ]}
 ];
+var NEWS_TRY=0;
 function newsSeen(){ try{ return LS.getItem('v4_news_seen')||''; }catch(e){ return ''; } }
 function newsHTML(all){
   var L=all?NEWS:NEWS.slice(0,1);
@@ -46,7 +47,8 @@ function newsAuto(){
     if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
     var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
     if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
-    if(CUR!=='home'||document.querySelector('.ov.show')) return;
+    // écran de connexion, autre page ou fenêtre ouverte : on réessaie plus tard
+    if(document.documentElement.classList.contains('gated')||CUR!=='home'||document.querySelector('.ov.show')){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     newsOpen(false);
   }catch(e){}
 }

@@ -2430,7 +2430,7 @@ html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="f2ecdd0c46";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="d94f58ee13";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -12913,6 +12913,7 @@ var NEWS=[
     ['layers','Sous-recettes additionnées','Une même préparation utilisée dans plusieurs recettes est comptée une seule fois, avec les quantités additionnées.']
   ]}
 ];
+var NEWS_TRY=0;
 function newsSeen(){ try{ return LS.getItem('v4_news_seen')||''; }catch(e){ return ''; } }
 function newsHTML(all){
   var L=all?NEWS:NEWS.slice(0,1);
@@ -12942,7 +12943,8 @@ function newsAuto(){
     if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
     var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
     if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
-    if(CUR!=='home'||document.querySelector('.ov.show')) return;
+    // écran de connexion, autre page ou fenêtre ouverte : on réessaie plus tard
+    if(document.documentElement.classList.contains('gated')||CUR!=='home'||document.querySelector('.ov.show')){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     newsOpen(false);
   }catch(e){}
 }
