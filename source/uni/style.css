@@ -2364,3 +2364,16 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .bkc-t svg{width:18px;height:18px;flex:none}
 .bkc-in{font-size:20px;letter-spacing:6px;text-align:center}
 .bkc-err{min-height:18px;margin-top:6px;font-size:12.5px;color:#b3261e;text-align:center}
+
+/* ── accueil : rappel notifications + Quoi de neuf ── */
+.h-pban{margin:0 0 14px}
+.nw-v+.nw-v{margin-top:18px;padding-top:14px;border-top:1px solid var(--bd2)}
+.nw-d{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--i4);margin-bottom:8px}
+.nw-i{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.nw-ic{width:34px;height:34px;border-radius:50%;background:var(--alt);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;flex:none}
+.nw-ic svg{width:16px;height:16px}
+.nw-i b{font-size:13.5px}
+.nw-i p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--i3)}
+.nw-lnk{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--alt);color:var(--i);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.nw-lnk svg{width:15px;height:15px}
+.nw-lnk span{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--i4)}

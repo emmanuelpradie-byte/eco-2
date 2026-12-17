@@ -83,7 +83,7 @@ with sync_playwright() as p:
     ok('Partager un document' in A.inner_text('#pk-title'),'« Partager un PDF » : choix du dossier')
     A.click('#pk-foot .btn-gold'); A.wait_for_timeout(200); ok(wait_sync(A,15000),'synchro')
     t=A.inner_text('#part-body').lower(); ok('bons d’économat partagés seuls' in t and 'pdf partagés seuls' in t,'Les miens : bons et PDF seuls listés dans des sections séparées')
-    ok(A.evaluate("JSON.parse(LS.getItem('v4_shdocs')).length")==2 and db("select count(*) from user_docs where kind='cfg' and id='v4_shdocs'")=='1','liste des documents sauvée dans l’espace en ligne (autres appareils)')
+    ok(A.evaluate("JSON.parse(LS.getItem('v4_shdocs')).length")==2 and db("select count(*) from user_docs where kind='shd' and not deleted")=='2','liste des documents sauvée dans l’espace en ligne (autres appareils)')
     # ── Paul voit et copie ──
     sync(B); B.evaluate("PART.tab='others';PART.acct=null;PART.open=null;goPage('partage')"); B.wait_for_timeout(400)
     B.locator('#part-body .pf', has_text='Emmanuel').first.click(); B.wait_for_timeout(200)

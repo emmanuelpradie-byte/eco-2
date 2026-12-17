@@ -2378,6 +2378,19 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .bkc-in{font-size:20px;letter-spacing:6px;text-align:center}
 .bkc-err{min-height:18px;margin-top:6px;font-size:12.5px;color:#b3261e;text-align:center}
 
+/* ── accueil : rappel notifications + Quoi de neuf ── */
+.h-pban{margin:0 0 14px}
+.nw-v+.nw-v{margin-top:18px;padding-top:14px;border-top:1px solid var(--bd2)}
+.nw-d{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--i4);margin-bottom:8px}
+.nw-i{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.nw-ic{width:34px;height:34px;border-radius:50%;background:var(--alt);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;flex:none}
+.nw-ic svg{width:16px;height:16px}
+.nw-i b{font-size:13.5px}
+.nw-i p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--i3)}
+.nw-lnk{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd2);border-radius:12px;background:var(--alt);color:var(--i);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.nw-lnk svg{width:15px;height:15px}
+.nw-lnk span{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--i4)}
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2417,7 +2430,7 @@ html.lay-mob .po-modal{width:100vw;height:100dvh;max-height:none;border-radius:0
 html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;gap:6px;padding:8px 10px;-webkit-overflow-scrolling:touch}html.lay-mob .po-side .po-h{display:none}html.lay-mob .po-side #po-seltxt{flex:none;width:96px;min-width:0;height:36px;padding:6px 10px}html.lay-mob .po-selb{width:auto;flex:none;white-space:nowrap}html.lay-mob .po-act{flex:none;white-space:nowrap}
 html.lay-mob .po-tip{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="02f046a64d";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="f2ecdd0c46";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -12665,6 +12678,311 @@ function boSave(build){
   toast('Ordre des pages enregistré'+(gone.length?' · '+gone.length+' recette'+(gone.length>1?'s':'')+' retirée'+(gone.length>1?'s':'')+' du livre':''),'ok');
   if(build) bookBuild();
 }
+
+// ══ LIVRES ET DOCUMENTS PARTAGÉS : SYNCHRO ÉLÉMENT PAR ÉLÉMENT ═══════
+// Les livres (v4_books) et la liste des documents partagés (v4_shdocs) sont
+// envoyés au serveur un par un (types « bk » et « shd »), comme les recettes.
+// Avant, la liste des documents partait en un seul bloc : un appareil qui ne
+// les avait pas pouvait la vider pour tout le monde. Désormais :
+//  - un document n'est retiré que si quelqu'un l'a retiré lui-même (sur cet
+//    appareil, ou sur un autre : la suppression arrive alors du serveur) ;
+//  - un appareil qui n'a jamais connu un élément ne peut pas le supprimer ;
+//  - un document encore publié par le compte mais absent de l'appareil est
+//    remis automatiquement dans la liste.
+var SY2_RM='v4_shd_rm';
+function sy2Rm(){ try{ var o=JSON.parse(LS.getItem(SY2_RM)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function sy2RmPut(o){ var was=CLOUD.applying; CLOUD.applying=true; try{ LS.setItem(SY2_RM,JSON.stringify(o)); }finally{ CLOUD.applying=was; } }
+function sy2RmAdd(id){ var o=sy2Rm(); o[id]=Date.now(); sy2RmPut(o); }
+function sy2RmDel(id){ var o=sy2Rm(); if(o[id]){ delete o[id]; sy2RmPut(o); } }
+function sy2RmHas(id){ return !!sy2Rm()[id]; }
+function sy2Kind(k){ return k==='bk'||k==='shd'; }
+function sy2Key(kind){ return kind==='bk'?'v4_books':'v4_shdocs'; }
+function sy2Read(kind){ return kind==='bk'?bkAll():shDocs(); }
+
+(function(){
+  CL_KEYS.v4_books=['bk']; CL_KEYS.v4_shdocs=['shd'];
+  CL_CFG_KEYS=CL_CFG_KEYS.filter(function(k){ return k!=='v4_shdocs'; });
+  if(CL_KINDS.indexOf('bk')<0) CL_KINDS.push('bk','shd');
+  ['v4_books',SY2_RM].forEach(function(k){ if(ACCT_KEYS.indexOf(k)<0) ACCT_KEYS.push(k); });
+
+  // pendant l'application des lignes reçues, une seule copie de travail par type
+  var APPLY=false, cache={};
+  var _arr=clArr; clArr=function(kind){
+    if(!sy2Kind(kind)) return _arr(kind);
+    if(!APPLY) return sy2Read(kind);
+    return cache[kind]||(cache[kind]=sy2Read(kind));
+  };
+  var _setArr=clSetArr; clSetArr=function(kind,a){ if(sy2Kind(kind)){ cache[kind]=a; return; } _setArr(kind,a); };
+  var _store=clStoreKind; clStoreKind=function(kind){
+    if(!sy2Kind(kind)) return _store(kind);
+    var was=CLOUD.applying; CLOUD.applying=true;
+    try{ LS.setItem(sy2Key(kind),JSON.stringify(cache[kind]||sy2Read(kind))); }finally{ CLOUD.applying=was; }
+  };
+
+  // liste de mes documents : on note ceux que je retire (et seulement eux)
+  var _save=shDocsSave; shDocsSave=function(a){
+    var keep={}; (a||[]).forEach(function(d){ if(d&&d.id) keep[d.id]=1; });
+    shDocs().forEach(function(d){ if(d&&d.id&&!keep[d.id]) sy2RmAdd(d.id); });
+    Object.keys(keep).forEach(sy2RmDel);
+    _save(a);
+  };
+
+  var _apply=clApply; clApply=function(rows,full){
+    var st=CLOUD.st, legacy=null, had={};
+    // ancienne liste en un bloc (anciennes versions de l'appli) : on ne fait qu'y piocher
+    rows=(rows||[]).filter(function(r){
+      if(r.kind==='cfg'&&r.id==='v4_shdocs'){ if(!r.deleted&&Array.isArray(r.data)) legacy=r.data; return false; }
+      return true;
+    });
+    rows.forEach(function(r){ if(r.kind==='shd'&&r.deleted&&!st.queue['shd:'+r.id]) sy2RmAdd(r.id); });
+    Object.keys(st.shadow).forEach(function(k){ if(k.indexOf('bk:')===0||k.indexOf('shd:')===0) had[k]=1; });
+    var fk=full?full.filter(function(k){ return !sy2Kind(k); }):full, n=0, healed=0;
+    APPLY=true; cache={};
+    try{
+      n=_apply(rows,fk);
+      // chargement complet : on ne retire que ce qui avait déjà été synchronisé
+      if(full) ['bk','shd'].forEach(function(kind){
+        if(full.indexOf(kind)<0) return;
+        var seen={}; rows.forEach(function(r){ if(r.kind===kind) seen[kind+':'+r.id]=1; });
+        var arr=clArr(kind), keep=arr.filter(function(x){ var k=kind+':'+x.id; return seen[k]||st.queue[k]||!had[k]; });
+        Object.keys(had).forEach(function(k){ if(k.indexOf(kind+':')===0&&!seen[k]) delete st.shadow[k]; });
+        if(keep.length!==arr.length){ n+=arr.length-keep.length; cache[kind]=keep; clStoreKind(kind); }
+      });
+      if(legacy){
+        var arr=clArr('shd');
+        legacy.forEach(function(d){ if(d&&d.id&&d.att&&!sy2RmHas(d.id)&&!arr.some(function(x){ return x.id===d.id; })){ arr.push(d); healed++; } });
+        if(healed){ n+=healed; clStoreKind('shd'); }
+      }
+    } finally { APPLY=false; cache={}; }
+    if(healed) clOnSet('v4_shdocs');          // à envoyer un par un
+    return n;
+  };
+
+  // un partage de document n'est retiré que si le document a vraiment été retiré
+  var _may=clMayUnpublish; clMayUnpublish=function(sid){
+    if(CLOUD.st.pub[sid]==='force-delete') return true;
+    var id=sid.slice(sid.indexOf('_')+1), row=CLOUD.shared[sid];
+    var isDoc=(row&&row.data&&row.data.type==='doc')||sy2RmHas(id);
+    if(isDoc) return sy2RmHas(id);
+    return _may(sid);
+  };
+
+  // mes documents publiés absents de l'appareil (et jamais retirés) : on les remet
+  function heal(){
+    try{
+      var me=clUid(); if(!me) return;
+      var ds=shDocs(), have={}, add=[]; ds.forEach(function(d){ have[d.id]=1; });
+      Object.keys(CLOUD.shared||{}).forEach(function(sid){
+        var r=CLOUD.shared[sid]; if(!r||r.deleted||r.owner!==me||!r.data||r.data.type!=='doc') return;
+        var id=sid.slice(sid.indexOf('_')+1), a=(r.data.attachments||[])[0];
+        if(have[id]||!a||sy2RmHas(id)) return;
+        add.push({id:id,name:r.data.name||a.name||'Document',att:{id:a.id,name:a.name,mime:a.mime,size:a.size},folder:r.data.folder||'',createdAt:r.updated_at||now()});
+      });
+      if(!add.length) return;
+      shDocsSave(ds.concat(add));
+      CLOUD.st.pub=CLOUD.st.pub||{}; add.forEach(function(d){ var s=clSharedId(d.id); if(!CLOUD.st.pub[s]) CLOUD.st.pub[s]='remote'; });
+      clSaveState();
+      if(CUR==='partage'&&typeof renderPartage==='function') renderPartage();
+    }catch(e){ console.warn('Documents partagés :',e); }
+  }
+  var _pull=clPull; clPull=function(){ return _pull.apply(this,arguments).then(function(r){ heal(); return r; }); };
+
+  // première synchro avec cette version : on envoie les livres et documents de l'appareil
+  var _sync=clSync; clSync=function(){
+    if(clLive()&&CLOUD.st&&!CLOUD.st.v15){ CLOUD.st.v15=1; _clDirty.bk=1; _clDirty.shd=1; clSaveState(); }
+    return _sync.apply(this,arguments);
+  };
+  // un livre modifié ailleurs : la page Livre se met à jour
+  var _after=clAfterRemote; clAfterRemote=function(n,ns){ var r=_after.apply(this,arguments); try{ if(n&&CUR==='livre'&&typeof renderLivre==='function'&&!(typeof BO!=='undefined'&&BO&&BO.open)) renderLivre(); }catch(e){} return r; };
+})();
+
+// ══ FICHIERS DANS LE STOCKAGE DE SUPABASE ══════════════════════════════
+// Les PDF et photos ne sont plus rangés dans la base de données : le fichier
+// va dans le stockage de fichiers (dossier « att », un sous-dossier par
+// compte) et la table « attachments » ne garde que sa fiche (nom, type,
+// taille, chemin). La base reste légère, et les fichiers arrivent plus vite.
+// Les anciens fichiers rangés dans la base restent lisibles. Si le serveur
+// n'a pas encore le stockage, on garde l'ancienne méthode.
+var ST_BUCKET='att';
+function stUrl(p){ return CLOUD.cfg.url.replace(/\/+$/,'')+'/storage/v1/'+p; }
+function stEnc(path){ return path.split('/').map(encodeURIComponent).join('/'); }
+function stBlob(d){
+  var i=d.indexOf(','), head=d.slice(5,i), mime=head.split(';')[0]||'application/octet-stream', body=d.slice(i+1);
+  if(!/;base64/.test(head)) return new Blob([decodeURIComponent(body)],{type:mime});
+  var bin=atob(body), a=new Uint8Array(bin.length); for(var k=0;k<bin.length;k++) a[k]=bin.charCodeAt(k);
+  return new Blob([a],{type:mime});
+}
+function stToData(b){ return new Promise(function(ok,ko){ var r=new FileReader(); r.onload=function(){ ok(r.result); }; r.onerror=function(){ ko(new Error('Lecture impossible')); }; r.readAsDataURL(b); }); }
+function stErr(r){
+  return r.text().then(function(t){
+    var j=null; try{ j=JSON.parse(t); }catch(e){}
+    var m=(j&&(j.message||j.error))||('Erreur '+r.status), code=Number(j&&j.statusCode)||r.status;
+    var e=new Error(m); e.status=/jwt|token/i.test(m)&&/exp|invalid/i.test(m)?401:code;
+    e.noStorage=/bucket not found/i.test(m)||r.status===404&&!j;
+    if(/payload too large|maximum allowed size|too large/i.test(m)){ e.status=413; e.message='Document trop gros pour le serveur'; }
+    throw e;
+  });
+}
+function stHeaders(extra){ var h={apikey:CLOUD.cfg.key,Authorization:'Bearer '+CLOUD.sess.access_token}; Object.keys(extra||{}).forEach(function(k){ h[k]=extra[k]; }); return h; }
+function stUpload(path,data){
+  return clAuthed(function(){
+    var b=stBlob(data);
+    return fetch(stUrl('object/'+ST_BUCKET+'/'+stEnc(path)),{method:'POST',headers:stHeaders({'x-upsert':'true','Content-Type':b.type||'application/octet-stream','cache-control':'3600'}),body:b})
+      .then(function(r){ if(!r.ok) return stErr(r); },function(){ var e=new Error('Pas de connexion au serveur'); e.net=true; throw e; });
+  });
+}
+function stDownload(path){
+  return clAuthed(function(){
+    return fetch(stUrl('object/authenticated/'+ST_BUCKET+'/'+stEnc(path)),{headers:stHeaders()})
+      .then(function(r){ if(!r.ok) return stErr(r); return r.blob(); },function(){ var e=new Error('Pas de connexion au serveur'); e.net=true; throw e; });
+  }).then(stToData);
+}
+// fiche d'un document (avec son contenu)
+clFetchAtt=function(id){
+  var q='/rest/v1/attachments?id=eq.'+encodeURIComponent(id);
+  return clAuthed(function(){
+    return clFetch(q+'&select=id,name,mime,data,path').catch(function(e){ if(e.status===400&&/path/.test(e.message)) return clFetch(q+'&select=id,name,mime,data'); throw e; });
+  }).then(function(r){
+    var row=r&&r[0]; if(!row||row.data||!row.path) return row;
+    return stDownload(row.path).then(function(d){ row.data=d; return row; });
+  });
+};
+// métadonnées connues de tous les documents de l'appareil (recettes, partages, livres)
+function stMetas(){
+  var m={};
+  recipes.forEach(function(r){ (r.attachments||[]).forEach(function(a){ m[a.id]=a; }); });
+  if(typeof shDocs==='function') shDocs().forEach(function(d){ if(d.att) m[d.att.id]=d.att; });
+  if(typeof bkAll==='function') bkAll().forEach(function(b){ (b.layout||[]).forEach(function(e){
+    if(e.k==='ext'&&e.att&&!m[e.att.id]){ var d=attLocal(e.att.id); m[e.att.id]={id:e.att.id,name:e.att.name||'PDF',mime:'application/pdf',size:d?Math.round(d.length*0.75):0}; }
+  }); });
+  return m;
+}
+clPushAtt=function(){
+  var st=CLOUD.st; st.attDone=st.attDone||{};
+  // pages PDF ajoutées dans un livre : envoyées une fois
+  try{ bkAll().forEach(function(b){ (b.layout||[]).forEach(function(e){ if(e.k==='ext'&&e.att&&!st.attDone[e.att.id]&&attLocal(e.att.id)) st.attUp[e.att.id]=1; }); }); }catch(e){}
+  // une fois : les fichiers de l'appareil déjà en ligne dans la base sont renvoyés dans le stockage
+  st.attMig=st.attMig||{};
+  if(!st.v15s&&!CLOUD.noStorage){ st.v15s=1; try{ Object.keys(attReferenced()).forEach(function(id){ if(attLocal(id)&&!st.attUp[id]){ st.attUp[id]=1; st.attMig[id]=1; } }); }catch(e){} clSaveState(); }
+  var up=Object.keys(st.attUp), del=Object.keys(st.attDel), metas=stMetas(), uid=clUid();
+  var p=Promise.resolve();
+  function legacy(id,d,m){ return clUpsert('attachments','id',[{id:id,owner:uid,name:m.name,mime:m.mime,size:m.size,data:d}]); }
+  up.forEach(function(id){
+    p=p.then(function(){
+      var d=attLocal(id), m=metas[id];
+      if(!d||!m){ delete st.attUp[id]; clSaveState(); return; }
+      var path=uid+'/'+id;
+      var go=CLOUD.noStorage?legacy(id,d,m):stUpload(path,d).then(function(){
+        return clUpsert('attachments','id',[{id:id,owner:uid,name:m.name,mime:m.mime||'application/octet-stream',size:m.size||0,data:null,path:path}]);
+      }).catch(function(e){
+        if(e.net||e.status===413) throw e;
+        if(e.noStorage||(e.status===400&&/path|null value/i.test(e.message))){ CLOUD.noStorage=1; return legacy(id,d,m); }
+        throw e;
+      });
+      return go.then(function(){ delete st.attUp[id]; delete st.attMig[id]; st.attDone[id]=1; clSaveState(); },
+        function(e){ if(e.net) throw e;
+          if(st.attMig[id]){ delete st.attUp[id]; delete st.attMig[id]; clSaveState(); return; }   /* fichier d'un autre compte : on le laisse */
+          console.warn('Document non envoyé',id,e); if(e.status===413||/trop gros/.test(e.message)){ delete st.attUp[id]; clSaveState(); toast('« '+m.name+' » : '+e.message,'err'); } else throw e; });
+    });
+  });
+  var inShare=clSharedAttIds();
+  del.forEach(function(id){
+    // une fiche encore jointe à un partage n'est jamais effacée ; le serveur garde une copie des fiches effacées
+    if(inShare[id]){ delete st.attDel[id]; clSaveState(); return; }
+    p=p.then(function(){ return clFetch('/rest/v1/attachments?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}).then(function(){ delete st.attDel[id]; delete st.attDone[id]; clSaveState(); }); });
+  });
+  return p;
+};
+
+// ══ QUOI DE NEUF + RAPPEL DES NOTIFICATIONS (accueil) ═══════════════════
+// Après une mise à jour, une fenêtre « Quoi de neuf » présente les
+// nouveautés une seule fois (puis elle reste accessible depuis la cloche).
+// Sur l'accueil, un bandeau propose d'activer les notifications de messages
+// tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
+var NEWS=[
+  {id:'2026-12-17',date:'17 décembre 2026',items:[
+    ['book','Livres sauvegardés','Tes livres de recettes sont maintenant enregistrés sur ton compte : tu les retrouves sur tous tes appareils.'],
+    ['users','Partages protégés','Un document partagé ne peut plus disparaître tout seul : seul celui qui le retire peut le retirer.'],
+    ['file','Fichiers plus rapides','Les PDF et les photos sont rangés à part sur le serveur : l’appli est plus légère et les documents s’ouvrent plus vite.'],
+    ['bell','Notifications sur l’accueil','Un rappel sur l’accueil t’aide à activer les notifications de messages.']
+  ]},
+  {id:'2026-12-08',date:'8 décembre 2026',items:[
+    ['chat','Messagerie','Plusieurs fichiers par message (photos, PDF…) et groupes privés.'],
+    ['search','Recherche','La même recherche, plus précise, dans le Livre et dans le bon d’économat.'],
+    ['book','Livre de recettes','Ouvert à tous avec le code 1811. Organise les pages comme tu veux et crée un bon d’économat à partir du livre.'],
+    ['layers','Sous-recettes additionnées','Une même préparation utilisée dans plusieurs recettes est comptée une seule fois, avec les quantités additionnées.']
+  ]}
+];
+function newsSeen(){ try{ return LS.getItem('v4_news_seen')||''; }catch(e){ return ''; } }
+function newsHTML(all){
+  var L=all?NEWS:NEWS.slice(0,1);
+  return L.map(function(n){
+    return '<div class="nw-v"><div class="nw-d">'+esc(n.date)+'</div>'+n.items.map(function(it){
+      return '<div class="nw-i"><span class="nw-ic">'+ic(it[0])+'</span><div><b>'+esc(it[1])+'</b><p>'+esc(it[2])+'</p></div></div>';
+    }).join('')+'</div>';
+  }).join('');
+}
+function newsOpen(all){
+  var m=document.getElementById('m-news');
+  if(!m){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="ov" id="m-news"><div class="modal" style="max-width:480px"><div class="m-grip"></div><div class="m-hdr"><h3>'+ic('star')+' Quoi de neuf</h3><button type="button" class="m-x" onclick="newsClose()" aria-label="Fermer">'+ic('x')+'</button></div>'+
+      '<div class="m-body" id="news-body"></div><div class="m-foot"><button type="button" class="btn btn-gold btn-full" onclick="newsClose()">C’est noté</button></div></div></div>';
+    m=d.firstChild; document.body.appendChild(m);
+    m.addEventListener('click',function(e){ if(e.target===m) newsClose(); });
+  }
+  document.getElementById('news-body').innerHTML=newsHTML(all);
+  m.classList.add('show');
+}
+function newsClose(){ var m=document.getElementById('m-news'); if(m) m.classList.remove('show'); try{ LS.setItem('v4_news_seen',NEWS[0].id); }catch(e){} }
+// une seule fois par mise à jour, pour quelqu'un qui utilisait déjà l'appli
+function newsAuto(){
+  try{
+    if(newsSeen()>=NEWS[0].id) return;
+    if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
+    var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
+    if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
+    if(CUR!=='home'||document.querySelector('.ov.show')) return;
+    newsOpen(false);
+  }catch(e){}
+}
+
+// ── bandeau « Activer les notifications » sur l'accueil ──
+function hpBanHidden(){ try{ var t=Number(LS.getItem('v4_push_hban')||0); return t&&Date.now()-t<14*864e5; }catch(e){ return false; } }
+function hpBanPaint(){
+  var el=document.getElementById('h-pban'); if(!el) return;
+  var st=typeof PUSH!=='undefined'?PUSH.st:null;
+  var show=!hpBanHidden()&&typeof chReady==='function'&&chReady()&&(st==='off'||st==='ios-install');
+  el.style.display=show?'':'none'; if(!show){ el.innerHTML=''; return; }
+  var ios=st==='ios-install';
+  el.innerHTML='<span class="ch-pb-i">'+ic('bell')+'</span><span class="ch-pb-t"><b>Active les notifications de messages</b><small>'+(ios?'Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil':'Tu seras prévenu à chaque message, même appli fermée')+'</small></span>'+
+    '<button type="button" class="btn btn-gold btn-sm" onclick="'+(ios?'pushSheet()':'pushEnable()')+'">'+(ios?'Comment ?':'Activer')+'</button>'+
+    '<button type="button" class="ch-pb-x" aria-label="Masquer" onclick="try{LS.setItem(\'v4_push_hban\',String(Date.now()))}catch(e){};hpBanPaint()">'+ic('x')+'</button>';
+}
+(function(){
+  var _h=renderHome;
+  renderHome=function(){
+    var r=_h.apply(this,arguments);
+    try{
+      var bk=document.getElementById('h-backup');
+      if(bk&&!document.getElementById('h-pban')) bk.insertAdjacentHTML('beforebegin','<div id="h-pban" class="ch-pban h-pban" style="display:none"></div>');
+      if(typeof PUSH!=='undefined'&&PUSH.st) hpBanPaint();
+      else if(typeof pushRefresh==='function') pushRefresh().then(hpBanPaint,function(){});
+    }catch(e){}
+    return r;
+  };
+  if(typeof pushPaint==='function'){ var _p=pushPaint; pushPaint=function(){ var r=_p.apply(this,arguments); try{ hpBanPaint(); }catch(e){} return r; }; }
+  // « Quoi de neuf » accessible depuis la cloche
+  if(typeof renderNotifs==='function'){
+    var _n=renderNotifs;
+    renderNotifs=function(){
+      var r=_n.apply(this,arguments);
+      try{ var box=document.getElementById('ntf-body'); if(box) box.insertAdjacentHTML('afterbegin','<button type="button" class="nw-lnk" onclick="closeNotifs();newsOpen(true)">'+ic('star')+' Quoi de neuf dans l’appli <span>'+esc(NEWS[0].date)+'</span></button>'); }catch(e){}
+      return r;
+    };
+  }
+  setTimeout(newsAuto,2500);
+})();
 
 // ══ MOTEUR COMMUN : RECHERCHE + CALCUL DES BONS ═══════════════
 // Une seule recherche pour le Livre, les bons d'économat et la page Recettes,

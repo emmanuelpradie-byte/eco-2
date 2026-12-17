@@ -9,6 +9,7 @@ PG = ['psql', '-h', '/tmp/pgtest', '-p', '54329', '-U', 'postgres', '-d', 'eco',
 TOKENS = {}      # access -> uid
 REFRESH = {}     # refresh -> uid
 LOG = []
+FILES = {}     # (bucket, name) -> (mime, octets)
 lock = threading.Lock()
 CONFIRM_EMAIL = '--confirm' in sys.argv
 PENDING_MODE = ['--pending-email' in sys.argv]
@@ -38,7 +39,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'apikey, authorization, content-type, prefer, x-client-info')
+        self.send_header('Access-Control-Allow-Headers', 'apikey, authorization, content-type, prefer, x-client-info, x-upsert, cache-control')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
     def reply(self, code, obj=None):
         body = b'' if obj is None else json.dumps(obj).encode()
@@ -107,6 +108,8 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(200, {'id': uid, 'email': email, 'new_email': PENDING.get(uid)})
             if p in ('/auth/v1/logout', '/auth/v1/recover'): return self.reply(204 if p.endswith('logout') else 200, None if p.endswith('logout') else {})
             uid = self.uid()
+            if p.startswith('/storage/v1/object/'):
+                return self.storage(method, p[len('/storage/v1/object/'):], uid)
             if p.startswith('/rest/v1/') and not uid and self.headers.get('Authorization'):
                 return self.reply(401, {'code': 'PGRST301', 'message': 'JWT expired'})
             if p.startswith('/rest/v1/rpc/'):
@@ -151,6 +154,36 @@ class H(BaseHTTPRequestHandler):
         except PgErr as e:
             st = 403 if e.code == '42501' else 400
             return self.reply(st, {'code': e.code, 'message': e.msg})
+    def storage(self, method, rest, uid):
+        def err(code, msg): return self.reply(400 if code != 404 else 400, {'statusCode': str(code), 'error': msg, 'message': msg})
+        if not uid: return err(403, 'Invalid JWT')
+        auth = rest.startswith('authenticated/')
+        if auth: rest = rest[len('authenticated/'):]
+        parts = [unquote(x) for x in rest.split('/')]
+        bucket, name = parts[0], '/'.join(parts[1:])
+        if not run("select 1 from storage.buckets where id=%s" % lit(bucket)): return err(404, 'Bucket not found')
+        if method == 'POST' or method == 'PUT':
+            n = int(self.headers.get('Content-Length') or 0); data = self.rfile.read(n) if n else b''
+            lim = run("select coalesce(file_size_limit,0) from storage.buckets where id=%s" % lit(bucket))
+            if lim and int(lim) and len(data) > int(lim): return err(413, 'The object exceeded the maximum allowed size')
+            ups = (self.headers.get('x-upsert') or '').lower() == 'true'
+            sql = "insert into storage.objects(bucket_id,name,owner) values (%s,%s,auth.uid())" % (lit(bucket), lit(name))
+            if ups: sql += " on conflict (bucket_id,name) do update set updated_at=now()"
+            try: run(sql, uid)
+            except PgErr as e:
+                if e.code == '23505': return err(409, 'The resource already exists')
+                return err(403, 'new row violates row-level security policy')
+            FILES[(bucket, name)] = (self.headers.get('Content-Type') or 'application/octet-stream', data)
+            return self.reply(200, {'Key': bucket + '/' + name})
+        if method == 'GET':
+            ok = run("select 1 from storage.objects where bucket_id=%s and name=%s" % (lit(bucket), lit(name)), uid)
+            f = FILES.get((bucket, name))
+            if not ok or not f: return err(404, 'Object not found')
+            self.send_response(200); self.cors(); self.send_header('Content-Type', f[0]); self.send_header('Content-Length', str(len(f[1]))); self.end_headers(); self.wfile.write(f[1]); return
+        if method == 'DELETE':
+            run("delete from storage.objects where bucket_id=%s and name=%s" % (lit(bucket), lit(name)), uid)
+            return self.reply(200, [])
+        return err(404, 'not found')
     def do_GET(self): self.handle_any('GET')
     def do_PUT(self): self.handle_any('PUT')
     def do_POST(self): self.handle_any('POST')

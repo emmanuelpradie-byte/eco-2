@@ -1,0 +1,89 @@
+// ══ QUOI DE NEUF + RAPPEL DES NOTIFICATIONS (accueil) ═══════════════════
+// Après une mise à jour, une fenêtre « Quoi de neuf » présente les
+// nouveautés une seule fois (puis elle reste accessible depuis la cloche).
+// Sur l'accueil, un bandeau propose d'activer les notifications de messages
+// tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
+var NEWS=[
+  {id:'2026-12-17',date:'17 décembre 2026',items:[
+    ['book','Livres sauvegardés','Tes livres de recettes sont maintenant enregistrés sur ton compte : tu les retrouves sur tous tes appareils.'],
+    ['users','Partages protégés','Un document partagé ne peut plus disparaître tout seul : seul celui qui le retire peut le retirer.'],
+    ['file','Fichiers plus rapides','Les PDF et les photos sont rangés à part sur le serveur : l’appli est plus légère et les documents s’ouvrent plus vite.'],
+    ['bell','Notifications sur l’accueil','Un rappel sur l’accueil t’aide à activer les notifications de messages.']
+  ]},
+  {id:'2026-12-08',date:'8 décembre 2026',items:[
+    ['chat','Messagerie','Plusieurs fichiers par message (photos, PDF…) et groupes privés.'],
+    ['search','Recherche','La même recherche, plus précise, dans le Livre et dans le bon d’économat.'],
+    ['book','Livre de recettes','Ouvert à tous avec le code 1811. Organise les pages comme tu veux et crée un bon d’économat à partir du livre.'],
+    ['layers','Sous-recettes additionnées','Une même préparation utilisée dans plusieurs recettes est comptée une seule fois, avec les quantités additionnées.']
+  ]}
+];
+function newsSeen(){ try{ return LS.getItem('v4_news_seen')||''; }catch(e){ return ''; } }
+function newsHTML(all){
+  var L=all?NEWS:NEWS.slice(0,1);
+  return L.map(function(n){
+    return '<div class="nw-v"><div class="nw-d">'+esc(n.date)+'</div>'+n.items.map(function(it){
+      return '<div class="nw-i"><span class="nw-ic">'+ic(it[0])+'</span><div><b>'+esc(it[1])+'</b><p>'+esc(it[2])+'</p></div></div>';
+    }).join('')+'</div>';
+  }).join('');
+}
+function newsOpen(all){
+  var m=document.getElementById('m-news');
+  if(!m){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="ov" id="m-news"><div class="modal" style="max-width:480px"><div class="m-grip"></div><div class="m-hdr"><h3>'+ic('star')+' Quoi de neuf</h3><button type="button" class="m-x" onclick="newsClose()" aria-label="Fermer">'+ic('x')+'</button></div>'+
+      '<div class="m-body" id="news-body"></div><div class="m-foot"><button type="button" class="btn btn-gold btn-full" onclick="newsClose()">C’est noté</button></div></div></div>';
+    m=d.firstChild; document.body.appendChild(m);
+    m.addEventListener('click',function(e){ if(e.target===m) newsClose(); });
+  }
+  document.getElementById('news-body').innerHTML=newsHTML(all);
+  m.classList.add('show');
+}
+function newsClose(){ var m=document.getElementById('m-news'); if(m) m.classList.remove('show'); try{ LS.setItem('v4_news_seen',NEWS[0].id); }catch(e){} }
+// une seule fois par mise à jour, pour quelqu'un qui utilisait déjà l'appli
+function newsAuto(){
+  try{
+    if(newsSeen()>=NEWS[0].id) return;
+    if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
+    var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
+    if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
+    if(CUR!=='home'||document.querySelector('.ov.show')) return;
+    newsOpen(false);
+  }catch(e){}
+}
+
+// ── bandeau « Activer les notifications » sur l'accueil ──
+function hpBanHidden(){ try{ var t=Number(LS.getItem('v4_push_hban')||0); return t&&Date.now()-t<14*864e5; }catch(e){ return false; } }
+function hpBanPaint(){
+  var el=document.getElementById('h-pban'); if(!el) return;
+  var st=typeof PUSH!=='undefined'?PUSH.st:null;
+  var show=!hpBanHidden()&&typeof chReady==='function'&&chReady()&&(st==='off'||st==='ios-install');
+  el.style.display=show?'':'none'; if(!show){ el.innerHTML=''; return; }
+  var ios=st==='ios-install';
+  el.innerHTML='<span class="ch-pb-i">'+ic('bell')+'</span><span class="ch-pb-t"><b>Active les notifications de messages</b><small>'+(ios?'Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil':'Tu seras prévenu à chaque message, même appli fermée')+'</small></span>'+
+    '<button type="button" class="btn btn-gold btn-sm" onclick="'+(ios?'pushSheet()':'pushEnable()')+'">'+(ios?'Comment ?':'Activer')+'</button>'+
+    '<button type="button" class="ch-pb-x" aria-label="Masquer" onclick="try{LS.setItem(\'v4_push_hban\',String(Date.now()))}catch(e){};hpBanPaint()">'+ic('x')+'</button>';
+}
+(function(){
+  var _h=renderHome;
+  renderHome=function(){
+    var r=_h.apply(this,arguments);
+    try{
+      var bk=document.getElementById('h-backup');
+      if(bk&&!document.getElementById('h-pban')) bk.insertAdjacentHTML('beforebegin','<div id="h-pban" class="ch-pban h-pban" style="display:none"></div>');
+      if(typeof PUSH!=='undefined'&&PUSH.st) hpBanPaint();
+      else if(typeof pushRefresh==='function') pushRefresh().then(hpBanPaint,function(){});
+    }catch(e){}
+    return r;
+  };
+  if(typeof pushPaint==='function'){ var _p=pushPaint; pushPaint=function(){ var r=_p.apply(this,arguments); try{ hpBanPaint(); }catch(e){} return r; }; }
+  // « Quoi de neuf » accessible depuis la cloche
+  if(typeof renderNotifs==='function'){
+    var _n=renderNotifs;
+    renderNotifs=function(){
+      var r=_n.apply(this,arguments);
+      try{ var box=document.getElementById('ntf-body'); if(box) box.insertAdjacentHTML('afterbegin','<button type="button" class="nw-lnk" onclick="closeNotifs();newsOpen(true)">'+ic('star')+' Quoi de neuf dans l’appli <span>'+esc(NEWS[0].date)+'</span></button>'); }catch(e){}
+      return r;
+    };
+  }
+  setTimeout(newsAuto,2500);
+})();
