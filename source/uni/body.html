@@ -151,6 +151,7 @@
           <details class="re-sec" open><summary>Exporter {{ic:chev-down}}</summary>
             <div class="be-acts">
               <button class="re-add" onclick="printBon()"><span>PDF du bon</span>{{ic:pdf}}</button>
+              <button class="re-add exp-ed" onclick="saveBon();if(curBon)exPick('bon',curBon.id)"><span>Télécharger (PDF, Word, Excel)</span>{{ic:download}}</button>
               <button class="re-add" onclick="printBonBySupplier()"><span>PDF par fournisseur</span>{{ic:truck}}</button>
               <button class="re-add" onclick="exportCSV()"><span>Fichier CSV</span>{{ic:sheet}}</button>
               <button class="re-add" onclick="dupBon()"><span>Dupliquer le bon</span>{{ic:copy}}</button>
@@ -280,6 +281,7 @@
           <details class="re-sec" open><summary>Allergènes {{ic:chev-down}}</summary>
             <div id="r-allerg"></div>
           </details>
+          <details class="re-sec" open><summary>Exporter {{ic:chev-down}}</summary><div class="be-acts"><button class="re-add exp-ed" onclick="exPick('rec-ed','')"><span>Télécharger (PDF, Word, Excel)</span>{{ic:download}}</button></div></details>
           <details class="re-sec" id="r-docs-card" open><summary>Documents {{ic:chev-down}}</summary>
             <input type="file" id="r-att-file" accept="application/pdf,image/*" multiple style="display:none" onchange="attAddFiles(this)">
             <div id="r-att"></div>

@@ -483,7 +483,7 @@ function renderBons(){
   var drafts=orders.filter(function(o){return o.status!=='validated';}).length, valid=orders.length-drafts;
   var amt=orders.reduce(function(s,o){return s+orderCost(o);},0);
   document.getElementById('bons-sbar').innerHTML='<div class="sb2"><span class="sb2-v">'+orders.length+'</span><div class="sb2-l">Bons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+drafts+'</span><div class="sb2-l">Brouillons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+valid+'</span><div class="sb2-l">Validés</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">'+fEur(amt)+'</span><div class="sb2-l">Total TTC</div></div>';
-  var list=orders.filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; });
+  var list=orders.filter(function(o){ return !q||ecoHas(o.name,q); });
   var box=document.getElementById('bons-list'),emp=document.getElementById('bons-empty');
   if(!list.length){ box.innerHTML=''; emp.style.display='block'; return; }
   emp.style.display='none';
@@ -1147,7 +1147,7 @@ function openSearch(){
   setTimeout(function(){ try{ i.focus(); }catch(e){} },30);
 }
 function closeSearch(){ document.getElementById('m-search').classList.remove('show'); }
-function gsScore(name,q){ var n=normTxt(name); if(!q) return 1; var k=n.indexOf(q); if(k<0) return 0; return k===0?3:(/[\s\-'’(]/.test(n.charAt(k-1))?2:1); }
+function gsScore(name,q){ if(!q) return 1; var s=ecoScore(String(name||''),ecoNorm(name),ecoWords(q)); return s<0?0:5-s; }
 function gsRender(){
   var q=normTxt(document.getElementById('gs-in').value.trim()), out=[], html='';
   function section(title,rows){
@@ -1170,14 +1170,14 @@ function gsRender(){
     var rr=recipes.slice().sort(function(a,b){ return (b.updatedAt||b.createdAt||0)>(a.updatedAt||a.createdAt||0)?1:-1; }).slice(0,4);
     section('Recettes récentes',rr.map(function(r){ return {icon:recThumb(r),t:r.name,m:esc(r.cat||''),go:function(){ openEditRec(r.id); }}; }));
   } else {
-    section('Recettes',pick(recipes,function(r){return r.name;},function(r){ return normTxt(r.cat).indexOf(q)>=0; }).map(function(r){
+    section('Recettes',pick(recipes,function(r){return r.name;},function(r){ return ecoHas(r.cat,q); }).map(function(r){
       return {icon:recThumb(r),t:r.name,m:esc(r.cat||'')+' · '+fEur(recCost(r.id)),go:function(){ openEditRec(r.id); }}; }));
-    section('Ingrédients',pick(ingredients,function(i){return i.name;},function(i){ return normTxt(i.ref||'').indexOf(q)>=0; }).map(function(i){
+    section('Ingrédients',pick(ingredients,function(i){return i.name;},function(i){ return ecoHas(i.ref||'',q); }).map(function(i){
       return {icon:'<span class="cdot" style="--ch:'+catHue(i.cat)+';margin:0"></span>',t:i.name,m:esc(i.cat||'')+' · '+(i.price>0?dispPrice(i):'sans prix'),go:function(){ goPage('catalogue'); openEditIng(i.id); }}; }));
     section('Fournisseurs',pick(suppliers,function(s){return s.name;}).map(function(s){
       var n=ingredients.filter(function(i){return i.supplierId===s.id;}).length;
       return {icon:ic('truck'),t:s.name,m:n+' ingrédient'+(n>1?'s':''),go:function(){ goPage('fournisseurs'); supOpen[s.id]=true; renderSuppliers(); var e=document.getElementById('sup-'+s.id); if(e) e.scrollIntoView({block:'center'}); }}; }));
-    section('Bons',pick(orders,function(o){return o.name;},function(o){ return normTxt(fDate(o.date)).indexOf(q)>=0; }).map(function(o){
+    section('Bons',pick(orders,function(o){return o.name;},function(o){ return ecoHas(fDate(o.date),q); }).map(function(o){
       return {icon:ic(o.status==='validated'?'check-circle':'bon'),t:o.name,m:fDate(o.date)+' · '+fEur(orderCost(o))+(o.status==='validated'?' · validé':' · brouillon'),go:function(){ openEditBon(o.id); }}; }));
     if(!out.length) html='<div class="gs-empty">Aucun résultat pour « '+esc(document.getElementById('gs-in').value.trim())+' »</div>';
   }

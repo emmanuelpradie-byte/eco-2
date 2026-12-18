@@ -9,6 +9,8 @@
 // sous-catégorie, les tags (recettes) ou le fournisseur (ingrédients).
 function ecoNorm(s){ return normTxt(s||'').replace(/[’'`]/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
 function ecoWords(q){ return ecoNorm(q).split(' ').filter(Boolean); }
+// texte libre (nom, personne, dossier…) : même règle que partout ailleurs
+function ecoHas(t,q){ var w=ecoWords(q); if(!w.length) return true; return ecoScore(String(t||''),ecoNorm(t),w)>=0; }
 function ecoStem(w){ return w.length>3?w.replace(/(aux|eaux|x|s)$/,''):w; }
 function ecoHayIng(g){
   var sup=''; try{ var s=typeof supById==='function'&&supById(g.supplierId); if(s) sup=s.name||''; }catch(e){}

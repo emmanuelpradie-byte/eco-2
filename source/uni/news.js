@@ -6,6 +6,8 @@
 var NEWS=[
   {id:'2026-12-18',date:'18 décembre 2026',items:[
     ['download','Télécharger depuis l’accueil','Une nouvelle carte sur l’accueil : chaque bon, livre ou recette en PDF, en Word ou en Excel, en un geste.'],
+    ['download','Télécharger partout','Le même bouton sur chaque bon, recette et livre, et dans les éditeurs : PDF, Word ou Excel.'],
+    ['search','Une seule recherche','Toutes les recherches de l’appli (bons, livres, partage, messages, recherche générale…) trouvent pareil : début de mot, sans accent, pluriel accepté.'],
     ['file','Word et Excel modifiables','Les fichiers Word et Excel s’ouvrent dans Word, Excel, Pages, Numbers ou Google Docs/Sheets, et se modifient librement.']
   ]},
   {id:'2026-12-17b',date:'17 décembre 2026 (soir)',items:[

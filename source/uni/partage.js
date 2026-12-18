@@ -82,7 +82,7 @@ function partMyFolders(){
   return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(k){ return m[k]; });
 }
 function partMineCount(){ return recipes.filter(function(r){ return r.shared; }).length+orders.filter(function(o){ return o.shared; }).length+shDocs().length; }
-function partMatch(txt){ var q=normTxt(PART.q); return !q||normTxt(txt).indexOf(q)>=0; }
+function partMatch(txt){ var q=normTxt(PART.q); return !q||ecoHas(txt,q); }
 
 var PART_SORTS=[['cat','Par catégorie']].concat(SH_SORTS);
 function partLocRow(kind,o){
@@ -313,7 +313,7 @@ fbReg('pick',{box:'pk-filters',active:'pk-active',onReset:function(){ PICK.q='';
 }});
 function pkRecState(r){ return PICK.sel[r.id]?'in':(r.shared&&r.shareFolder&&r.shareFolder!==PICK.folder?'else':'out'); }
 function pkRecOk(r){
-  var q=normTxt(PICK.q); if(q&&normTxt(r.name+' '+r.cat+' '+(r.tags||[]).join(' ')).indexOf(q)<0) return false;
+  var q=normTxt(PICK.q); if(q&&!ecoMatchRec(r,q)) return false;
   var c=fbA('pick','cat'), t=fbA('pick','tags'), a=fbA('pick','alg'), st=fbV('pick','st');
   if(c.length&&c.indexOf(r.cat||'')<0) return false;
   if(t.length&&!(r.tags||[]).some(function(g){ return t.indexOf(g)>=0; })) return false;
@@ -374,13 +374,13 @@ function partPickList(){
         return pkRow(r.id,'<i class="pk-ph" style="--ch:'+catHue(r.cat||'')+'">'+recThumb(r)+'</i>',r.name,esc(r.cat||'')+' · '+fKg(w)+' · '+fEur(co)+other);
       }).join('')+'</div>':'<div class="pk-none">Aucune recette choisie pour ce dossier.</div>');
   } else if(tab==='bon'){
-    var bons=orders.filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+    var bons=orders.filter(function(o){ return !q||ecoHas(o.name,q); }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
     h=bons.length?'<div class="pk-gb flat">'+bons.map(function(o){
       var other=o.shared&&o.shareFolder&&o.shareFolder!==PICK.folder?' · dans « '+esc(o.shareFolder)+' »':'';
       return pkRow('o:'+o.id,'<i class="pk-ic">'+ic('bon')+'</i>',o.name,fDate(o.date)+' · '+(o.items||[]).length+' article'+((o.items||[]).length>1?'s':'')+' · '+fEur(orderCost(o))+other);
     }).join('')+'</div>':'<div class="pk-none">Aucun bon d’économat</div>';
   } else {
-    var isPdf=tab==='pdf', ds=pkDocs().filter(function(d){ return attIsPdf(d.att)===isPdf&&(!q||normTxt(d.name).indexOf(q)>=0); });
+    var isPdf=tab==='pdf', ds=pkDocs().filter(function(d){ return attIsPdf(d.att)===isPdf&&(!q||ecoHas(d.name,q)); });
     h=(ds.length?'<div class="pk-gb flat">'+ds.map(function(d){
       return pkRow('d:'+d.id,'<i class="pk-ic'+(isPdf?' pdf':'')+'">'+ic(isPdf?'pdf':'image')+'</i>',d.name,(isPdf?'PDF':'Image')+' · '+attSize(d.att.size)+(d.isNew?' · nouveau':''));
     }).join('')+'</div>':'<div class="pk-none">'+(isPdf?'Aucun PDF':'Aucune image')+' dans ce dossier</div>')+

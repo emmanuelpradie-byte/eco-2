@@ -114,13 +114,13 @@ function chRenderList(){
   var all=CHAT.users.map(function(u){ var ch=chDm(u.id); return {u:u,ch:ch,t:tmap[ch]}; });
   // Discussions : seulement les personnes à qui on a déjà parlé (ou la conversation ouverte)
   var dms=all.filter(function(d){ return d.t||(CHAT.open&&CHAT.ch===d.ch); })
-    .filter(function(d){ return !q||normTxt(d.u.name).indexOf(q)>=0; })
+    .filter(function(d){ return !q||ecoHas(d.u.name,q); })
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.u.name.localeCompare(b.u.name,'fr'); });
   // Recherche : les autres comptes pour démarrer une nouvelle discussion
-  var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&normTxt(d.u.name).indexOf(q)>=0; }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
-  var showGen=!q||normTxt('salon général').indexOf(q)>=0;
+  var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&ecoHas(d.u.name,q); }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
+  var showGen=!q||ecoHas('salon général',q);
   var grs=(CHAT.groups||[]).map(function(g){ return {g:g,ch:'grp:'+g.id,t:tmap['grp:'+g.id]}; })
-    .filter(function(d){ return !q||normTxt(d.g.name).indexOf(q)>=0; })
+    .filter(function(d){ return !q||ecoHas(d.g.name,q); })
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.g.name.localeCompare(b.g.name,'fr'); });
   el.innerHTML=(showGen?row('general','Salon général',true):'')+
     (grs.length?'<div class="ch-sec">Groupes privés</div>'+grs.map(function(d){ return row(d.ch,d.g.name,false).replace('class="ch-av ','class="ch-av grp '); }).join(''):'')+
@@ -229,7 +229,7 @@ function chRenderPick(keepFocus){
   }
   if(CHAT.pick==='bon'||CHAT.pick==='doc') return chRenderPick2(el,keepFocus);
   var q=normTxt(CHAT.pq||''), rec=CHAT.pick==='rec';
-  var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||normTxt(x.name).indexOf(q)>=0; })
+  var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||ecoHas(x.name,q); })
     .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }).slice(0,60);
   el.innerHTML=chPickSeg()+
     '<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+

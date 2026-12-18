@@ -2457,6 +2457,9 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .exh-b:active{transform:scale(.97)}
 .exh-more{font-size:11.5px;color:var(--i4);padding-top:6px}
 [data-theme=dark] .exh-b.pdf{color:#FF8A80}[data-theme=dark] .exh-b.doc{color:#8AB4F8}[data-theme=dark] .exh-b.xls{color:#7FD3A0}
+.exp-i{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none;border:1px solid var(--bd)}
+.exp-i.pdf{color:#B42318;background:#FDECEA}.exp-i.doc{color:#1F5AA6;background:#E8F0FB}.exp-i.xls{color:#1D7A46;background:#E6F4EC}
+[data-theme=dark] .exp-i.pdf{color:#FF8A80;background:#3a2422}[data-theme=dark] .exp-i.doc{color:#8AB4F8;background:#1f2a3a}[data-theme=dark] .exp-i.xls{color:#7FD3A0;background:#1d3326}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2498,7 +2501,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="1a775aa06b";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="8c5cb5a1cc";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -2839,6 +2842,7 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
           <details class="re-sec" open><summary>Exporter <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div class="be-acts">
               <button class="re-add" onclick="printBon()"><span>PDF du bon</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M8.5 16.5v-4h1.5a1.2 1.2 0 0 1 0 2.4H8.5M13 12.5v4h1a2 2 0 0 0 0-4z"/></svg></button>
+              <button class="re-add exp-ed" onclick="saveBon();if(curBon)exPick('bon',curBon.id)"><span>Télécharger (PDF, Word, Excel)</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19.5h16"/></svg></button>
               <button class="re-add" onclick="printBonBySupplier()"><span>PDF par fournisseur</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5z"/><path d="M14 9h4l3.5 3.5V16H14"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></button>
               <button class="re-add" onclick="exportCSV()"><span>Fichier CSV</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg></button>
               <button class="re-add" onclick="dupBon()"><span>Dupliquer le bon</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
@@ -2968,6 +2972,7 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
           <details class="re-sec" open><summary>Allergènes <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div id="r-allerg"></div>
           </details>
+          <details class="re-sec" open><summary>Exporter <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="be-acts"><button class="re-add exp-ed" onclick="exPick('rec-ed','')"><span>Télécharger (PDF, Word, Excel)</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19.5h16"/></svg></button></div></details>
           <details class="re-sec" id="r-docs-card" open><summary>Documents <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <input type="file" id="r-att-file" accept="application/pdf,image/*" multiple style="display:none" onchange="attAddFiles(this)">
             <div id="r-att"></div>
@@ -4519,7 +4524,7 @@ function fbReset(ctx){
 }
 function fbSearch(ctx,v){
   fbS(ctx).iq=v; var q=normTxt(v).trim(), pop=document.querySelector('.cn-pop[data-fb="'+ctx+'"]'); if(!pop) return;
-  pop.querySelectorAll('.cn-oi').forEach(function(d){ d.style.display=!q||d.getAttribute('data-n').indexOf(q)>=0?'':'none'; });
+  pop.querySelectorAll('.cn-oi').forEach(function(d){ d.style.display=!q||ecoHas(d.getAttribute('data-n'),q)?'':'none'; });
 }
 document.addEventListener('click',function(e){
   if(e.target.closest&&e.target.closest('.cn-f')) return;
@@ -5019,7 +5024,7 @@ function renderBons(){
   var drafts=orders.filter(function(o){return o.status!=='validated';}).length, valid=orders.length-drafts;
   var amt=orders.reduce(function(s,o){return s+orderCost(o);},0);
   document.getElementById('bons-sbar').innerHTML='<div class="sb2"><span class="sb2-v">'+orders.length+'</span><div class="sb2-l">Bons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+drafts+'</span><div class="sb2-l">Brouillons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+valid+'</span><div class="sb2-l">Validés</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">'+fEur(amt)+'</span><div class="sb2-l">Total TTC</div></div>';
-  var list=orders.filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; });
+  var list=orders.filter(function(o){ return !q||ecoHas(o.name,q); });
   var box=document.getElementById('bons-list'),emp=document.getElementById('bons-empty');
   if(!list.length){ box.innerHTML=''; emp.style.display='block'; return; }
   emp.style.display='none';
@@ -5683,7 +5688,7 @@ function openSearch(){
   setTimeout(function(){ try{ i.focus(); }catch(e){} },30);
 }
 function closeSearch(){ document.getElementById('m-search').classList.remove('show'); }
-function gsScore(name,q){ var n=normTxt(name); if(!q) return 1; var k=n.indexOf(q); if(k<0) return 0; return k===0?3:(/[\s\-'’(]/.test(n.charAt(k-1))?2:1); }
+function gsScore(name,q){ if(!q) return 1; var s=ecoScore(String(name||''),ecoNorm(name),ecoWords(q)); return s<0?0:5-s; }
 function gsRender(){
   var q=normTxt(document.getElementById('gs-in').value.trim()), out=[], html='';
   function section(title,rows){
@@ -5706,14 +5711,14 @@ function gsRender(){
     var rr=recipes.slice().sort(function(a,b){ return (b.updatedAt||b.createdAt||0)>(a.updatedAt||a.createdAt||0)?1:-1; }).slice(0,4);
     section('Recettes récentes',rr.map(function(r){ return {icon:recThumb(r),t:r.name,m:esc(r.cat||''),go:function(){ openEditRec(r.id); }}; }));
   } else {
-    section('Recettes',pick(recipes,function(r){return r.name;},function(r){ return normTxt(r.cat).indexOf(q)>=0; }).map(function(r){
+    section('Recettes',pick(recipes,function(r){return r.name;},function(r){ return ecoHas(r.cat,q); }).map(function(r){
       return {icon:recThumb(r),t:r.name,m:esc(r.cat||'')+' · '+fEur(recCost(r.id)),go:function(){ openEditRec(r.id); }}; }));
-    section('Ingrédients',pick(ingredients,function(i){return i.name;},function(i){ return normTxt(i.ref||'').indexOf(q)>=0; }).map(function(i){
+    section('Ingrédients',pick(ingredients,function(i){return i.name;},function(i){ return ecoHas(i.ref||'',q); }).map(function(i){
       return {icon:'<span class="cdot" style="--ch:'+catHue(i.cat)+';margin:0"></span>',t:i.name,m:esc(i.cat||'')+' · '+(i.price>0?dispPrice(i):'sans prix'),go:function(){ goPage('catalogue'); openEditIng(i.id); }}; }));
     section('Fournisseurs',pick(suppliers,function(s){return s.name;}).map(function(s){
       var n=ingredients.filter(function(i){return i.supplierId===s.id;}).length;
       return {icon:ic('truck'),t:s.name,m:n+' ingrédient'+(n>1?'s':''),go:function(){ goPage('fournisseurs'); supOpen[s.id]=true; renderSuppliers(); var e=document.getElementById('sup-'+s.id); if(e) e.scrollIntoView({block:'center'}); }}; }));
-    section('Bons',pick(orders,function(o){return o.name;},function(o){ return normTxt(fDate(o.date)).indexOf(q)>=0; }).map(function(o){
+    section('Bons',pick(orders,function(o){return o.name;},function(o){ return ecoHas(fDate(o.date),q); }).map(function(o){
       return {icon:ic(o.status==='validated'?'check-circle':'bon'),t:o.name,m:fDate(o.date)+' · '+fEur(orderCost(o))+(o.status==='validated'?' · validé':' · brouillon'),go:function(){ openEditBon(o.id); }}; }));
     if(!out.length) html='<div class="gs-empty">Aucun résultat pour « '+esc(document.getElementById('gs-in').value.trim())+' »</div>';
   }
@@ -6758,7 +6763,7 @@ function shRowOk(ctx,x,skipText){
   if(fo.length&&fo.indexOf(d.folder||'')<0) return false;
   if(al.length&&(d.allergens||[]).some(function(a){ return al.indexOf(a)>=0; })) return false;
   if(!fbDateOk(ctx,'date',x.updated_at)) return false;
-  if(!skipText){ var q=fbQ(ctx); if(q){ var hay=normTxt(d.name+' '+(x.owner_name||'')+' '+(d.cat||'')+' '+(d.folder||'')+' '+(d.tags||[]).join(' ')); if(!q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; })) return false; } }
+  if(!skipText){ var q=fbQ(ctx); if(q){ var hay=normTxt(d.name+' '+(x.owner_name||'')+' '+(d.cat||'')+' '+(d.folder||'')+' '+(d.tags||[]).join(' ')); if(!ecoHas(hay,q)) return false; } }
   return true;
 }
 function shSort(ctx,rows){
@@ -6959,7 +6964,7 @@ function partMyFolders(){
   return Object.keys(m).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(k){ return m[k]; });
 }
 function partMineCount(){ return recipes.filter(function(r){ return r.shared; }).length+orders.filter(function(o){ return o.shared; }).length+shDocs().length; }
-function partMatch(txt){ var q=normTxt(PART.q); return !q||normTxt(txt).indexOf(q)>=0; }
+function partMatch(txt){ var q=normTxt(PART.q); return !q||ecoHas(txt,q); }
 
 var PART_SORTS=[['cat','Par catégorie']].concat(SH_SORTS);
 function partLocRow(kind,o){
@@ -7190,7 +7195,7 @@ fbReg('pick',{box:'pk-filters',active:'pk-active',onReset:function(){ PICK.q='';
 }});
 function pkRecState(r){ return PICK.sel[r.id]?'in':(r.shared&&r.shareFolder&&r.shareFolder!==PICK.folder?'else':'out'); }
 function pkRecOk(r){
-  var q=normTxt(PICK.q); if(q&&normTxt(r.name+' '+r.cat+' '+(r.tags||[]).join(' ')).indexOf(q)<0) return false;
+  var q=normTxt(PICK.q); if(q&&!ecoMatchRec(r,q)) return false;
   var c=fbA('pick','cat'), t=fbA('pick','tags'), a=fbA('pick','alg'), st=fbV('pick','st');
   if(c.length&&c.indexOf(r.cat||'')<0) return false;
   if(t.length&&!(r.tags||[]).some(function(g){ return t.indexOf(g)>=0; })) return false;
@@ -7251,13 +7256,13 @@ function partPickList(){
         return pkRow(r.id,'<i class="pk-ph" style="--ch:'+catHue(r.cat||'')+'">'+recThumb(r)+'</i>',r.name,esc(r.cat||'')+' · '+fKg(w)+' · '+fEur(co)+other);
       }).join('')+'</div>':'<div class="pk-none">Aucune recette choisie pour ce dossier.</div>');
   } else if(tab==='bon'){
-    var bons=orders.filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+    var bons=orders.filter(function(o){ return !q||ecoHas(o.name,q); }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
     h=bons.length?'<div class="pk-gb flat">'+bons.map(function(o){
       var other=o.shared&&o.shareFolder&&o.shareFolder!==PICK.folder?' · dans « '+esc(o.shareFolder)+' »':'';
       return pkRow('o:'+o.id,'<i class="pk-ic">'+ic('bon')+'</i>',o.name,fDate(o.date)+' · '+(o.items||[]).length+' article'+((o.items||[]).length>1?'s':'')+' · '+fEur(orderCost(o))+other);
     }).join('')+'</div>':'<div class="pk-none">Aucun bon d’économat</div>';
   } else {
-    var isPdf=tab==='pdf', ds=pkDocs().filter(function(d){ return attIsPdf(d.att)===isPdf&&(!q||normTxt(d.name).indexOf(q)>=0); });
+    var isPdf=tab==='pdf', ds=pkDocs().filter(function(d){ return attIsPdf(d.att)===isPdf&&(!q||ecoHas(d.name,q)); });
     h=(ds.length?'<div class="pk-gb flat">'+ds.map(function(d){
       return pkRow('d:'+d.id,'<i class="pk-ic'+(isPdf?' pdf':'')+'">'+ic(isPdf?'pdf':'image')+'</i>',d.name,(isPdf?'PDF':'Image')+' · '+attSize(d.att.size)+(d.isNew?' · nouveau':''));
     }).join('')+'</div>':'<div class="pk-none">'+(isPdf?'Aucun PDF':'Aucune image')+' dans ce dossier</div>')+
@@ -7744,7 +7749,7 @@ function admCopiesHTML(){
   if(ADM.copErr==='missing') return '<div class="imp-msg imp-warn">'+ic('info')+' Le serveur n’a pas encore le journal des copies. Lance <b>supabase-update-v8.sql</b> dans Supabase → SQL Editor.</div>';
   if(ADM.copErr) return '<div class="imp-msg imp-warn">'+esc(ADM.copErr)+'</div>';
   var all=ADM.copies||[], q=normTxt(ADM.cq), TY={rec:['book','Recette'],bon:['bon','Bon d’économat'],doc:['file','Document']};
-  var rows=all.filter(function(c){ return !q||normTxt([c.item_name,c.copier_name,c.copier_email,c.owner_name,c.folder].join(' ')).indexOf(q)>=0; });
+  var rows=all.filter(function(c){ return !q||ecoHas([c.item_name,c.copier_name,c.copier_email,c.owner_name,c.folder].join(' '),q); });
   var by={}, order=[];
   rows.forEach(function(c){ var k=c.item_id; if(!by[k]){ by[k]={c:c,list:[]}; order.push(k); } by[k].list.push(c); });
   var h='<div class="srch">'+ic('search')+'<input class="sinp" id="adm-cq" placeholder="Rechercher une recette ou une personne…" value="'+esc(ADM.cq)+'" oninput="ADM.cq=this.value;ADM.open.copies=true;renderAdmin();var i=document.getElementById(\'adm-cq\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}"></div>'+
@@ -7778,7 +7783,7 @@ function renderAdmin(){
   if(ADM.users==null&&!ADM.busy){ admLoad(); w.innerHTML='<div class="empty"><div class="inv-spin"></div></div>'; return; }
   var me=clUid(), us=ADM.users||[], q=normTxt(ADM.q);
   var pend=us.filter(function(u){ return u.status==='pending'; });
-  var rest=us.filter(function(u){ return u.status!=='pending'&&u.status!=='deleted'&&(!q||normTxt(admName(u)+' '+u.email).indexOf(q)>=0); });
+  var rest=us.filter(function(u){ return u.status!=='pending'&&u.status!=='deleted'&&(!q||ecoHas(admName(u)+' '+u.email,q)); });
   var appr=!(CLOUD.me&&CLOUD.me.approval===false);
   var h=(ADM.err?'<div class="imp-msg imp-warn">'+esc(ADM.err)+'</div>':'');
   // Inscriptions
@@ -7811,7 +7816,7 @@ function renderAdmin(){
     }).join(''):'<div class="empty" style="padding:14px"><div class="empty-s">Aucun compte'+(q?' ne correspond':'')+'.</div></div>')+'</div>';
   h+=admSec('accts','Comptes',nAct,accts,!!q&&rest.length>0);
   // Comptes supprimés : rétablissables
-  var gone=us.filter(function(u){ return u.status==='deleted'&&(!q||normTxt(admName(u)+' '+u.email).indexOf(q)>=0); });
+  var gone=us.filter(function(u){ return u.status==='deleted'&&(!q||ecoHas(admName(u)+' '+u.email,q)); });
   var nGone=us.filter(function(u){ return u.status==='deleted'; }).length;
   var del='<div class="shr-info" style="margin:0 0 10px">'+ic('info')+'<span>Un compte supprimé n’a plus accès à rien et son espace en ligne est vide. En le rétablissant, la personne se reconnecte avec son ancien email et son ancien mot de passe : ses recettes, son catalogue et ses bons reviennent depuis ses appareils, et ses recettes partagées sont de nouveau partagées.</span></div>'+
     '<div class="adm-list">'+(gone.length?gone.map(function(u){
@@ -10527,7 +10532,7 @@ function bkCard(b){
 function renderLivres(){
   var w=document.getElementById('bk-wrap'); if(!w) return;
   var l=bkAll().map(bkNorm).sort(function(a,b){ return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); });
-  var q=normTxt(BKL.q||''), list=l.filter(function(b){ return !q||normTxt((b.title||'Livre sans titre')+' '+(b.sub||'')).indexOf(q)>=0; });
+  var q=normTxt(BKL.q||''), list=l.filter(function(b){ return !q||ecoHas((b.title||'Livre sans titre')+' '+(b.sub||''),q); });
   var nr=l.reduce(function(s,b){ return s+b.items.length; },0), nov=l.reduce(function(s,b){ return s+b.items.filter(function(x){ return x.ov; }).length; },0), np=l.reduce(function(s,b){ return s+bkPagesEst(b); },0);
   var inp=document.getElementById('bkl-q'), focus=inp&&document.activeElement===inp;
   w.innerHTML='<div class="sbar"><div class="sb2"><span class="sb2-v">'+l.length+'</span><div class="sb2-l">Livres</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+nr+'</span><div class="sb2-l">Recettes</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+nov+'</span><div class="sb2-l">Adaptées</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">≈ '+np+'</span><div class="sb2-l">Pages</div></div></div>'+
@@ -11238,13 +11243,13 @@ function chRenderList(){
   var all=CHAT.users.map(function(u){ var ch=chDm(u.id); return {u:u,ch:ch,t:tmap[ch]}; });
   // Discussions : seulement les personnes à qui on a déjà parlé (ou la conversation ouverte)
   var dms=all.filter(function(d){ return d.t||(CHAT.open&&CHAT.ch===d.ch); })
-    .filter(function(d){ return !q||normTxt(d.u.name).indexOf(q)>=0; })
+    .filter(function(d){ return !q||ecoHas(d.u.name,q); })
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.u.name.localeCompare(b.u.name,'fr'); });
   // Recherche : les autres comptes pour démarrer une nouvelle discussion
-  var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&normTxt(d.u.name).indexOf(q)>=0; }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
-  var showGen=!q||normTxt('salon général').indexOf(q)>=0;
+  var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&ecoHas(d.u.name,q); }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
+  var showGen=!q||ecoHas('salon général',q);
   var grs=(CHAT.groups||[]).map(function(g){ return {g:g,ch:'grp:'+g.id,t:tmap['grp:'+g.id]}; })
-    .filter(function(d){ return !q||normTxt(d.g.name).indexOf(q)>=0; })
+    .filter(function(d){ return !q||ecoHas(d.g.name,q); })
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.g.name.localeCompare(b.g.name,'fr'); });
   el.innerHTML=(showGen?row('general','Salon général',true):'')+
     (grs.length?'<div class="ch-sec">Groupes privés</div>'+grs.map(function(d){ return row(d.ch,d.g.name,false).replace('class="ch-av ','class="ch-av grp '); }).join(''):'')+
@@ -11353,7 +11358,7 @@ function chRenderPick(keepFocus){
   }
   if(CHAT.pick==='bon'||CHAT.pick==='doc') return chRenderPick2(el,keepFocus);
   var q=normTxt(CHAT.pq||''), rec=CHAT.pick==='rec';
-  var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||normTxt(x.name).indexOf(q)>=0; })
+  var list=(rec?recipes.filter(function(r){ return r.image!=='⊛'; }):ingredients).filter(function(x){ return !q||ecoHas(x.name,q); })
     .sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }).slice(0,60);
   el.innerHTML=chPickSeg()+
     '<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
@@ -11576,8 +11581,8 @@ function chDocList(){
 }
 function chRenderPick2(el,keepFocus){
   var q=normTxt(CHAT.pq||''), bon=CHAT.pick==='bon', list;
-  if(bon) list=orders.slice().sort(function(a,b){ return String(b.updatedAt||b.date||'').localeCompare(String(a.updatedAt||a.date||'')); }).filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; }).slice(0,60);
-  else list=chDocList().filter(function(d){ return !q||normTxt(d.name+' '+d.from).indexOf(q)>=0; }).slice(0,80);
+  if(bon) list=orders.slice().sort(function(a,b){ return String(b.updatedAt||b.date||'').localeCompare(String(a.updatedAt||a.date||'')); }).filter(function(o){ return !q||ecoHas(o.name,q); }).slice(0,60);
+  else list=chDocList().filter(function(d){ return !q||ecoHas(d.name+' '+d.from,q); }).slice(0,80);
   el.innerHTML=chPickSeg()+'<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
     '<div class="ch-pl">'+(list.length?list.map(function(x){
       return bon?'<button type="button" class="ch-pi" onclick="chAttachBon(\''+x.id+'\')">'+ic('bon')+'<span>'+esc(x.name)+'<small> · '+esc(fDate(x.date||''))+' · '+x.items.length+' article'+(x.items.length>1?'s':'')+'</small></span></button>'
@@ -11619,7 +11624,7 @@ function chGrpModal(){
 }
 function chgUsersHTML(exclude){
   var q=normTxt(CHG.q||''), ex={}; (exclude||[]).forEach(function(id){ ex[id]=1; });
-  var list=CHAT.users.filter(function(u){ return !ex[u.id]&&(!q||normTxt(u.name).indexOf(q)>=0); });
+  var list=CHAT.users.filter(function(u){ return !ex[u.id]&&(!q||ecoHas(u.name,q)); });
   return '<label class="cn-srch chg-q"><input type="search" placeholder="Chercher une personne…" value="'+esc(CHG.q)+'" oninput="CHG.q=this.value;chgPaintUsers()" aria-label="Chercher une personne">'+ic('search')+'</label>'+
     '<div class="chg-users" id="chg-users">'+(list.length?list.map(function(u){
       return '<label class="chg-u"><input type="checkbox"'+(CHG.sel[u.id]?' checked':'')+' onchange="CHG.sel[\''+u.id+'\']=this.checked?1:0;chgCount()">'+chAv(u.name,'sm')+'<span>'+esc(u.name)+'</span></label>';
@@ -12167,11 +12172,11 @@ function selMsgList(keep){
   var b=document.getElementById('selp-b'); if(!b) return; var q=normTxt(SELM.q||''), tmap={};
   CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
   var users=CHAT.users.map(function(u){ return {u:u,ch:chDm(u.id),t:tmap[chDm(u.id)]}; });
-  var talk=users.filter(function(x){ return x.t&&(!q||normTxt(x.u.name).indexOf(q)>=0); }).sort(function(a,c){ return c.t.last_id-a.t.last_id; });
-  var others=q?users.filter(function(x){ return !x.t&&normTxt(x.u.name).indexOf(q)>=0; }):[];
+  var talk=users.filter(function(x){ return x.t&&(!q||ecoHas(x.u.name,q)); }).sort(function(a,c){ return c.t.last_id-a.t.last_id; });
+  var others=q?users.filter(function(x){ return !x.t&&ecoHas(x.u.name,q); }):[];
   function row(ch,name,gen,sub){ return '<button type="button" class="sel-o" onclick="selMsgGo(\''+ch+'\')">'+chAv(name,'sm',gen)+'<span class="sel-ot"><b>'+esc(name)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+ic('send')+'</button>'; }
   b.innerHTML='<label class="ch-ls-q sel-q">'+ic('search')+'<input id="selm-q" type="search" placeholder="Rechercher une personne…" value="'+esc(SELM.q)+'" oninput="SELM.q=this.value;selMsgList(true)" aria-label="Rechercher une personne"></label>'+
-    ((!q||normTxt('salon général').indexOf(q)>=0)?row('general','Salon général',true,'Tous les comptes'):'')+
+    ((!q||ecoHas('salon général',q))?row('general','Salon général',true,'Tous les comptes'):'')+
     (talk.length?'<div class="sel-sec">Discussions</div>'+talk.map(function(x){ return row(x.ch,x.u.name,false,''); }).join(''):'')+
     (others.length?'<div class="sel-sec">Nouvelle discussion</div>'+others.map(function(x){ return row(x.ch,x.u.name,false,''); }).join(''):'')+
     (!q&&!talk.length?'<div class="pk-none">Cherche une personne pour lui envoyer.</div>':'');
@@ -12980,6 +12985,8 @@ clPushAtt=function(){
 var NEWS=[
   {id:'2026-12-18',date:'18 décembre 2026',items:[
     ['download','Télécharger depuis l’accueil','Une nouvelle carte sur l’accueil : chaque bon, livre ou recette en PDF, en Word ou en Excel, en un geste.'],
+    ['download','Télécharger partout','Le même bouton sur chaque bon, recette et livre, et dans les éditeurs : PDF, Word ou Excel.'],
+    ['search','Une seule recherche','Toutes les recherches de l’appli (bons, livres, partage, messages, recherche générale…) trouvent pareil : début de mot, sans accent, pluriel accepté.'],
     ['file','Word et Excel modifiables','Les fichiers Word et Excel s’ouvrent dans Word, Excel, Pages, Numbers ou Google Docs/Sheets, et se modifient librement.']
   ]},
   {id:'2026-12-17b',date:'17 décembre 2026 (soir)',items:[
@@ -13085,6 +13092,8 @@ function hpBanPaint(){
 // sous-catégorie, les tags (recettes) ou le fournisseur (ingrédients).
 function ecoNorm(s){ return normTxt(s||'').replace(/[’'`]/g,' ').replace(/[^a-z0-9]+/g,' ').trim(); }
 function ecoWords(q){ return ecoNorm(q).split(' ').filter(Boolean); }
+// texte libre (nom, personne, dossier…) : même règle que partout ailleurs
+function ecoHas(t,q){ var w=ecoWords(q); if(!w.length) return true; return ecoScore(String(t||''),ecoNorm(t),w)>=0; }
 function ecoStem(w){ return w.length>3?w.replace(/(aux|eaux|x|s)$/,''):w; }
 function ecoHayIng(g){
   var sup=''; try{ var s=typeof supById==='function'&&supById(g.supplierId); if(s) sup=s.name||''; }catch(e){}
@@ -13909,6 +13918,53 @@ function exHomeRows(){
     }catch(e){ if(window.console) console.warn(e); }
     return r;
   };
+})();
+
+// ══ TÉLÉCHARGER DEPUIS CHAQUE PAGE (Bons, Recettes, Livre) ═════════════
+// Un bouton « Télécharger » sur chaque carte de bon, de recette et de livre,
+// et dans chaque éditeur : PDF, Word ou Excel, comme sur l'accueil.
+var EXP={kind:'',id:''};
+function exPick(kind,id){
+  EXP={kind:kind,id:id};
+  var name='';
+  if(kind==='bon'){ var o=orders.find(function(x){ return x.id===id; }); name=o?o.name:''; }
+  else if(kind==='livre'){ var b=bkAll().find(function(x){ return x.id===id; }); name=b?(b.title||'Livre sans titre'):''; }
+  else if(kind==='rec'){ var r=recipes.find(function(x){ return x.id===id; }); name=r?r.name:''; }
+  else if(kind==='rec-ed'){ name=((document.getElementById('r-name')||{}).value||'').trim()||'Recette'; }
+  var m=document.getElementById('m-expick');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-expick"><div class="modal" style="max-width:420px"><div class="m-grip"></div><div class="m-hdr"><h3 id="exp-t">Télécharger</h3><button type="button" class="m-x" onclick="closeMod(\'m-expick\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="exp-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  document.getElementById('exp-t').textContent='Télécharger'+(name?' « '+name+' »':'');
+  function opt(f,cls,t,s){ return '<button type="button" class="bks-o exp-o" onclick="exPickGo(\''+f+'\')"><span class="exp-i '+cls+'">'+(f==='pdf'?'PDF':f==='docx'?'W':'X')+'</span><span><b>'+t+'</b><small>'+s+'</small></span></button>'; }
+  document.getElementById('exp-b').innerHTML=opt('pdf','pdf','PDF','Pour imprimer ou envoyer, mise en page de l’appli')+opt('docx','doc','Word','Document modifiable (Word, Pages, Google Docs)')+opt('xlsx','xls','Excel','Tableau modifiable, quantités et coûts en nombres');
+  openMod('m-expick');
+}
+function exPickGo(fmt){
+  closeMod('m-expick'); var k=EXP.kind, id=EXP.id;
+  if(k==='bon'){ var o=orders.find(function(x){ return x.id===id; }); if(o) exBon(o,fmt); }
+  else if(k==='livre') exBook(id,fmt);
+  else if(k==='rec'){ var r=recipes.find(function(x){ return x.id===id; }); if(r) exRec(r,fmt); }
+  else if(k==='rec-ed') exRecEditor(fmt);
+}
+// recette en cours de modification (même si elle n'est pas encore enregistrée)
+function exRecEditor(fmt){
+  if(!recItems.length){ toast('Ajoutez au moins un ingrédient','err'); return; }
+  if(fmt==='pdf'){ ficheFromEditor('pdf'); return; }
+  var tmp={id:editRecId||'__fiche__', name:document.getElementById('r-name').value.trim()||'Recette', cat:document.getElementById('r-cat').value, sub:(document.getElementById('r-sub')||{}).value||'',
+    image:'', notes:document.getElementById('r-notes').value.trim(), notesHtml:(typeof rteGet==='function'?rteGet('r-notes-rte'):''), items:recItems, pcs:(typeof REC_ED!=='undefined'&&REC_ED.pcs)||0, time:(typeof REC_ED!=='undefined'&&REC_ED.time)||0};
+  var orig=recipes; recipes=orig.filter(function(x){ return x.id!==tmp.id; }).concat([tmp]);
+  try{ exRec(tmp,fmt); } finally { recipes=orig; }
+}
+function exBtn(kind,id,cls){ return '<button type="button" class="'+cls+'" onclick="event.stopPropagation();exPick(\''+kind+'\',\''+id+'\')" title="Télécharger (PDF, Word, Excel)" aria-label="Télécharger">'+ic('download')+'</button>'; }
+(function(){
+  var MARK='<div class="bc-btns" onclick="event.stopPropagation()">';
+  var _bc=bonCard; bonCard=function(o,withBtns){ var h=_bc.apply(this,arguments); return withBtns&&o?h.replace(MARK,MARK+exBtn('bon',o.id,'btn btn-ghost btn-xs')):h; };
+  if(typeof bkCard==='function'){ var _bk=bkCard; bkCard=function(b){ var h=_bk.apply(this,arguments); return b?h.replace(MARK,MARK+exBtn('livre',b.id,'btn btn-ghost btn-xs')):h; }; }
+  var TM='<div class="rt-tools" onclick="event.stopPropagation()">';
+  var _rt=recTile; recTile=function(r){ var h=_rt.apply(this,arguments); return r?h.replace(TM,TM+exBtn('rec',r.id,'rt-tb')):h; };
+  var FM='<div class="rc-foot">'+'';
+  var _rr=recRow; recRow=function(r){ var h=_rr.apply(this,arguments); if(!r) return h; var i=h.indexOf('title="Fiche technique">'); if(i<0) return h; var j=h.indexOf('</button>',i)+9; return h.slice(0,j)+exBtn('rec',r.id,'btn btn-ghost btn-sm')+h.slice(j); };
+  // livre ouvert : « Télécharger » dans Exporter
+  if(typeof renderLivre==='function'){ var _rl=renderLivre; renderLivre=function(){ var r=_rl.apply(this,arguments); try{ var side=document.getElementById('bk-side'); if(side&&BK.cur&&!side.querySelector('.exp-ed')){ var sh=side.querySelector('button[onclick="bkShare()"]'), host=sh?sh.parentNode:null; if(host) host.insertAdjacentHTML('afterbegin','<button class="re-add exp-ed" onclick="exPick(\'livre\',BK.cur)"><span>Télécharger (PDF, Word, Excel)</span>'+ic('download')+'</button>'); } }catch(e){} return r; }; }
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────

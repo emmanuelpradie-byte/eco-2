@@ -211,7 +211,7 @@ function shRowOk(ctx,x,skipText){
   if(fo.length&&fo.indexOf(d.folder||'')<0) return false;
   if(al.length&&(d.allergens||[]).some(function(a){ return al.indexOf(a)>=0; })) return false;
   if(!fbDateOk(ctx,'date',x.updated_at)) return false;
-  if(!skipText){ var q=fbQ(ctx); if(q){ var hay=normTxt(d.name+' '+(x.owner_name||'')+' '+(d.cat||'')+' '+(d.folder||'')+' '+(d.tags||[]).join(' ')); if(!q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; })) return false; } }
+  if(!skipText){ var q=fbQ(ctx); if(q){ var hay=normTxt(d.name+' '+(x.owner_name||'')+' '+(d.cat||'')+' '+(d.folder||'')+' '+(d.tags||[]).join(' ')); if(!ecoHas(hay,q)) return false; } }
   return true;
 }
 function shSort(ctx,rows){

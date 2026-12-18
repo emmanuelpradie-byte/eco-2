@@ -103,7 +103,7 @@ function fbReset(ctx){
 }
 function fbSearch(ctx,v){
   fbS(ctx).iq=v; var q=normTxt(v).trim(), pop=document.querySelector('.cn-pop[data-fb="'+ctx+'"]'); if(!pop) return;
-  pop.querySelectorAll('.cn-oi').forEach(function(d){ d.style.display=!q||d.getAttribute('data-n').indexOf(q)>=0?'':'none'; });
+  pop.querySelectorAll('.cn-oi').forEach(function(d){ d.style.display=!q||ecoHas(d.getAttribute('data-n'),q)?'':'none'; });
 }
 document.addEventListener('click',function(e){
   if(e.target.closest&&e.target.closest('.cn-f')) return;

@@ -99,7 +99,7 @@ function bkCard(b){
 function renderLivres(){
   var w=document.getElementById('bk-wrap'); if(!w) return;
   var l=bkAll().map(bkNorm).sort(function(a,b){ return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); });
-  var q=normTxt(BKL.q||''), list=l.filter(function(b){ return !q||normTxt((b.title||'Livre sans titre')+' '+(b.sub||'')).indexOf(q)>=0; });
+  var q=normTxt(BKL.q||''), list=l.filter(function(b){ return !q||ecoHas((b.title||'Livre sans titre')+' '+(b.sub||''),q); });
   var nr=l.reduce(function(s,b){ return s+b.items.length; },0), nov=l.reduce(function(s,b){ return s+b.items.filter(function(x){ return x.ov; }).length; },0), np=l.reduce(function(s,b){ return s+bkPagesEst(b); },0);
   var inp=document.getElementById('bkl-q'), focus=inp&&document.activeElement===inp;
   w.innerHTML='<div class="sbar"><div class="sb2"><span class="sb2-v">'+l.length+'</span><div class="sb2-l">Livres</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+nr+'</span><div class="sb2-l">Recettes</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+nov+'</span><div class="sb2-l">Adaptées</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">≈ '+np+'</span><div class="sb2-l">Pages</div></div></div>'+

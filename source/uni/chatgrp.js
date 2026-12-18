@@ -114,8 +114,8 @@ function chDocList(){
 }
 function chRenderPick2(el,keepFocus){
   var q=normTxt(CHAT.pq||''), bon=CHAT.pick==='bon', list;
-  if(bon) list=orders.slice().sort(function(a,b){ return String(b.updatedAt||b.date||'').localeCompare(String(a.updatedAt||a.date||'')); }).filter(function(o){ return !q||normTxt(o.name).indexOf(q)>=0; }).slice(0,60);
-  else list=chDocList().filter(function(d){ return !q||normTxt(d.name+' '+d.from).indexOf(q)>=0; }).slice(0,80);
+  if(bon) list=orders.slice().sort(function(a,b){ return String(b.updatedAt||b.date||'').localeCompare(String(a.updatedAt||a.date||'')); }).filter(function(o){ return !q||ecoHas(o.name,q); }).slice(0,60);
+  else list=chDocList().filter(function(d){ return !q||ecoHas(d.name+' '+d.from,q); }).slice(0,80);
   el.innerHTML=chPickSeg()+'<input class="fi" id="ch-pq" type="search" placeholder="Chercher…" value="'+esc(CHAT.pq)+'" oninput="chPickQ(this.value)" aria-label="Chercher">'+
     '<div class="ch-pl">'+(list.length?list.map(function(x){
       return bon?'<button type="button" class="ch-pi" onclick="chAttachBon(\''+x.id+'\')">'+ic('bon')+'<span>'+esc(x.name)+'<small> · '+esc(fDate(x.date||''))+' · '+x.items.length+' article'+(x.items.length>1?'s':'')+'</small></span></button>'
@@ -157,7 +157,7 @@ function chGrpModal(){
 }
 function chgUsersHTML(exclude){
   var q=normTxt(CHG.q||''), ex={}; (exclude||[]).forEach(function(id){ ex[id]=1; });
-  var list=CHAT.users.filter(function(u){ return !ex[u.id]&&(!q||normTxt(u.name).indexOf(q)>=0); });
+  var list=CHAT.users.filter(function(u){ return !ex[u.id]&&(!q||ecoHas(u.name,q)); });
   return '<label class="cn-srch chg-q"><input type="search" placeholder="Chercher une personne…" value="'+esc(CHG.q)+'" oninput="CHG.q=this.value;chgPaintUsers()" aria-label="Chercher une personne">'+ic('search')+'</label>'+
     '<div class="chg-users" id="chg-users">'+(list.length?list.map(function(u){
       return '<label class="chg-u"><input type="checkbox"'+(CHG.sel[u.id]?' checked':'')+' onchange="CHG.sel[\''+u.id+'\']=this.checked?1:0;chgCount()">'+chAv(u.name,'sm')+'<span>'+esc(u.name)+'</span></label>';

@@ -32,7 +32,7 @@ function admCopiesHTML(){
   if(ADM.copErr==='missing') return '<div class="imp-msg imp-warn">'+ic('info')+' Le serveur n’a pas encore le journal des copies. Lance <b>supabase-update-v8.sql</b> dans Supabase → SQL Editor.</div>';
   if(ADM.copErr) return '<div class="imp-msg imp-warn">'+esc(ADM.copErr)+'</div>';
   var all=ADM.copies||[], q=normTxt(ADM.cq), TY={rec:['book','Recette'],bon:['bon','Bon d’économat'],doc:['file','Document']};
-  var rows=all.filter(function(c){ return !q||normTxt([c.item_name,c.copier_name,c.copier_email,c.owner_name,c.folder].join(' ')).indexOf(q)>=0; });
+  var rows=all.filter(function(c){ return !q||ecoHas([c.item_name,c.copier_name,c.copier_email,c.owner_name,c.folder].join(' '),q); });
   var by={}, order=[];
   rows.forEach(function(c){ var k=c.item_id; if(!by[k]){ by[k]={c:c,list:[]}; order.push(k); } by[k].list.push(c); });
   var h='<div class="srch">'+ic('search')+'<input class="sinp" id="adm-cq" placeholder="Rechercher une recette ou une personne…" value="'+esc(ADM.cq)+'" oninput="ADM.cq=this.value;ADM.open.copies=true;renderAdmin();var i=document.getElementById(\'adm-cq\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}"></div>'+
@@ -66,7 +66,7 @@ function renderAdmin(){
   if(ADM.users==null&&!ADM.busy){ admLoad(); w.innerHTML='<div class="empty"><div class="inv-spin"></div></div>'; return; }
   var me=clUid(), us=ADM.users||[], q=normTxt(ADM.q);
   var pend=us.filter(function(u){ return u.status==='pending'; });
-  var rest=us.filter(function(u){ return u.status!=='pending'&&u.status!=='deleted'&&(!q||normTxt(admName(u)+' '+u.email).indexOf(q)>=0); });
+  var rest=us.filter(function(u){ return u.status!=='pending'&&u.status!=='deleted'&&(!q||ecoHas(admName(u)+' '+u.email,q)); });
   var appr=!(CLOUD.me&&CLOUD.me.approval===false);
   var h=(ADM.err?'<div class="imp-msg imp-warn">'+esc(ADM.err)+'</div>':'');
   // Inscriptions
@@ -99,7 +99,7 @@ function renderAdmin(){
     }).join(''):'<div class="empty" style="padding:14px"><div class="empty-s">Aucun compte'+(q?' ne correspond':'')+'.</div></div>')+'</div>';
   h+=admSec('accts','Comptes',nAct,accts,!!q&&rest.length>0);
   // Comptes supprimés : rétablissables
-  var gone=us.filter(function(u){ return u.status==='deleted'&&(!q||normTxt(admName(u)+' '+u.email).indexOf(q)>=0); });
+  var gone=us.filter(function(u){ return u.status==='deleted'&&(!q||ecoHas(admName(u)+' '+u.email,q)); });
   var nGone=us.filter(function(u){ return u.status==='deleted'; }).length;
   var del='<div class="shr-info" style="margin:0 0 10px">'+ic('info')+'<span>Un compte supprimé n’a plus accès à rien et son espace en ligne est vide. En le rétablissant, la personne se reconnecte avec son ancien email et son ancien mot de passe : ses recettes, son catalogue et ses bons reviennent depuis ses appareils, et ses recettes partagées sont de nouveau partagées.</span></div>'+
     '<div class="adm-list">'+(gone.length?gone.map(function(u){

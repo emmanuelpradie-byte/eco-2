@@ -152,11 +152,11 @@ function selMsgList(keep){
   var b=document.getElementById('selp-b'); if(!b) return; var q=normTxt(SELM.q||''), tmap={};
   CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
   var users=CHAT.users.map(function(u){ return {u:u,ch:chDm(u.id),t:tmap[chDm(u.id)]}; });
-  var talk=users.filter(function(x){ return x.t&&(!q||normTxt(x.u.name).indexOf(q)>=0); }).sort(function(a,c){ return c.t.last_id-a.t.last_id; });
-  var others=q?users.filter(function(x){ return !x.t&&normTxt(x.u.name).indexOf(q)>=0; }):[];
+  var talk=users.filter(function(x){ return x.t&&(!q||ecoHas(x.u.name,q)); }).sort(function(a,c){ return c.t.last_id-a.t.last_id; });
+  var others=q?users.filter(function(x){ return !x.t&&ecoHas(x.u.name,q); }):[];
   function row(ch,name,gen,sub){ return '<button type="button" class="sel-o" onclick="selMsgGo(\''+ch+'\')">'+chAv(name,'sm',gen)+'<span class="sel-ot"><b>'+esc(name)+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+ic('send')+'</button>'; }
   b.innerHTML='<label class="ch-ls-q sel-q">'+ic('search')+'<input id="selm-q" type="search" placeholder="Rechercher une personne…" value="'+esc(SELM.q)+'" oninput="SELM.q=this.value;selMsgList(true)" aria-label="Rechercher une personne"></label>'+
-    ((!q||normTxt('salon général').indexOf(q)>=0)?row('general','Salon général',true,'Tous les comptes'):'')+
+    ((!q||ecoHas('salon général',q))?row('general','Salon général',true,'Tous les comptes'):'')+
     (talk.length?'<div class="sel-sec">Discussions</div>'+talk.map(function(x){ return row(x.ch,x.u.name,false,''); }).join(''):'')+
     (others.length?'<div class="sel-sec">Nouvelle discussion</div>'+others.map(function(x){ return row(x.ch,x.u.name,false,''); }).join(''):'')+
     (!q&&!talk.length?'<div class="pk-none">Cherche une personne pour lui envoyer.</div>':'');
