@@ -131,7 +131,7 @@ with sync_playwright() as p:
     A.evaluate("CLOUD.noStorage=0")
     # ── Quoi de neuf + bandeau notifications ──
     A.evaluate("window.NEWS_FORCE=true; LS.removeItem('v4_news_seen'); goPage('home'); newsAuto()"); A.wait_for_timeout(400)
-    ok(A.is_visible('#m-news') and 'Livres sauvegardés' in A.inner_text('#m-news'),'« Quoi de neuf » s’ouvre après la mise à jour')
+    ok(A.is_visible('#m-news') and A.evaluate('NEWS[0].items[0][1]') in A.inner_text('#m-news'),'« Quoi de neuf » s’ouvre après la mise à jour')
     A.screenshot(path=OUT+'news_desktop.png')
     A.click('#m-news .m-foot .btn-gold'); A.wait_for_timeout(300)
     ok(not A.is_visible('#m-news') and A.evaluate("LS.getItem('v4_news_seen')")==A.evaluate("NEWS[0].id"),'fermé : ne revient plus')

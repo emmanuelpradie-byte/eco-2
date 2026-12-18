@@ -782,12 +782,12 @@ function ficheData(rec,mult0,sep){
       if(it.type==='ingredient'){
         var ing=ingredients.find(function(x){return x.id===it.refId;});
         var kg=toKg(it.qty,it.unit,ing)*mult, cost=ing?kg*ing.price:0;
-        rows.push({name:ing?ing.name:'?', qty:ficheQty((Number(it.qty)||0)*mult,it.unit,kg), price:ing&&ing.price>0?(ingNoW(ing)?fEur(ing.buyPrice!=null?ing.buyPrice:ing.price)+' / '+ing.unit:fEur(ing.price)+' / kg'):'—', cost:cost, noPrice:!(ing&&ing.price>0)});
+        rows.push({name:ing?ing.name:'?', kg:kg, qty:ficheQty((Number(it.qty)||0)*mult,it.unit,kg), price:ing&&ing.price>0?(ingNoW(ing)?fEur(ing.buyPrice!=null?ing.buyPrice:ing.price)+' / '+ing.unit:fEur(ing.price)+' / kg'):'—', cost:cost, noPrice:!(ing&&ing.price>0)});
         w+=kg; c+=cost;
       } else {
         var sr=recipes.find(function(x){return x.id===it.refId;}); if(!sr) return;
         var m=(Number(it.qty)||0)*mult, sw=recWeight(sr.id)*m, scs=recCost(sr.id)*m;
-        rows.push({name:sr.name, sub:true, qty:sw>0?fQtyNice(sw):'Q.S.', price:'—', cost:scs});
+        rows.push({name:sr.name, sub:true, kg:sw, qty:sw>0?fQtyNice(sw):'Q.S.', price:'—', cost:scs});
         w+=sw; c+=scs; subs.push({r:sr,m:m});
       }
     });

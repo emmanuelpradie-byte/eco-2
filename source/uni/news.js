@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-18',date:'18 décembre 2026',items:[
+    ['download','Télécharger depuis l’accueil','Une nouvelle carte sur l’accueil : chaque bon, livre ou recette en PDF, en Word ou en Excel, en un geste.'],
+    ['file','Word et Excel modifiables','Les fichiers Word et Excel s’ouvrent dans Word, Excel, Pages, Numbers ou Google Docs/Sheets, et se modifient librement.']
+  ]},
   {id:'2026-12-17b',date:'17 décembre 2026 (soir)',items:[
     ['image','Couverture du livre','Choisis une couleur, ajoute une photo, ton logo et le nom de ta boulangerie.'],
     ['book','Fiches du livre','Complètes, « atelier » sans prix pour les stagiaires, ou deux fiches par feuille.'],

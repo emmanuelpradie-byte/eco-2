@@ -2426,3 +2426,21 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 }
 #bk-cov .bk-ck{white-space:normal;display:flex;align-items:flex-start;gap:8px;line-height:1.35}
 #bk-cov .bk-ck small{color:var(--i4)}
+
+/* ── accueil : télécharger PDF / Word / Excel ── */
+.exh-f{font-size:11px;color:var(--i4);font-weight:500;letter-spacing:0;text-transform:none}
+.exh-tabs{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--alt);border:1px solid var(--bd2);margin:4px 0 10px}
+.exh-t{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--i3);cursor:pointer}
+.exh-t.on{background:var(--card);color:var(--i);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.exh-s{margin-bottom:6px}
+.exh-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd2)}
+.exh-r:first-child{border-top:0}
+.exh-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.exh-n b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exh-n small{font-size:11.5px;color:var(--i4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exh-bs{display:flex;gap:5px;flex:none}
+.exh-b{min-width:44px;height:32px;padding:0 8px;border-radius:9px;border:1px solid var(--bd);background:var(--card);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--i)}
+.exh-b.pdf{color:#B42318}.exh-b.doc{color:#1F5AA6}.exh-b.xls{color:#1D7A46}
+.exh-b:active{transform:scale(.97)}
+.exh-more{font-size:11.5px;color:var(--i4);padding-top:6px}
+[data-theme=dark] .exh-b.pdf{color:#FF8A80}[data-theme=dark] .exh-b.doc{color:#8AB4F8}[data-theme=dark] .exh-b.xls{color:#7FD3A0}
