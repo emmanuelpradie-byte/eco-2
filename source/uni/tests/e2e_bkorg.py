@@ -61,6 +61,7 @@ with sync_playwright() as p:
       pg.keyboard.press('Control+z'); pg.wait_for_timeout(150)
       ok(pg.evaluate("boLabel(BO.lay[3])")=='Pain au maïs','Ctrl+Z')
     # créer le livre
+    pg.evaluate('BK_CHK_OK=true')   # contrôle avant PDF passé
     with pg.expect_download(timeout=60000) as dl: pg.click('#bo-foot .btn-gold')
     path='/home/claude/t/bkorg_%s.pdf'%tag; dl.value.save_as(path)
     inf=info(path); txt=[t for t,_ in inf]
@@ -81,9 +82,11 @@ with sync_playwright() as p:
     pg.screenshot(path='/home/claude/t/bkorg_%s.png'%tag)
     ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'pas de débordement')
     pg.evaluate("BO.hist=[]; boClose()")
-    # recette ajoutée ensuite : arrive à la fin
+    # recette ajoutée ensuite : arrive à sa place (dans l'ordre du livre), sans défaire l'ordre organisé
+    before=pg.evaluate("bkWith(bkGet(),()=>bkLayout(bkGet(),bkExpand(bkGet(),bkSorted(bkGet()))).map(e=>e.k==='rec'?e.id:e.k))")
     pg.evaluate("bkAdd([{id:'tra',m:2}])"); 
-    ok(pg.evaluate("bkWith(bkGet(),()=>bkLayout(bkGet(),bkExpand(bkGet(),bkSorted(bkGet()))).map(e=>e.k==='rec'?e.id:e.k).join())").endswith('tra'),'nouvelle recette ajoutée à la fin du plan')
+    after=pg.evaluate("bkWith(bkGet(),()=>bkLayout(bkGet(),bkExpand(bkGet(),bkSorted(bkGet()))).map(e=>e.k==='rec'?e.id:e.k))")
+    ok('tra' in after and [x for x in after if x!='tra']==before,'nouvelle recette ajoutée au plan, l’ordre organisé est gardé')
     ok(not errs,'aucune erreur JS '+str(errs[:2]))
     ctx.close()
   b.close()

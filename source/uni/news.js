@@ -4,6 +4,15 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-19',date:'19 décembre 2026',items:[
+    ['folder','Chapitres dans le livre','Range tes recettes par parties (« Jour 1 », « Pains spéciaux »…), avec une page intercalaire et un sommaire par partie.'],
+    ['edit','Pages de texte','Écris l’introduction, les consignes ou le déroulé du stage directement dans le livre.'],
+    ['calendar','Planning de fabrication','Place chaque recette dans un jour : page planning dans le livre et un bon d’économat par jour.'],
+    ['search','Index et renvois','Index des ingrédients et des allergènes, et « voir p. N » à côté de chaque sous-recette.'],
+    ['check','Contrôle avant le PDF','Procédé manquant, prix ou allergènes absents : la liste s’affiche avant de créer le livre.'],
+    ['lock','Éditions figées','Fige une édition pour qu’elle ne change plus ; un bandeau signale les recettes modifiées depuis le dernier PDF.'],
+    ['users','Livre à plusieurs','Invite des collègues à monter le même livre, chacun depuis son appareil.']
+  ]},
   {id:'2026-12-18',date:'18 décembre 2026',items:[
     ['download','Télécharger depuis l’accueil','Une nouvelle carte sur l’accueil : chaque bon, livre ou recette en PDF, en Word ou en Excel, en un geste.'],
     ['download','Télécharger partout','Le même bouton sur chaque bon, recette et livre, et dans les éditeurs : PDF, Word ou Excel.'],

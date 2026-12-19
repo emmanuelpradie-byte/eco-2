@@ -18,7 +18,7 @@ with sync_playwright() as p:
   b=p.chromium.launch(); ctx=b.new_context(accept_downloads=True,viewport={'width':1280,'height':860}); pg=ctx.new_page()
   errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1300); pg.evaluate(SEED)
   pg.evaluate("goPage('livre'); bkOpen(BK.cur)"); pg.wait_for_timeout(300)
-  with pg.expect_download() as dl: pg.evaluate("bookBuild()")
+  with pg.expect_download() as dl: pg.evaluate("BK_CHK_OK=true; bookBuild()")   # contrôle avant PDF passé
   path='/home/claude/t/livre_sum.pdf'; dl.value.save_as(path)
   t=subprocess.run(['pdftotext','-layout',path,'-'],capture_output=True,text=True).stdout
   import re; tt=re.sub(r'\s+',' ',t)

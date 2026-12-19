@@ -787,7 +787,7 @@ function ficheData(rec,mult0,sep){
       } else {
         var sr=recipes.find(function(x){return x.id===it.refId;}); if(!sr) return;
         var m=(Number(it.qty)||0)*mult, sw=recWeight(sr.id)*m, scs=recCost(sr.id)*m;
-        rows.push({name:sr.name, sub:true, kg:sw, qty:sw>0?fQtyNice(sw):'Q.S.', price:'—', cost:scs});
+        rows.push({name:sr.name, id:sr.id, sub:true, kg:sw, qty:sw>0?fQtyNice(sw):'Q.S.', price:'—', cost:scs});
         w+=sw; c+=scs; subs.push({r:sr,m:m});
       }
     });
@@ -911,7 +911,8 @@ function ficheDrawPDF(doc,F,f,first){
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
         doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
-        if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); doc.text(r.price, X.price, by);
+        var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), NP?330:X.price, by, r.id);   // livre : « voir p. N »
+        if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); if(!SREF) doc.text(r.price, X.price, by);
           doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'}); }
         y+=rh;
       });
