@@ -2481,3 +2481,6 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .bs-tag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--i3);background:var(--alt);border:1px solid var(--bd2);border-radius:20px;padding:1px 7px;vertical-align:1px}
 .bs-tag svg{width:11px;height:11px}
 .bsi-u{padding:8px 2px;border-bottom:1px solid var(--bd2)}
+.bkv-idx h3{font-size:12px;letter-spacing:.06em;margin:14px 0 6px;color:#1E9655}
+.bkv-ix{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dotted var(--bd);font-size:12.5px}
+.bkv-ix small{color:var(--i3);text-align:right}

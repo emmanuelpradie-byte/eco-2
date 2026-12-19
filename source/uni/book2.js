@@ -279,7 +279,7 @@ function bk2Ext(b,lay,items){
     ((f.allergens&&f.allergens.keys)||[]).forEach(function(k){ var n=typeof algLabel==='function'?algLabel(k):k; (alg[n]=alg[n]||{})[r.id]=1; });
   });
   var lines=[];
-  function add(title,map){ var ks=Object.keys(map).sort(function(a,c){ return a.localeCompare(c,'fr'); }); if(!ks.length) return; lines.push({h:title}); ks.forEach(function(k){ lines.push({n:k,ids:Object.keys(map[k])}); }); }
+  function add(title,map){ var ks=Object.keys(map).sort(function(a,c){ return a.localeCompare(c,'fr'); }); if(!ks.length){ lines.push({h:title}); lines.push({n:title==='ALLERGÈNES'?'Aucun allergène renseigné':'Aucun ingrédient',ids:[]}); return; } lines.push({h:title}); ks.forEach(function(k){ var ids=Object.keys(map[k]); lines.push({n:k,ids:ids,names:ids.map(function(id){ var r=bkR(id); return r?r.name:''; }).filter(Boolean)}); }); }
   if(b.index.ing) add('INGRÉDIENTS',ing); if(b.index.alg) add('ALLERGÈNES',alg);
   var TOP=118, y=TOP, pages=1;
   lines.forEach(function(l){ var h=l.h?32:14*(1+Math.floor(Math.max(0,l.ids?l.ids.length-1:0)/12)); if(y+h>786){ pages++; y=TOP; } y+=h; });
@@ -463,7 +463,8 @@ function bk2NewEd(){
         if(e.k==='chap'){ var c=bkChaps(b).find(function(x){ return x.id===e.id; }); if(!c) return; toc+='<div class="bkv-c">'+esc(c.name)+'</div>'; last=c.name; pages+='<div class="bkv-p bkv-chap"><small>PARTIE '+(bkChaps(b).indexOf(c)+1)+'</small><h1>'+esc(c.name)+'</h1></div>'; return; }
         if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(!t) return; toc+='<div class="bkv-l"><span><i>'+esc(t.title)+'</i></span><i></i></div>'; pages+='<div class="bkv-p bkv-text"><h2>'+esc(t.title)+'</h2>'+String(t.body||'').split(/\n{2,}/).map(function(p){ return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'; }).join('')+'</div>'; return; }
         if(e.k==='plan'){ toc+='<div class="bkv-l"><span><i>Planning de fabrication</i></span><i></i></div>'; pages+='<div class="bkv-p bkv-text"><h2>Planning de fabrication</h2>'+bkDays(b).map(function(d){ var its=bk2DayItems(b,d.id,all.map(function(x){ return x.id; })); return its.length?'<h3>'+esc(d.name)+'</h3><ol>'+its.map(function(x){ var r=bkR(x.id); return '<li>'+esc(r?r.name:'?')+(x.m&&x.m!==1?' × '+fQ(x.m):'')+'</li>'; }).join('')+'</ol>':''; }).join('')+'</div>'; return; }
-        if(e.k==='index'){ toc+='<div class="bkv-l"><span><i>Index</i></span><i></i></div>'; pages+='<div class="bkv-p bkv-text"><h2>Index</h2><p class="re-hint">Ingrédients et allergènes, avec les numéros de page : dans le PDF.</p></div>'; return; }
+        if(e.k==='index'){ toc+='<div class="bkv-l"><span><i>Index</i></span><i></i></div>'; var ix=(bk2Ext(b,lay,all).index||{lines:[]}).lines;
+          pages+='<div class="bkv-p bkv-text bkv-idx"><h2>Index</h2>'+ix.map(function(l){ return l.h?'<h3>'+esc(l.h)+'</h3>':'<div class="bkv-ix"><span>'+esc(l.n)+'</span><small>'+esc((l.names||[]).join(', '))+'</small></div>'; }).join('')+'<p class="re-hint">Dans le PDF, chaque ligne donne les numéros de page.</p></div>'; return; }
         if(e.k!=='rec') return; var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return;
         var c2=bkCatOf(r); if(c2!==last){ toc+='<div class="bkv-c">'+esc(c2)+'</div>'; last=c2; }
         toc+='<div class="bkv-l"><span>'+esc(r.name)+'</span><i></i></div>';
