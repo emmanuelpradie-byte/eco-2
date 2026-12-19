@@ -124,6 +124,11 @@
   window.themeCrest=function(){ return crestOn(); };
   window.themeCrestKey=function(){ return LOCK?'crest_'+LOCK:'crest'; };
   window.THEME_PAL=PAL;
+  // Couleurs pour l'impression (PDF, Word, Excel) : encre et accent du thème, sur papier clair
+  window.themePrint=function(k){ var p=PAL[k]; if(!p) return null;
+    if(k==='minuit') return {ink:'#161B2D',acc:'#A8681C'};
+    if(p.sty){ var v=STY[k]||{}; return {ink:v['--i']||'#111111',acc:v['--am2']||v['--i-h']||'#444444'}; }
+    return null; };
   window.themeNoLogo=function(){ return LOCK!=='compagnons'&&!crestOn(); };
   window.loadTheme=get;
   window.applyTheme=apply;

@@ -22,7 +22,7 @@ with sync_playwright() as p:
         ok('PDF du livre' not in side and 'Aperçu' not in side,'Exporter : plus de doublons « PDF du livre » / « Aperçu »')
         ok(pg.locator('#bk-wrap .re-top .re-ib.dsk').count()==0 and pg.locator('#bk-wrap .re-dock button').count()==2,'un seul bouton PDF (en haut), barre : ajouter + aperçu')
         ok('Partager le livre' in side,'Exporter : « Partager le livre »')
-        ok(pg.locator('#bk-cov .bkc-c').count()==6 and pg.locator('#bk-fm .bkf-o').count()==3,'cartes Couverture et Mise en page des fiches')
+        ok(pg.locator('#bk-cov .bkc-c').count()==7 and pg.locator('#bk-cov .bkc-th.on').count()==1 and pg.locator('#bk-fm .bkf-o').count()==3,'cartes Couverture et Mise en page des fiches')
         if mob: pg.screenshot(path=OUT+'bkplus_edit_390.png',full_page=False)
         # couverture
         pg.click('#bk-cov .bkc-c[title="Bordeaux"]'); pg.wait_for_timeout(200)

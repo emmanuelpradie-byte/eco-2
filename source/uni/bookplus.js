@@ -16,14 +16,14 @@ function bkImgSize(src,maxW,maxH){
 }
 function bkCovHTML(b){
   var c=bkCov(b), shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){}
-  var col=c.color||BK_COLORS[0][0];
+  var col=c.color||'';
   function pic(k,label){
     var v=c[k];
     return '<div class="re-lb">'+label+'</div><div class="bkc-pic">'+(v?'<img src="'+v+'" alt="">':'<span class="bkc-none">'+ic('image')+'</span>')+
       '<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovPick(\''+k+'\')">'+ic('upload')+' '+(v?'Changer':'Choisir')+'</button>'+
       (v?'<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovSet(\''+k+'\',\'\')" aria-label="Retirer '+label.toLowerCase()+'">'+ic('trash')+'</button>':'')+'</div>';
   }
-  return '<div class="re-lb">Couleur</div><div class="bkc-sw">'+BK_COLORS.map(function(x){
+  return '<div class="re-lb">Couleur</div><div class="bkc-sw"><button type="button" class="bkc-c bkc-th'+(!col?' on':'')+'" style="--c:#'+bonHex(bonPal().ink)+';--c2:rgb('+bonPal().beige.join(',')+')" title="Couleurs du thème" aria-label="Couleurs du thème (Réglages)" onclick="bkCovSet(\'color\',\'\')"></button>'+BK_COLORS.map(function(x){
       return '<button type="button" class="bkc-c'+(col.toLowerCase()===x[0].toLowerCase()?' on':'')+'" style="--c:'+x[0]+'" title="'+x[1]+'" aria-label="Couleur '+x[1]+'" onclick="bkCovSet(\'color\',\''+x[0]+'\')"></button>'; }).join('')+'</div>'+
     pic('img','Photo')+pic('logo','Logo')+
     '<label class="bk-ck"><input type="checkbox"'+(c.shop?' checked':'')+(shop?'':' disabled')+' onchange="bkCovSet(\'shop\',this.checked)"> '+(shop?'Afficher « '+esc(shop)+' »':'Nom de la boulangerie <small>(à indiquer dans Réglages)</small>')+'</label>'+
@@ -43,7 +43,7 @@ function bkCovFile(input){
 function bkCovSet(k,v){ var b=bkGet(); if(!b.id) return; b.cover=b.cover||{}; if(v===''||v===false) delete b.cover[k]; else b.cover[k]=v; bkSave(b); bkCovRefresh(); }
 function bkCovRefresh(){ var b=bkGet(), e=document.getElementById('bk-cov'); if(e) e.innerHTML=bkCovHTML(b); if(BK.tab==='prev') bkPrev(); }
 function bkCovPrev(b,n){
-  var c=bkCov(b), col=c.color||'#231F20', shop=''; try{ shop=c.shop?(loadProfile().shop||'').trim():''; }catch(e){}
+  var c=bkCov(b), col=c.color||('#'+bonHex(bonPal().ink)), shop=''; try{ shop=c.shop?(loadProfile().shop||'').trim():''; }catch(e){}
   return '<div class="bkv-p bkv-cover" style="--cc:'+col+'">'+(c.logo?'<img class="bkv-logo" src="'+c.logo+'" alt="">':'')+(c.img?'<img class="bkv-img" src="'+c.img+'" alt="">':'')+
     '<div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div>'+(shop?'<b class="bkv-shop">'+esc(shop)+'</b>':'')+'<small>'+n+' fiche'+(n>1?'s':'')+'</small></div>';
 }

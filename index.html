@@ -2498,6 +2498,7 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 .bkv-ix{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dotted var(--bd);font-size:12.5px}
 .bkv-ix small{color:var(--i3);text-align:right}
 .fs-sep{display:flex;align-items:center;gap:6px;margin:22px 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--i3)}.fs-sep svg{width:14px;height:14px}
+.bkc-th{background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%)}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2539,7 +2540,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="9a4ea6efbe";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="5f9e78b98f";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -2666,6 +2667,11 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
   window.themeCrest=function(){ return crestOn(); };
   window.themeCrestKey=function(){ return LOCK?'crest_'+LOCK:'crest'; };
   window.THEME_PAL=PAL;
+  // Couleurs pour l'impression (PDF, Word, Excel) : encre et accent du thème, sur papier clair
+  window.themePrint=function(k){ var p=PAL[k]; if(!p) return null;
+    if(k==='minuit') return {ink:'#161B2D',acc:'#A8681C'};
+    if(p.sty){ var v=STY[k]||{}; return {ink:v['--i']||'#111111',acc:v['--am2']||v['--i-h']||'#444444'}; }
+    return null; };
   window.themeNoLogo=function(){ return LOCK!=='compagnons'&&!crestOn(); };
   window.loadTheme=get;
   window.applyTheme=apply;
@@ -9143,16 +9149,23 @@ function bonHslRgb(h,s,l){
   var f=function(n){ return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); };
   return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];
 }
+function bonHexRgb(h){ var m=/^#?([0-9a-f]{6})$/i.exec(String(h||'')); if(!m) return null; var n=parseInt(m[1],16); return [n>>16&255,n>>8&255,n&255]; }
+// Couleurs des documents (bons, fiches, livres) : celles du thème choisi dans les Réglages.
+// beige = bandeau et lignes de section, alt = une ligne sur deux, sep = séparateurs,
+// ink = encre (titres, en-têtes de tableau), acc = accent (rubriques du sommaire et de l'index)
 function bonPal(){
   var t={}; try{ t=(window.loadTheme&&loadTheme())||{}; }catch(e){}
-  // Thème verrouillé (lien d'accès) : bleu clair et encre bleu marine
-  var TL=window.themeLock&&themeLock(); if(TL&&TL.bon) return TL.bon;
-  if(!(TL&&TL.palKey)&&!(window.THEME_PAL&&THEME_PAL[t.accent]&&t.accent!=='blanc')) return {beige:[241,241,239],alt:[247,247,246],sep:[228,228,226],ink:[17,17,17]};
+  var GREEN=[30,150,85];
+  var TL=window.themeLock&&themeLock(); if(TL&&TL.bon){ var o=Object.assign({},TL.bon); if(!o.acc) o.acc=TL.key==='compagnons'?[196,111,14]:GREEN; return o; }
+  if(!(TL&&TL.palKey)&&!(window.THEME_PAL&&THEME_PAL[t.accent]&&t.accent!=='blanc')) return {beige:[241,241,239],alt:[247,247,246],sep:[228,228,226],ink:[17,17,17],acc:GREEN};
   var key=TL&&TL.palKey&&THEME_PAL[TL.palKey]?TL.palKey:((window.THEME_PAL&&THEME_PAL[t.accent]&&t.accent!=='blanc')?t.accent:'graphite'), INK0=[35,31,32];
-  if(key==='ble') return {beige:[242,220,186],alt:[250,244,234],sep:[228,220,207],ink:INK0};
-  var p=THEME_PAL[key];
-  return {beige:bonHslRgb(p.h,p.s,84),alt:bonHslRgb(p.h,p.s*.89,95),sep:bonHslRgb(p.h,p.s*.5,86),ink:INK0};
+  var p=THEME_PAL[key], pr=window.themePrint&&themePrint(key), ink=pr&&bonHexRgb(pr.ink), acc=pr&&bonHexRgb(pr.acc);
+  if(key==='ble') return {beige:[242,220,186],alt:[250,244,234],sep:[228,220,207],ink:INK0,acc:bonHslRgb(36,64,33)};
+  if(!ink) ink=p.s<10?INK0:bonHslRgb(p.h,Math.min(p.s,40),16);
+  if(!acc) acc=p.s<10?[90,90,90]:bonHslRgb(p.h,Math.max(Math.min(p.s,64),30),33);
+  return {beige:bonHslRgb(p.h,p.s,84),alt:bonHslRgb(p.h,p.s*.89,95),sep:bonHslRgb(p.h,p.s*.5,86),ink:ink,acc:acc};
 }
+function bonHex(c){ return c.map(function(x){ return ('0'+Math.max(0,Math.min(255,x|0)).toString(16)).slice(-2); }).join('').toUpperCase(); }
 function bonPalApply(){
   var p=bonPal(), r=document.documentElement.style, c=function(a){ return 'rgb('+a.join(',')+')'; };
   r.setProperty('--bx-beige',c(p.beige)); r.setProperty('--bx-alt',c(p.alt)); r.setProperty('--bx-sep',c(p.sep)); r.setProperty('--bx-ink',c(p.ink));
@@ -11072,7 +11085,7 @@ function bkPdf(b,items,opt){
   opt=opt||{};
   // BK_AUTO est déjà rempli par bkExpand (catégorie « Sous-recettes »)
   var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'pt',format:'a4'}), F=bonPdfFonts(doc);
-  var PW=595.28, PH=841.89, BAND=539, L=42, R=505, BOTTOM=786, P=bonPal(), INK=P.ink, BEIGE=P.beige, GREY=[110,110,110], GREEN=[30,150,85];
+  var PW=595.28, PH=841.89, BAND=539, L=42, R=505, BOTTOM=786, P=bonPal(), INK=P.ink, BEIGE=P.beige, GREY=[110,110,110], GREEN=P.acc||[30,150,85];
   function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
   function chrome(label,num){
     rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
@@ -13071,6 +13084,10 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-19c',date:'19 décembre 2026 (soir)',items:[
+    ['sparkle','Livres aux couleurs de ton thème','Le livre, les fiches et les bons prennent les couleurs du thème choisi dans les Réglages : bandeau, encre, titres. La couverture suit aussi le thème, sauf si tu choisis une autre couleur.'],
+    ['download','Word et Excel comme le PDF','Les fichiers Word et Excel ont maintenant la même présentation que le PDF : bandeau sur le côté, en-têtes de tableau foncés, une ligne sur deux colorée, totaux, numéros de page.']
+  ]},
   {id:'2026-12-19b',date:'19 décembre 2026 (matin)',items:[
     ['layers','Sous-recettes à part','Quand tu regardes ou télécharges une recette (PDF, Word, Excel), chaque sous-recette a sa propre fiche, avec son procédé et la quantité à préparer.']
   ]},
@@ -13625,14 +13642,14 @@ function bkImgSize(src,maxW,maxH){
 }
 function bkCovHTML(b){
   var c=bkCov(b), shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){}
-  var col=c.color||BK_COLORS[0][0];
+  var col=c.color||'';
   function pic(k,label){
     var v=c[k];
     return '<div class="re-lb">'+label+'</div><div class="bkc-pic">'+(v?'<img src="'+v+'" alt="">':'<span class="bkc-none">'+ic('image')+'</span>')+
       '<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovPick(\''+k+'\')">'+ic('upload')+' '+(v?'Changer':'Choisir')+'</button>'+
       (v?'<button type="button" class="btn btn-ghost btn-sm" onclick="bkCovSet(\''+k+'\',\'\')" aria-label="Retirer '+label.toLowerCase()+'">'+ic('trash')+'</button>':'')+'</div>';
   }
-  return '<div class="re-lb">Couleur</div><div class="bkc-sw">'+BK_COLORS.map(function(x){
+  return '<div class="re-lb">Couleur</div><div class="bkc-sw"><button type="button" class="bkc-c bkc-th'+(!col?' on':'')+'" style="--c:#'+bonHex(bonPal().ink)+';--c2:rgb('+bonPal().beige.join(',')+')" title="Couleurs du thème" aria-label="Couleurs du thème (Réglages)" onclick="bkCovSet(\'color\',\'\')"></button>'+BK_COLORS.map(function(x){
       return '<button type="button" class="bkc-c'+(col.toLowerCase()===x[0].toLowerCase()?' on':'')+'" style="--c:'+x[0]+'" title="'+x[1]+'" aria-label="Couleur '+x[1]+'" onclick="bkCovSet(\'color\',\''+x[0]+'\')"></button>'; }).join('')+'</div>'+
     pic('img','Photo')+pic('logo','Logo')+
     '<label class="bk-ck"><input type="checkbox"'+(c.shop?' checked':'')+(shop?'':' disabled')+' onchange="bkCovSet(\'shop\',this.checked)"> '+(shop?'Afficher « '+esc(shop)+' »':'Nom de la boulangerie <small>(à indiquer dans Réglages)</small>')+'</label>'+
@@ -13652,7 +13669,7 @@ function bkCovFile(input){
 function bkCovSet(k,v){ var b=bkGet(); if(!b.id) return; b.cover=b.cover||{}; if(v===''||v===false) delete b.cover[k]; else b.cover[k]=v; bkSave(b); bkCovRefresh(); }
 function bkCovRefresh(){ var b=bkGet(), e=document.getElementById('bk-cov'); if(e) e.innerHTML=bkCovHTML(b); if(BK.tab==='prev') bkPrev(); }
 function bkCovPrev(b,n){
-  var c=bkCov(b), col=c.color||'#231F20', shop=''; try{ shop=c.shop?(loadProfile().shop||'').trim():''; }catch(e){}
+  var c=bkCov(b), col=c.color||('#'+bonHex(bonPal().ink)), shop=''; try{ shop=c.shop?(loadProfile().shop||'').trim():''; }catch(e){}
   return '<div class="bkv-p bkv-cover" style="--cc:'+col+'">'+(c.logo?'<img class="bkv-logo" src="'+c.logo+'" alt="">':'')+(c.img?'<img class="bkv-img" src="'+c.img+'" alt="">':'')+
     '<div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div>'+(shop?'<b class="bkv-shop">'+esc(shop)+'</b>':'')+'<small>'+n+' fiche'+(n>1?'s':'')+'</small></div>';
 }
@@ -14433,77 +14450,161 @@ function exSave(bytes,name,mime){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
 }
 
-// ── Excel : feuilles = [{name, cols:[largeurs], rows:[[cellule]]}] ──
-// cellule : texte, nombre, ou {v, s} avec s = 'b' (gras), 'h' (titre), 'kg', 'eur', 'beur' (gras €), 'bkg'
-var EX_ST={'':0,b:1,h:2,kg:3,eur:4,beur:5,bkg:6,th:7};
+// ── couleurs du thème (comme les PDF) ──
+function exPal(){ var P=bonPal(); return {ink:bonHex(P.ink),beige:bonHex(P.beige),alt:bonHex(P.alt),sep:bonHex(P.sep),acc:bonHex(P.acc||[30,150,85]),grey:'8C8C8C'}; }
+function exImg(d){ var m=/^data:image\/(png|jpe?g);base64,(.+)$/i.exec(String(d||'')); if(!m) return null; var bin=atob(m[2]), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return {ext:/png/i.test(m[1])?'png':'jpeg',data:u}; }
+
+// ── Excel : feuilles = [{name, cols:[largeurs], rows:[ligne], band:'FICHE TECHNIQUE'}] ──
+// ligne : [cellules] ou {r:[cellules], f:'ink'|'beige'|'alt', ht:hauteur}
+// cellule : texte, nombre, ou {v, s} avec s = 'b' (gras), 'h' (titre), 'sub' (gris italique), 'kg', 'eur', 'beur', 'bkg', 'th' (en-tête), 'hd' (rubrique)
 function exXlsx(sheets){
-  var names={}, ss=sheets.map(function(s,i){ var n=String(s.name||('Feuille '+(i+1))).replace(/[\[\]\*\?\/\\:]/g,' ').slice(0,31).trim()||('Feuille '+(i+1)), k=n, j=2; while(names[k.toLowerCase()]){ k=n.slice(0,28)+' '+(j++); } names[k.toLowerCase()]=1; return {name:k,cols:s.cols||[],rows:s.rows||[]}; });
+  var C=exPal(), names={}, ss=sheets.map(function(s,i){ var n=String(s.name||('Feuille '+(i+1))).replace(/[\[\]\*\?\/\\:]/g,' ').slice(0,31).trim()||('Feuille '+(i+1)), k=n, j=2; while(names[k.toLowerCase()]){ k=n.slice(0,28)+' '+(j++); } names[k.toLowerCase()]=1; return {name:k,cols:s.cols||[],rows:s.rows||[],band:s.band||(s.rows&&s.rows.band)||''}; });
+  // polices : 0 normal, 1 gras, 2 titre, 3 blanc gras, 4 gris italique, 5 bandeau, 6 rubrique (accent)
+  var FONTS=['<font><sz val="10"/><color rgb="FF'+C.ink+'"/><name val="Poppins"/></font>','<font><b/><sz val="10"/><color rgb="FF'+C.ink+'"/><name val="Poppins"/></font>',
+    '<font><b/><sz val="20"/><color rgb="FF'+C.ink+'"/><name val="Poppins"/></font>','<font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Poppins"/></font>',
+    '<font><i/><sz val="8.5"/><color rgb="FF'+C.grey+'"/><name val="Poppins"/></font>','<font><b/><sz val="24"/><color rgb="FF'+C.ink+'"/><name val="Poppins"/></font>',
+    '<font><b/><sz val="11"/><color rgb="FF'+C.acc+'"/><name val="Poppins"/></font>'];
+  var FILL={'':0,ink:2,beige:3,alt:4};
+  var FILLS='<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+[C.ink,C.beige,C.alt].map(function(c){ return '<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>'; }).join('');
+  // bordures : 0 aucune, 1 trait sous le titre (encre), 2 séparateur vertical clair
+  var BORDERS='<border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FF'+C.ink+'"/></bottom><diagonal/></border><border><left/><right style="thin"><color rgb="FF'+C.sep+'"/></right><top/><bottom/><diagonal/></border>';
+  var SPEC={'':{f:0},b:{f:1},h:{f:2,bd:1},sub:{f:4},kg:{f:0,n:164,al:'right'},eur:{f:0,n:165,al:'right'},beur:{f:1,n:165,al:'right'},bkg:{f:1,n:164,al:'right'},th:{f:3,fill:'ink'},hd:{f:6},band:{f:5,fill:'beige',rot:90},r:{f:0,al:'right'},br:{f:1,al:'right'}};
+  var XF=[], XK={};
+  function xf(s,fill){ var sp=SPEC[s]||SPEC[''], fl=sp.fill||fill||'', fo=sp.f; if(fl==='ink') fo=3; else if(fl==='beige'&&fo===0) fo=1;
+    var k=s+'|'+fl; if(XK[k]!=null) return XK[k];
+    var al=(sp.al||sp.rot)?'<alignment'+(sp.al?' horizontal="'+sp.al+'"':'')+(sp.rot?' horizontal="center" vertical="center" textRotation="'+sp.rot+'"':' vertical="center"')+'/>':'<alignment vertical="center"/>';
+    XF.push('<xf numFmtId="'+(sp.n||0)+'" fontId="'+fo+'" fillId="'+FILL[fl]+'" borderId="'+(sp.bd||0)+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"'+(sp.n?' applyNumberFormat="1"':'')+'>'+al+'</xf>');
+    return XK[k]=XF.length-1; }
+  xf('',''); // style 0
   function col(i){ var s=''; i++; while(i>0){ var m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
   function sheetXml(s){
-    var rows=s.rows.map(function(r,ri){
-      return '<row r="'+(ri+1)+'">'+r.map(function(c,ci){
-        if(c==null||c==='') return '';
-        var v=c, st=0; if(typeof c==='object'){ v=c.v; st=EX_ST[c.s||'']||0; }
-        var ref=col(ci)+(ri+1);
-        if(typeof v==='number'&&isFinite(v)) return '<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>';
-        return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+exX(v)+'</t></is></c>';
-      }).join('')+'</row>';
-    }).join('');
-    var cols=s.cols.length?'<cols>'+s.cols.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols>':'';
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+rows+'</sheetData></worksheet>';
+    var nc=Math.max(s.cols.length,1), rows=s.rows.map(function(r){ return Array.isArray(r)?{r:r}:r; });
+    // le trait sous le titre et les lignes colorées couvrent toute la largeur du tableau
+    var bandCol=s.band?nc+1:-1, nr=s.band?Math.max(rows.length+2,46):rows.length, merges=[];
+    var xml='';
+    for(var ri=0;ri<nr;ri++){
+      var row=rows[ri]||{r:[]}, cells=row.r.slice(), fill=row.f||'', h=row.ht||(fill==='ink'||fill==='beige'?20:(cells[0]&&cells[0].s==='h'?34:null));
+      var out='', isTitle=cells[0]&&typeof cells[0]==='object'&&cells[0].s==='h';
+      var width=(fill||isTitle)?nc:cells.length;
+      for(var ci=0;ci<Math.max(width,cells.length);ci++){
+        var c=cells[ci], v=c, st='';
+        if(c!=null&&typeof c==='object'){ v=c.v; st=c.s||''; }
+        if(isTitle&&ci>0) st='h';
+        var x=xf(st,fill), ref=col(ci)+(ri+1);
+        if(v==null||v===''){ if(fill||isTitle||(st&&st!=='')) out+='<c r="'+ref+'" s="'+x+'"/>'; continue; }
+        if(typeof v==='number'&&isFinite(v)) out+='<c r="'+ref+'" s="'+x+'"><v>'+v+'</v></c>';
+        else out+='<c r="'+ref+'" s="'+x+'" t="inlineStr"><is><t xml:space="preserve">'+exX(v)+'</t></is></c>';
+      }
+      if(s.band){ var bx=xf('band'), ref2=col(bandCol)+(ri+1); out+=ri===0?'<c r="'+ref2+'" s="'+bx+'" t="inlineStr"><is><t>'+exX(s.band)+'</t></is></c>':'<c r="'+ref2+'" s="'+bx+'"/>'; }
+      xml+='<row r="'+(ri+1)+'"'+(h?' ht="'+h+'" customHeight="1"':'')+'>'+out+'</row>';
+    }
+    if(s.band) merges.push(col(bandCol)+'1:'+col(bandCol)+nr);
+    var cw=s.cols.slice(); if(s.band){ cw.push(2.5,10); }
+    var cols=cw.length?'<cols>'+cw.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols>':'';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="17"/>'+cols+'<sheetData>'+xml+'</sheetData>'+
+      (merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(function(m){ return '<mergeCell ref="'+m+'"/>'; }).join('')+'</mergeCells>':'')+
+      '<pageMargins left="0.5" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
   }
+  var sheetXmls=ss.map(sheetXml);
   var files=[
     {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ss.map(function(s,i){ return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('')+'</Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
     {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+ss.map(function(s,i){ return '<sheet name="'+exX(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'; }).join('')+'</sheets></workbook>'},
-    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+ss.map(function(s,i){ return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'; }).join('')+'<Relationship Id="rId'+(ss.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+ss.map(function(s,i){ return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'; }).join('')+'<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
     {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
       '<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.000\\ &quot;kg&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts>'+
-      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>'+
-      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2DCBA"/><bgColor indexed="64"/></patternFill></fill></fills>'+
-      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
-      '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
-      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
-      '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+      '<fonts count="'+FONTS.length+'">'+FONTS.join('')+'</fonts><fills count="5">'+FILLS+'</fills><borders count="3">'+BORDERS+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="'+XF.length+'">'+XF.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
   ];
-  ss.forEach(function(s,i){ files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:sheetXml(s)}); });
+  sheetXmls.forEach(function(x,i){ files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:x}); });
   return exZip(files);
 }
 
-// ── Word : blocs = {h:1|2, t} | {p, i:italique, b:gras, c:couleur} | {table:{head, rows, w:[largeurs %], right:[n° colonnes à droite], foot}} | {pb:1} ──
-function exDocx(blocks,title){
-  function run(t,o){ o=o||{}; return '<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+exX(t)+'</w:t></w:r>'; }
-  function para(t,o,style,align){ o=o||{}; var lines=String(t==null?'':t).split('\n'); return '<w:p><w:pPr>'+(style?'<w:pStyle w:val="'+style+'"/>':'')+(align?'<w:jc w:val="'+align+'"/>':'')+'</w:pPr>'+lines.map(function(l,i){ return (i?'<w:r><w:br/></w:r>':'')+run(l,o); }).join('')+'</w:p>'; }
-  function cell(t,wp,o,right,fill){ return '<w:tc><w:tcPr><w:tcW w:w="'+Math.round(wp*50)+'" w:type="pct"/>'+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'</w:tcPr>'+para(t,o,'Tab',right?'right':'')+'</w:tc>'; }
-  var body=blocks.map(function(bl){
-    if(bl.pb) return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-    if(bl.h) return para(bl.t,null,'Heading'+bl.h);
-    if(bl.p!=null) return para(bl.p,{i:bl.i,b:bl.b,c:bl.c,sz:bl.sz},null,bl.center?'center':'');
-    if(bl.table){
-      var T=bl.table, w=T.w, R=T.right||[];
-      var tr=function(cells,o,fill){ return '<w:tr>'+cells.map(function(c,i){ return cell(c,w[i],o,R.indexOf(i)>=0,fill); }).join('')+'</w:tr>'; };
-      return '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="D9CFC0"/><w:bottom w:val="single" w:sz="4" w:color="D9CFC0"/><w:insideH w:val="single" w:sz="4" w:color="EDE5D8"/></w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>'+
-        '<w:tblGrid>'+w.map(function(x){ return '<w:gridCol w:w="'+Math.round(x*98.64)+'"/>'; }).join('')+'</w:tblGrid>'+
-        (T.head?tr(T.head,{b:true},'F2DCBA'):'')+T.rows.map(function(r){ return r.bold?tr(r.cells,{b:true}):(r.sub?tr(r.cells,{b:true},'FAF4EA'):tr(r.cells||r)); }).join('')+(T.foot?tr(T.foot,{b:true}):'')+'</w:tbl>'+para('');
+// ── Word, même présentation que le PDF : bandeau du thème à droite avec son titre vertical,
+// titres soulignés, tableaux à en-tête foncé, lignes alternées, numéro de page.
+// blocs : {page:'FICHE TECHNIQUE', num:true} (nouvelle page avec ce bandeau) | {title, sub, img} | {h:1|2, t} | {hd:t} (rubrique couleur accent)
+//         | {p, i, b, c, sz, center} | {table:{head, rows, w:[%], right:[col], foot}} (ligne {sub/band:true, cells}) | {pb:1}
+function exDocx(blocks,title,opt){
+  opt=opt||{}; var C=exPal(), EMU=12700, media=[], rels={doc:[],hdr:{}}, nId=10;
+  function addMedia(part,img){ var m=exImg(img); if(!m) return null; var n='image'+(media.length+1)+'.'+m.ext; media.push({name:'word/media/'+n,data:m.data,ext:m.ext}); var id='rIdM'+media.length; (part==='doc'?rels.doc:(rels.hdr[part]=rels.hdr[part]||[])).push('<Relationship Id="'+id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+n+'"/>'); return id; }
+  function anchor(x,y,w,h,inner,behind,rel){ nId++; return '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="'+(behind?1:3)+'" behindDoc="'+(behind?1:0)+'" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="'+(rel||'page')+'"><wp:posOffset>'+Math.round(x*EMU)+'</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>'+Math.round(y*EMU)+'</wp:posOffset></wp:positionV><wp:extent cx="'+Math.round(w*EMU)+'" cy="'+Math.round(h*EMU)+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="'+nId+'" name="Objet '+nId+'"/><wp:cNvGraphicFramePr/>'+inner+'</wp:anchor>'; }
+  function picXml(id,w,h){ return '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="image"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+Math.round(w*EMU)+'" cy="'+Math.round(h*EMU)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>'; }
+  // bandeau : rectangle couleur du thème sur toute la hauteur, texte vertical
+  function bandXml(label,part){
+    var PW=595.28, PH=841.89, BAND=539, BW=PW-BAND, sz=label.length>12?48:label.length>9?56:64;
+    var txt='<w:txbxContent><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+(label?'<w:r><w:rPr><w:b/><w:color w:val="'+C.ink+'"/><w:sz w:val="'+sz+'"/></w:rPr><w:t>'+exX(label)+'</w:t></w:r>':'')+'</w:p></w:txbxContent>';
+    var shape='<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+Math.round(BW*EMU)+'" cy="'+Math.round(PH*EMU)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="'+C.beige+'"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx>'+txt+'</wps:txbx><wps:bodyPr rot="0" vert="vert270" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr" anchorCtr="0"><a:noAutofit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic>';
+    var vml='<w:pict><v:rect style="position:absolute;margin-left:'+BAND+'pt;margin-top:0;width:'+BW.toFixed(2)+'pt;height:'+PH+'pt;z-index:-251658240;mso-position-horizontal-relative:page;mso-position-vertical-relative:page" fillcolor="#'+C.beige+'" stroked="f"><v:textbox style="layout-flow:vertical;mso-layout-flow-alt:bottom-to-top" inset="0,0,0,0">'+txt+'</v:textbox></v:rect></w:pict>';
+    var out='<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>'+anchor(BAND,0,BW,PH,shape,true)+'</w:drawing></mc:Choice><mc:Fallback>'+vml+'</mc:Fallback></mc:AlternateContent></w:r>';
+    if(typeof BON_CREST!=='undefined'&&BON_CREST){ var id=addMedia(part,BON_CREST); if(id) out+='<w:r><w:drawing>'+anchor(BAND+(BW-44)/2,18,44,44*219/260,picXml(id,44,44*219/260))+'</w:drawing></w:r>'; }
+    if(typeof BON_CMARK!=='undefined'&&BON_CMARK){ var id2=addMedia(part,BON_CMARK); if(id2) out+='<w:r><w:drawing>'+anchor(BAND+(BW-36)/2,63,36,36,picXml(id2,36,36))+'</w:drawing></w:r>'; }
+    return out;
+  }
+  var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" mc:Ignorable="wps"';
+  var headers=[], hdrOf={};
+  function hdrFor(label){ if(hdrOf[label]!=null) return hdrOf[label]; var n=headers.length+1, part='header'+n; headers.push({part:part,xml:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr '+NS+'><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>'+bandXml(label,part)+'</w:p></w:hdr>'}); return hdrOf[label]=n; }
+  var footNum='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr '+NS+'><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:color w:val="'+C.grey+'"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="'+C.grey+'"/><w:sz w:val="18"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:color w:val="'+C.grey+'"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="'+C.grey+'"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="'+C.grey+'"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>';
+  var footNone='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr '+NS+'><w:p/></w:ftr>';
+  function sectPr(sec){ var h=hdrFor(sec.label||''); return '<w:sectPr><w:headerReference w:type="default" r:id="rIdH'+h+'"/><w:footerReference w:type="default" r:id="'+(sec.num?'rIdF1':'rIdF2')+'"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1660" w:bottom="1000" w:left="800" w:header="0" w:footer="500" w:gutter="0"/></w:sectPr>'; }
+  function run(t,o){ o=o||{}; return '<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.caps?'<w:caps/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+exX(t)+'</w:t></w:r>'; }
+  function para(t,o,style,align,extra){ o=o||{}; var lines=String(t==null?'':t).split('\n'); return '<w:p><w:pPr>'+(style?'<w:pStyle w:val="'+style+'"/>':'')+(extra||'')+(align?'<w:jc w:val="'+align+'"/>':'')+'</w:pPr>'+lines.map(function(l,i){ return (i?'<w:r><w:br/></w:r>':'')+run(l,o); }).join('')+'</w:p>'; }
+  function cell(t,wp,o,right,fill,sepR){ return '<w:tc><w:tcPr><w:tcW w:w="'+Math.round(wp*50)+'" w:type="pct"/>'+(sepR?'<w:tcBorders><w:right w:val="single" w:sz="4" w:color="'+C.sep+'"/></w:tcBorders>':'')+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(t,o,'Tab',right?'right':'')+'</w:tc>'; }
+  var secs=[], cur={label:opt.page||'',num:opt.num!==false,body:''}; secs.push(cur);
+  blocks.forEach(function(bl){
+    if(bl.page!=null){ if(!cur.body){ cur.label=bl.page; cur.num=bl.num!==false; } else { cur={label:bl.page,num:bl.num!==false,body:''}; secs.push(cur); } return; }
+    var x='';
+    if(bl.pb){ if(cur.body){ cur={label:cur.label,num:cur.num,body:''}; secs.push(cur); } return; }
+    else if(bl.title!=null){
+      var im=bl.img&&addMedia('doc',bl.img), pic=im?'<w:r><w:drawing>'+anchor(505-46-40,30,46,46,picXml(im,46,46),false,'margin')+'</w:drawing></w:r>':'';
+      x='<w:p><w:pPr><w:pStyle w:val="Titre"/></w:pPr>'+pic+run(bl.title)+'</w:p>'+(bl.sub?para(bl.sub,{i:true,c:C.grey,sz:17},null,null,'<w:spacing w:before="60" w:after="160"/>'):'');
     }
-    return '';
-  }).join('');
-  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1021" w:bottom="1134" w:left="1021" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    else if(bl.cover){ var cv=bl.cover, cc=cv.color||C.ink, rule='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="'+cc+'"/></w:pBdr><w:spacing w:before="0" w:after="0"/><w:ind w:left="1600" w:right="1600"/></w:pPr></w:p>';
+      var il=function(img,w0){ var m=exImg(img); if(!m) return ''; var id=addMedia('doc',img); var r=(cv[img===cv.img?'imgH':'logoH']||1)/(cv[img===cv.img?'imgW':'logoW']||1), w=w0, h=Math.min(w*r,img===cv.img?260:90); w=h/r; nId++; return '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="200"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+Math.round(w*EMU)+'" cy="'+Math.round(h*EMU)+'"/><wp:docPr id="'+nId+'" name="Image '+nId+'"/>'+picXml(id,w,h)+'</wp:inline></w:drawing></w:r></w:p>'; };
+      x=(cv.logo?il(cv.logo,90):para('',null,null,null,'<w:spacing w:before="1200"/>'))+(cv.img?il(cv.img,300):para('',null,null,null,'<w:spacing w:before="2600"/>'))+rule+
+        para(cv.title,{b:true,sz:56,c:cc},null,'center','<w:spacing w:before="280" w:after="80"/>')+(cv.sub?para(cv.sub,{c:C.grey,sz:22},null,'center'):'')+'<w:p><w:pPr><w:spacing w:after="280"/></w:pPr></w:p>'+rule+
+        (cv.shop?para(cv.shop,{b:true,sz:24},null,'center','<w:spacing w:before="400"/>'):'')+para(cv.foot||'',{c:C.grey,sz:16},null,'center','<w:spacing w:before="'+(cv.img?600:3400)+'"/>'); }
+    else if(bl.toc){ x=bl.toc.map(function(l){ return l.hd?para(l.hd,{b:true,c:C.acc,caps:true,sz:18},null,null,'<w:keepNext/><w:spacing w:before="220" w:after="40"/>'):para(l.t,{i:!!l.i,sz:19},null,null,'<w:pBdr><w:bottom w:val="dotted" w:sz="4" w:space="1" w:color="'+C.sep+'"/></w:pBdr><w:spacing w:before="40" w:after="40"/><w:ind w:left="'+(l.i?0:160)+'"/>'); }).join(''); }
+    else if(bl.space) x='<w:p><w:pPr><w:spacing w:before="'+bl.space+'" w:after="0"/></w:pPr></w:p>';
+    else if(bl.h===1) x=para(bl.t,null,'Titre',bl.center?'center':'');
+    else if(bl.h) x=para(bl.t,null,'Heading2');
+    else if(bl.hd!=null) x=para(bl.hd,{b:true,c:C.acc,caps:true,sz:20},null,null,'<w:keepNext/><w:spacing w:before="200" w:after="60"/>');
+    else if(bl.p!=null) x=para(bl.p,{i:bl.i,b:bl.b,c:bl.c,sz:bl.sz},null,bl.center?'center':'');
+    else if(bl.table){
+      var T=bl.table, w=T.w, R=T.right||[], k=0;
+      var BC=T.bold||[], tr=function(cells,o,fill,hdr){ return '<w:tr>'+(hdr?'<w:trPr><w:tblHeader/></w:trPr>':'<w:trPr><w:cantSplit/></w:trPr>')+cells.map(function(c,i){ return cell(c,w[i],(!o&&BC.indexOf(i)>=0)?{b:true}:o,R.indexOf(i)>=0,fill,!fill&&i<cells.length-1&&i>0); }).join('')+'</w:tr>'; };
+      x='<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>'+
+        '<w:tblGrid>'+w.map(function(z){ return '<w:gridCol w:w="'+Math.round(z*94.46)+'"/>'; }).join('')+'</w:tblGrid>'+
+        (T.head?tr(T.head,{b:true,c:'FFFFFF',sz:17},C.ink,true):'')+
+        T.rows.map(function(r){ if(r.band){ k=0; return tr(r.cells,{b:true,caps:true,sz:17},C.beige); } if(r.bold||r.total) return tr(r.cells,{b:true,c:'FFFFFF',sz:18},C.ink); if(r.sub) return tr(r.cells,{b:true},(k++%2)?C.alt:''); return tr(r.cells||r,null,(k++%2)?C.alt:''); }).join('')+
+        (T.foot?tr(T.foot,{b:true,c:'FFFFFF',sz:18},C.ink):'')+'</w:tbl>'+para('',null,null,null,'<w:spacing w:after="60"/>');
+    }
+    cur.body+=x;
+  });
+  var body=secs.map(function(sc,i){ var b=sc.body||'<w:p/>'; if(i===secs.length-1) return b+sectPr(sc); return b+'<w:p><w:pPr>'+sectPr(sc)+'</w:pPr></w:p>'; }).join('');
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS+'><w:body>'+body+'</w:body></w:document>';
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
-    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Poppins" w:hAnsi="Poppins" w:cs="Arial"/><w:sz w:val="20"/><w:color w:val="231F20"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Poppins" w:hAnsi="Poppins" w:cs="Arial"/><w:sz w:val="19"/><w:color w:val="'+C.ink+'"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="120" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Tab"><w:name w:val="Tableau"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="30" w:after="30"/></w:pPr><w:rPr><w:sz w:val="18"/></w:rPr></w:style></w:styles>';
-  return exZip([
-    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'},
+    '<w:style w:type="paragraph" w:styleId="Titre"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="'+C.ink+'"/></w:pBdr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:ind w:right="'+'0'+'"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="48"/><w:color w:val="'+C.ink+'"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="22"/><w:color w:val="'+C.ink+'"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Tab"><w:name w:val="Tableau"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="17"/></w:rPr></w:style></w:styles>';
+  var docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+    headers.map(function(h,i){ return '<Relationship Id="rIdH'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="'+h.part+'.xml"/>'; }).join('')+
+    '<Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rIdF2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer2.xml"/>'+rels.doc.join('')+'</Relationships>';
+  var files=[
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'+
+      headers.map(function(h){ return '<Override PartName="/word/'+h.part+'.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>'; }).join('')+
+      '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/footer2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
     {name:'docProps/core.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>'+exX(title||'')+'</dc:title><dc:creator>Économat Pro</dc:creator></cp:coreProperties>'},
-    {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels',data:docRels},
     {name:'word/styles.xml',data:styles},
-    {name:'word/document.xml',data:doc}
-  ]);
+    {name:'word/document.xml',data:doc},
+    {name:'word/footer1.xml',data:footNum},{name:'word/footer2.xml',data:footNone}
+  ];
+  headers.forEach(function(h){ files.push({name:'word/'+h.part+'.xml',data:h.xml}); var r=rels.hdr[h.part]; if(r) files.push({name:'word/_rels/'+h.part+'.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+r.join('')+'</Relationships>'}); });
+  media.forEach(function(m){ files.push({name:m.name,data:m.data}); });
+  return exZip(files);
 }
 var EX_MIME={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
 
@@ -14520,25 +14621,30 @@ function exBon(o,fmt){
   if(fmt==='pdf'){ toast('Génération du PDF…','info'); withJsPDF(function(){ doPDF(d); }); return; }
   var head=[(d.status==='validated'?'Validé':'Brouillon'),'N° '+String(d.id).slice(-6).toUpperCase(),d.date?fDate(d.date):''].filter(Boolean).join(' · ');
   if(fmt==='xlsx'){
-    var rows=[[{v:d.name,s:'h'}],[head],d.notes?[d.notes]:[],[],
-      ['Ingrédient','Catégorie','Fournisseur','Quantité','Prix unitaire TTC','Coût TTC','Utilisé pour'].map(function(t){ return {v:t,s:'th'}; })];
-    d.items.forEach(function(i){ rows.push([i.name,i.cat,i.sup,{v:+i.qty.toFixed(3),s:'kg'},{v:+i.price.toFixed(2),s:'eur'},{v:+i.cost.toFixed(2),s:'eur'},exUses(i)]); });
-    rows.push([{v:'TOTAL',s:'b'},'','',{v:+d.totalWeight.toFixed(3),s:'bkg'},'',{v:+d.totalCost.toFixed(2),s:'beur'}]);
+    var rows=[[{v:d.name,s:'h'}],[{v:head,s:'sub'}],d.notes?[{v:d.notes,s:'sub'}]:[],[],
+      {f:'ink',r:['Ingrédient','Catégorie','Fournisseur','Quantité','Prix unitaire TTC','Coût TTC','Utilisé pour'].map(function(t,i){ return {v:t,s:i>=3&&i<=5?'br':'b'}; })}];
+    var cat=null, k=0;
+    d.items.forEach(function(i){ if(i.cat!==cat){ cat=i.cat; k=0; rows.push({f:'beige',r:[String(cat||'Sans catégorie').toUpperCase()]}); }
+      rows.push({f:(k++%2)?'alt':'',r:[i.name,i.cat,i.sup,{v:+i.qty.toFixed(3),s:'kg'},{v:+i.price.toFixed(2),s:'eur'},{v:+i.cost.toFixed(2),s:'eur'},exUses(i)]}); });
+    rows.push({f:'ink',r:[{v:'TOTAL',s:'b'},'','',{v:+d.totalWeight.toFixed(3),s:'bkg'},'',{v:+d.totalCost.toFixed(2),s:'beur'},'']});
+    rows.push([],[{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue — Économat Pro',s:'sub'}]); rows.band='ÉCONOMAT';
     // par fournisseur
     var by={}; d.items.forEach(function(i){ var k=i.sup||'Sans fournisseur'; (by[k]=by[k]||[]).push(i); });
-    var r2=[[{v:d.name+' — par fournisseur',s:'h'}],[]];
+    var r2=[[{v:d.name+' — par fournisseur',s:'h'}],[]]; r2.band='ÉCONOMAT';
     Object.keys(by).sort(function(a,b){ return a.localeCompare(b,'fr'); }).forEach(function(k){
-      r2.push([{v:k,s:'th'},{v:'',s:'th'},{v:'',s:'th'}]); var t=0;
-      by[k].forEach(function(i){ r2.push([i.name,{v:+i.qty.toFixed(3),s:'kg'},{v:+i.cost.toFixed(2),s:'eur'}]); t+=i.cost; });
-      r2.push([{v:'Total '+k,s:'b'},'',{v:+t.toFixed(2),s:'beur'}],[]);
+      r2.push({f:'ink',r:[{v:k,s:'b'},{v:'Quantité',s:'br'},{v:'Coût TTC',s:'br'}]}); var t=0, n=0;
+      by[k].forEach(function(i){ r2.push({f:(n++%2)?'alt':'',r:[i.name,{v:+i.qty.toFixed(3),s:'kg'},{v:+i.cost.toFixed(2),s:'eur'}]}); t+=i.cost; });
+      r2.push({f:'beige',r:[{v:'Total '+k,s:'b'},'',{v:+t.toFixed(2),s:'beur'}]},[]);
     });
     exSave(exXlsx([{name:'Bon',cols:[30,22,22,13,16,13,40],rows:rows},{name:'Par fournisseur',cols:[34,13,13],rows:r2}]),base+'.xlsx',EX_MIME.xlsx);
   } else {
-    var bl=[{h:1,t:d.name},{p:head,c:'8C8C8C'}];
+    var bl=[{page:'ÉCONOMAT'},{title:d.name,sub:head,img:d.image}];
     if(d.notes) bl.push({p:d.notes,i:true});
-    bl.push({table:{head:['Ingrédient','Catégorie','Fournisseur','Quantité','Prix unit. TTC','Coût TTC'],w:[30,17,17,12,12,12],right:[3,4,5],
-      rows:d.items.map(function(i){ return [i.name,i.cat,i.sup,fQtyNice(i.qty),i.price>0?fEur(i.price):'—',fEur(i.cost)]; }),
-      foot:['TOTAL','','',fQtyNice(d.totalWeight),'',fEur(d.totalCost)]}});
+    var cat2=null, brow=[]; d.items.forEach(function(i){ if(i.cat!==cat2){ cat2=i.cat; brow.push({band:true,cells:[cat2||'Sans catégorie','','','','','']}); } brow.push([i.name,i.sup||'—',fQtyNice(i.qty),i.price>0?fEur(i.price)+' / kg':'—',fEur(i.cost)]); });
+    brow=brow.map(function(r){ return r.band?{band:true,cells:r.cells.slice(0,5)}:r; });
+    bl.push({table:{head:['Ingrédients','Fournisseur','Quantité','Prix unit. TTC','Coût TTC'],w:[36,22,14,15,13],right:[2,4],bold:[2,4],
+      rows:brow,
+      foot:['TOTAL','',fQtyNice(d.totalWeight),'',fEur(d.totalCost)]}});
     if(d.recipesUsed&&d.recipesUsed.length) bl.push({h:2,t:'Recettes du bon'},{p:d.recipesUsed.map(function(r){ return '• '+(typeof r==='string'?r:(r.name||r.n||'')); }).join('\n')});
     bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue — Économat Pro',i:true,c:'8C8C8C',sz:16});
     exSave(exDocx(bl,d.name),base+'.docx',EX_MIME.docx);
@@ -14550,27 +14656,31 @@ function exProcText(p){ var t=p.text||''; if(!t&&p.html){ var div=document.creat
 function exAlg(f){ var a=f.allergens; if(!a) return ''; var t=(a.keys||[]).map(algLabel).join(', ')||(a.unknown&&a.unknown.length?'':'Aucun allergène');
   if(a.unknown&&a.unknown.length) t+=(t?'. ':'')+'Non renseignés : '+a.unknown.join(', '); return t; }
 function exFicheBlocks(f,np){
-  var bl=[{h:1,t:f.name},{p:ficheSubtitle(f),c:'8C8C8C'}];
-  f.sections.forEach(function(s){
-    if(!s.main) bl.push({h:2,t:'Sous-recette : '+s.title+(s.weight>0?' ('+fQtyNice(s.weight)+')':'')});
-    var rows=s.rows.map(function(r){ var c=[r.name+(r.sub?' (sous-recette)':''),r.qty]; if(!np) c.push(r.price,r.noPrice?'—':fEur(r.cost)); return r.sub?{sub:true,cells:c}:c; });
-    bl.push({table:{head:np?['Ingrédient','Quantité']:['Ingrédient','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[46,18,20,16],right:np?[1]:[1,3],rows:rows,
-      foot:s.main?(np?['TOTAL',fQtyNice(s.weight)]:['TOTAL',fQtyNice(s.weight),'',fEur(s.cost)]):null}});
+  var bl=[{page:'FICHE TECHNIQUE'},{title:f.name,sub:ficheSubtitle(f),img:f.image}], rows=[], m=f.sections[0]||{};
+  f.sections.forEach(function(s,si){
+    var bt=(si===0?s.title:'Sous-recette : '+s.title), bw=s.weight>0?fQtyNice(s.weight):'Q.S.';
+    rows.push({band:true,cells:np?[bt,bw]:[bt,'','',bw]});
+    s.rows.forEach(function(r){ var c=[r.name+(r.sub?' (sous-recette)':''),r.qty]; if(!np) c.push(r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(r.sub?{sub:true,cells:c}:c); });
   });
+  bl.push({table:{head:np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[46,18,20,16],right:np?[1]:[1,3],bold:np?[1]:[1,3],rows:rows,
+    foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fEur(f.cost!=null?f.cost:m.cost)]}});
+  if(!np) bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',i:true,c:'8C8C8C',sz:15});
   var al=exAlg(f); if(al) bl.push({h:2,t:'Allergènes'},{p:al});
   if(f.process&&f.process.length){ bl.push({h:2,t:'Procédé'}); f.process.forEach(function(p){ if(f.process.length>1) bl.push({p:p.title,b:true}); bl.push({p:exProcText(p)}); }); }
   return bl;
 }
 function exFicheRows(f,np){
-  var rows=[[{v:f.name,s:'h'}],[ficheSubtitle(f)],[]], hd=np?['Ingrédient','Quantité affichée','Quantité (kg)']:['Ingrédient','Quantité affichée','Quantité (kg)','Prix unitaire TTC','Coût TTC'];
-  f.sections.forEach(function(s){
-    if(!s.main) rows.push([],[{v:'Sous-recette : '+s.title,s:'b'}]);
-    rows.push(hd.map(function(t){ return {v:t,s:'th'}; }));
-    s.rows.forEach(function(r){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),r.qty,kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.price,r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); rows.push(c); });
-    var t=[{v:s.main?'TOTAL':'Total sous-recette',s:'b'},fQtyNice(s.weight),{v:+(s.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+(s.cost||0).toFixed(2),s:'beur'}); rows.push(t);
+  var rows=[[{v:f.name,s:'h'}],[{v:ficheSubtitle(f),s:'sub'}],[]], hd=np?['Ingrédients','Quantité affichée','Quantité (kg)']:['Ingrédients','Quantité affichée','Quantité (kg)','Prix unitaire TTC','Coût TTC'], m=f.sections[0]||{};
+  rows.push({f:'ink',r:hd.map(function(t,i){ return {v:t,s:i>=2?'br':'b'}; })});
+  f.sections.forEach(function(s,si){
+    rows.push({f:'beige',r:[{v:String(si===0?s.title:'Sous-recette : '+s.title).toUpperCase(),s:'b'},'',s.weight>0?{v:+s.weight.toFixed(3),s:'bkg'}:'Q.S.']});
+    s.rows.forEach(function(r,i){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),{v:r.qty,s:'r'},kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.noPrice?'—':{v:r.price,s:'r'},r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); rows.push({f:i%2?'alt':'',r:c}); });
   });
-  var al=exAlg(f); if(al) rows.push([],[{v:'Allergènes',s:'b'}],[al]);
-  if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'b'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }
+  var t=[{v:'TOTAL',s:'b'},{v:fQtyNice(m.weight),s:'br'},{v:+(m.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); rows.push({f:'ink',r:t});
+  if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',s:'sub'}]);
+  var al=exAlg(f); if(al) rows.push([],[{v:'Allergènes',s:'hd'}],[al]);
+  if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'hd'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }
+  rows.band='FICHE TECHNIQUE';
   return rows;
 }
 function exRec(r,fmt){
@@ -14600,19 +14710,25 @@ function exBook(id,fmt){
   window.FICHE_NOPRICE=np;
   try{
     if(fmt==='xlsx'){
-      var sh=[{name:'Sommaire',cols:[40,22,14],rows:[[{v:title,s:'h'}],b.sub?[b.sub]:[],[],['Recette',(b.chapters&&b.chapters.length?'Chapitre':'Catégorie'),'Poids total'].map(function(t){ return {v:t,s:'th'}; })].concat((function(){ var rows=[], cur=''; plan.forEach(function(x){ if(x.chap) cur=x.chap; if(x.f) rows.push([x.f.name,cur||x.f.cat,{v:+(x.f.weight||0).toFixed(3),s:'kg'}]); }); return rows; })())}];
+      var srows=[[{v:title,s:'h'}],b.sub?[{v:b.sub,s:'sub'}]:[],[],{f:'ink',r:[{v:'Recette',s:'b'},{v:(b.chapters&&b.chapters.length?'Chapitre':'Catégorie'),s:'b'},{v:'Poids total',s:'br'}]}];
+      (function(){ var cur='', k=0; plan.forEach(function(x){ if(x.chap){ cur=x.chap; k=0; srows.push({f:'beige',r:[{v:x.chap.toUpperCase(),s:'b'}]}); } if(x.f) srows.push({f:(k++%2)?'alt':'',r:[x.f.name,cur||x.f.cat,{v:+(x.f.weight||0).toFixed(3),s:'kg'}]}); }); })();
+      srows.band='SOMMAIRE';
+      var sh=[{name:'Sommaire',cols:[40,22,14],rows:srows}];
       fiches.forEach(function(f){ sh.push({name:f.name,cols:[36,18,14,22,13],rows:exFicheRows(f,np)}); });
-      plan.forEach(function(x){ if(x.index){ var rr=[[{v:'Index',s:'h'}],[]]; x.index.forEach(function(l){ if(l.h) rr.push([],[{v:l.h,s:'th'},{v:'Recettes',s:'th'}]); else rr.push([l.n,(l.names||[]).join(', ')]); }); sh.push({name:'Index',cols:[30,60],rows:rr}); } });
+      plan.forEach(function(x){ if(x.index){ var rr=[[{v:'Index',s:'h'}],[]], k=0; rr.band='INDEX'; x.index.forEach(function(l){ if(l.h){ k=0; rr.push([],[{v:l.h,s:'hd'}],{f:'ink',r:[{v:l.h.charAt(0)+l.h.slice(1).toLowerCase(),s:'b'},{v:'Recettes',s:'b'}]}); } else rr.push({f:(k++%2)?'alt':'',r:[l.n,(l.names||[]).join(', ')]}); }); sh.push({name:'Index',cols:[30,60],rows:rr}); } });
       exSave(exXlsx(sh),base+'.xlsx',EX_MIME.xlsx);
     } else {
       var shop=''; try{ shop=b.cover&&b.cover.shop?(loadProfile().shop||'').trim():''; }catch(e){}
-      var bl=[{p:'',sz:40},{h:1,t:title}]; if(b.sub) bl.push({p:b.sub,c:'8C8C8C'}); if(shop) bl.push({p:shop,b:true});
-      bl.push({p:fiches.length+' fiche'+(fiches.length>1?'s':''),c:'8C8C8C'},{h:2,t:'Sommaire'},{p:plan.map(function(x){ return x.chap?'\n'+x.chap.toUpperCase():x.text?'· '+(x.text.title||'Texte'):x.index?'· Index':'   '+x.f.name; }).join('\n').replace(/^\n/,'')});
-      plan.forEach(function(x){ bl.push({pb:1});
+      var CV=bkCov(b), who=''; try{ who=(loadProfile().name||'').trim(); }catch(e){}
+      var bl=[{page:'',num:false},{cover:{title:title,sub:b.sub||'',shop:shop,color:CV.color?String(CV.color).replace('#','').toUpperCase():'',img:CV.img,imgW:CV.imgW,imgH:CV.imgH,logo:CV.logo,logoW:CV.logoW,logoH:CV.logoH,
+        foot:fiches.length+' recette'+(fiches.length>1?'s':'')+(who?' · '+who:'')+' · '+new Date().toLocaleDateString('fr-FR')}}];
+      var toc=[]; plan.forEach(function(x){ if(x.chap) toc.push({hd:x.chap}); else if(x.text) toc.push({t:x.text.title||'Texte',i:true}); else if(x.index) toc.push({t:'Index',i:true}); else if(x.f) toc.push({t:x.f.name}); });
+      bl.push({page:'SOMMAIRE'},{h:1,t:'Sommaire',center:true},{toc:toc}); var chn=0;
+      plan.forEach(function(x){
         if(x.f) bl=bl.concat(exFicheBlocks(x.f,np));
-        else if(x.chap) bl.push({p:'',sz:60},{h:1,t:x.chap});
-        else if(x.index){ bl.push({h:1,t:'Index'}); var rows=[]; x.index.forEach(function(l){ if(l.h){ if(rows.length){ bl.push({table:{w:[40,60],rows:rows}}); rows=[]; } bl.push({h:2,t:l.h.charAt(0)+l.h.slice(1).toLowerCase()}); } else rows.push([l.n,(l.names||[]).join(', ')]); }); if(rows.length) bl.push({table:{w:[40,60],rows:rows}}); }
-        else if(x.text){ bl.push({h:1,t:x.text.title||'Texte'}); String(x.text.body||'').replace(/\r/g,'').split(/\n{2,}/).forEach(function(par){ if(/^##\s+/.test(par)) bl.push({h:2,t:par.replace(/^##\s+/,'')}); else if(par.trim()) bl.push({p:par}); }); } });
+        else if(x.chap){ chn++; bl.push({page:''},{space:4200},{p:'PARTIE '+chn,b:true,c:'8C8C8C',center:true,sz:20},{p:x.chap,b:true,sz:60,center:true}); }
+        else if(x.index){ bl.push({page:'INDEX'},{h:1,t:'Index',center:true}); var rows=[]; x.index.forEach(function(l){ if(l.h){ if(rows.length){ bl.push({table:{w:[40,60],rows:rows}}); rows=[]; } bl.push({hd:l.h}); } else rows.push([l.n,(l.names||[]).join(', ')]); }); if(rows.length) bl.push({table:{w:[40,60],rows:rows}}); }
+        else if(x.text){ bl.push({page:''},{h:1,t:x.text.title||'Texte'}); String(x.text.body||'').replace(/\r/g,'').split(/\n{2,}/).forEach(function(par){ var ls=par.split('\n'); while(ls.length&&/^##\s+/.test(ls[0])){ bl.push({h:2,t:ls.shift().replace(/^##\s+/,'')}); } if(ls.join('').trim()) bl.push({p:ls.join('\n')}); }); } });
       exSave(exDocx(bl,title),base+'.docx',EX_MIME.docx);
     }
   } finally { window.FICHE_NOPRICE=w; }

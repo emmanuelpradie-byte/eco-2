@@ -32,10 +32,10 @@ with sync_playwright() as p:
         vals=[[c.value for c in r] for r in ws.iter_rows()]
         ok(wb.sheetnames==['Bon','Par fournisseur'] and vals[0][0]=='Bon semaine 51','bon Excel : 2 feuilles, titre ('+n+')')
         tot=[r for r in vals if r[0]=='TOTAL'][0]; ok(abs(tot[3]-12.5)<1e-6 and isinstance(tot[5],float),'bon Excel : total 12,5 kg en nombre (%s, %s €)'%(tot[3],tot[5]))
-        ok(ws['D6'].number_format.endswith('"kg"') and '€' in ws['F6'].number_format,'bon Excel : formats kg et €')
+        ir=[i for i,r in enumerate(vals) if isinstance(r[3],float) and r[0]!='TOTAL'][0]+1; ok(ws['D%d'%ir].number_format.endswith('"kg"') and '€' in ws['F%d'%ir].number_format,'bon Excel : formats kg et €')
         f,n=dl(pg,"document.querySelector('#exh-rows .exh-r .exh-b.doc').click()",'bon_%s.docx'%tag)
         d=docx.Document(f); txt='\n'.join(p.text for p in d.paragraphs); t=d.tables[0]
-        ok('Bon semaine 51' in txt and len(t.rows)==7 and t.rows[-1].cells[0].text=='TOTAL','bon Word : titre + tableau 5 lignes + total ('+n+')')
+        ok('Bon semaine 51' in txt and len([r for r in t.rows if '€' in r.cells[-1].text])==6 and t.rows[-1].cells[0].text=='TOTAL','bon Word : titre + tableau 5 lignes + total ('+n+')')
         # recettes
         pg.click('.exh-t:has-text("Recettes")'); pg.wait_for_timeout(200)
         pg.fill('#exh-q','croiss'); pg.wait_for_timeout(250)
@@ -45,7 +45,7 @@ with sync_playwright() as p:
         ws=openpyxl.load_workbook(f).active; vals=[[c.value for c in r] for r in ws.iter_rows()]
         ok(vals[0][0]=='Pâte Croissant' and any(r[0]=='TOTAL' for r in vals) and any(r[0]=='Procédé' for r in vals) or any(r[0]=='TOTAL' for r in vals),'recette Excel : fiche complète ('+n+')')
         f,n=dl(pg,"document.querySelector('#exh-rows .exh-r .exh-b.doc').click()",'rec_%s.docx'%tag)
-        d=docx.Document(f); ok(d.paragraphs[0].text=='Pâte Croissant' and len(d.tables)>=1 and d.tables[0].rows[0].cells[0].text=='Ingrédient','recette Word : titre + tableau ('+n+')')
+        d=docx.Document(f); ok(d.paragraphs[0].text=='Pâte Croissant' and len(d.tables)>=1 and d.tables[0].rows[0].cells[0].text=='Ingrédients','recette Word : titre + tableau ('+n+')')
         # livres
         pg.click('.exh-t:has-text("Livres")'); pg.wait_for_timeout(200)
         ok('Stage Tours' in pg.inner_text('#exh-rows'),'onglet Livres')

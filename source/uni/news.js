@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-19c',date:'19 décembre 2026 (soir)',items:[
+    ['sparkle','Livres aux couleurs de ton thème','Le livre, les fiches et les bons prennent les couleurs du thème choisi dans les Réglages : bandeau, encre, titres. La couverture suit aussi le thème, sauf si tu choisis une autre couleur.'],
+    ['download','Word et Excel comme le PDF','Les fichiers Word et Excel ont maintenant la même présentation que le PDF : bandeau sur le côté, en-têtes de tableau foncés, une ligne sur deux colorée, totaux, numéros de page.']
+  ]},
   {id:'2026-12-19b',date:'19 décembre 2026 (matin)',items:[
     ['layers','Sous-recettes à part','Quand tu regardes ou télécharges une recette (PDF, Word, Excel), chaque sous-recette a sa propre fiche, avec son procédé et la quantité à préparer.']
   ]},
