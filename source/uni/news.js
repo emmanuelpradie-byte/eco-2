@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-19b',date:'19 décembre 2026 (matin)',items:[
+    ['layers','Sous-recettes à part','Quand tu regardes ou télécharges une recette (PDF, Word, Excel), chaque sous-recette a sa propre fiche, avec son procédé et la quantité à préparer.']
+  ]},
   {id:'2026-12-19',date:'19 décembre 2026',items:[
     ['folder','Chapitres dans le livre','Range tes recettes par parties (« Jour 1 », « Pains spéciaux »…), avec une page intercalaire et un sommaire par partie.'],
     ['edit','Pages de texte','Écris l’introduction, les consignes ou le déroulé du stage directement dans le livre.'],
