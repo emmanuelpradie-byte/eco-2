@@ -4,6 +4,15 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-20',date:'20 décembre 2026',items:[
+    ['home','Accueil « Aujourd’hui »','En haut de l’accueil : le bon du jour, tes messages non lus et le dernier livre, à ouvrir d’un geste. Et une barre pour chercher partout.'],
+    ['search','Recherche partout','Une seule recherche pour les recettes, ingrédients, bons, fournisseurs, livres, messages, documents partagés et pages de l’appli.'],
+    ['undo','Annuler','Après une modification de recette ou d’ingrédient, ou la suppression d’un livre, un bouton « Annuler » apparaît quelques secondes.'],
+    ['clock','Historique des recettes','Dans une recette, la carte « Historique » garde les 10 dernières versions : tu peux les voir et revenir en arrière.'],
+    ['cloud','Hors connexion plus clair','Une pastille en haut indique si tout est enregistré, en cours d’envoi ou hors connexion.'],
+    ['shield','Sauvegarde complète','« Tout sauvegarder » garde aussi les livres, fournisseurs, dossiers, réglages et, au choix, les photos et PDF.'],
+    ['sparkle','Plus léger et plus doux','Mode sombre corrigé, petites animations, et les anciens fichiers rangés dans le stockage : l’appli charge plus vite.']
+  ]},
   {id:'2026-12-19c',date:'19 décembre 2026 (soir)',items:[
     ['sparkle','Livres aux couleurs de ton thème','Le livre, les fiches et les bons prennent les couleurs du thème choisi dans les Réglages : bandeau, encre, titres. La couverture suit aussi le thème, sauf si tu choisis une autre couleur.'],
     ['download','Word et Excel comme le PDF','Les fichiers Word et Excel ont maintenant la même présentation que le PDF : bandeau sur le côté, en-têtes de tableau foncés, une ligne sur deux colorée, totaux, numéros de page.']
