@@ -808,7 +808,7 @@ function ficheHTML(f){
   var rows=f.sections.map(function(s,si){
     var head=s.main?'':'<tr class="ct"><td colspan="3">Sous-recette : '+esc(s.title)+'</td><td class="r">'+esc(s.weight>0?fQtyNice(s.weight):'Q.S.')+'</td></tr>';
     var body=s.rows.map(function(r,i){
-      return '<tr'+(i%2?' class="al"':'')+'><td'+(r.sub?' style="font-weight:600"':'')+'>'+esc(r.name)+(r.sub?' <span style="color:#9A9A9A;font-weight:400;font-size:8.5px">(sous-recette)</span>':'')+'</td><td class="r q">'+esc(r.qty)+'</td><td class="p">'+esc(r.price)+'</td><td class="k">'+(r.noPrice?'—':fEur(r.cost))+'</td></tr>';
+      return '<tr'+(i%2?' class="al"':'')+'><td'+(r.sub?' style="font-weight:600"':'')+'>'+esc(r.name)+(r.sub?' <span style="color:#9A9A9A;font-weight:400;font-size:8.5px">(sous-recette)</span>':'')+(r.pct?' <span class="fi-pct" style="color:#8C8C8C;font-weight:400;font-size:9px">'+esc(r.pct)+'</span>':'')+'</td><td class="r q">'+esc(r.qty)+'</td><td class="p">'+esc(r.price)+'</td><td class="k">'+(r.noPrice?'—':fEur(r.cost))+'</td></tr>';
     }).join('');
     var tot=s.main?'<tr class="tt"><td>TOTAL</td><td class="r">'+esc(fQtyNice(s.weight))+'</td><td></td><td>'+fEur(s.cost)+'</td></tr>'
                  :'<tr><td colspan="3" style="text-align:right;color:#8C8C8C;font-style:italic;font-size:9px">Coût de la sous-recette</td><td class="k">'+fEur(s.cost)+'</td></tr>';
@@ -901,7 +901,7 @@ function ficheDrawPDF(doc,F,f,first){
         doc.setFont(F,'bold'); doc.setFontSize(9.5);
         var qw=doc.getTextWidth(r.qty);
         doc.setFont(F,r.sub?'medium':'normal');
-        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-10-X.name));
+        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-(r.pct?46:10)-X.name));
         var rh=Math.max(16.7,6.5+nl.length*11);
         if(ensure(rh,true)) band((si===0?s.title:'Sous-recette : '+s.title)+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
@@ -910,6 +910,7 @@ function ficheDrawPDF(doc,F,f,first){
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
+        if(r.pct){ var lw=doc.getTextWidth(nl[nl.length-1]); doc.setFont(F,'normal'); doc.setFontSize(8); rgb('setTextColor',GREY); doc.text(r.pct, X.name+lw+6, by+(nl.length-1)*10.9); doc.setFontSize(9.5); rgb('setTextColor',INK); }
         doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
         var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), NP?330:X.price, by, r.id);   // livre : « voir p. N »
         if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); if(!SREF) doc.text(r.price, X.price, by);

@@ -241,7 +241,7 @@ function exFicheBlocks(f,np){
   f.sections.forEach(function(s,si){
     var bt=(si===0?s.title:'Sous-recette : '+s.title), bw=s.weight>0?fQtyNice(s.weight):'Q.S.';
     rows.push({band:true,cells:np?[bt,bw]:[bt,'','',bw]});
-    s.rows.forEach(function(r){ var c=[r.name+(r.sub?' (sous-recette)':''),r.qty]; if(!np) c.push(r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(r.sub?{sub:true,cells:c}:c); });
+    s.rows.forEach(function(r){ var c=[r.name+(r.sub?' (sous-recette)':'')+(r.pct?'  ·  '+r.pct:''),r.qty]; if(!np) c.push(r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(r.sub?{sub:true,cells:c}:c); });
   });
   bl.push({table:{head:np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[46,18,20,16],right:np?[1]:[1,3],bold:np?[1]:[1,3],rows:rows,
     foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fEur(f.cost!=null?f.cost:m.cost)]}});
@@ -252,12 +252,13 @@ function exFicheBlocks(f,np){
 }
 function exFicheRows(f,np){
   var rows=[[{v:f.name,s:'h'}],[{v:ficheSubtitle(f),s:'sub'}],[]], hd=np?['Ingrédients','Quantité affichée','Quantité (kg)']:['Ingrédients','Quantité affichée','Quantité (kg)','Prix unitaire TTC','Coût TTC'], m=f.sections[0]||{};
+  if(f.bp) hd.push('% farine');
   rows.push({f:'ink',r:hd.map(function(t,i){ return {v:t,s:i>=2?'br':'b'}; })});
   f.sections.forEach(function(s,si){
     rows.push({f:'beige',r:[{v:String(si===0?s.title:'Sous-recette : '+s.title).toUpperCase(),s:'b'},'',s.weight>0?{v:+s.weight.toFixed(3),s:'bkg'}:'Q.S.']});
-    s.rows.forEach(function(r,i){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),{v:r.qty,s:'r'},kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.noPrice?'—':{v:r.price,s:'r'},r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); rows.push({f:i%2?'alt':'',r:c}); });
+    s.rows.forEach(function(r,i){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),{v:r.qty,s:'r'},kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.noPrice?'—':{v:r.price,s:'r'},r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); if(f.bp) c.push({v:r.pct||'',s:'r'}); rows.push({f:i%2?'alt':'',r:c}); });
   });
-  var t=[{v:'TOTAL',s:'b'},{v:fQtyNice(m.weight),s:'br'},{v:+(m.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); rows.push({f:'ink',r:t});
+  var t=[{v:'TOTAL',s:'b'},{v:fQtyNice(m.weight),s:'br'},{v:+(m.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); if(f.bp) t.push(''); rows.push({f:'ink',r:t});
   if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',s:'sub'}]);
   var al=exAlg(f); if(al) rows.push([],[{v:'Allergènes',s:'hd'}],[al]);
   if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'hd'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }

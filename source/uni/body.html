@@ -52,22 +52,22 @@
         <button class="icbtn mob-only" onclick="goPage('backup')" title="Réglages">{{ic:settings}}</button>
       </div>
       <div id="h-backup"></div>
-      <div class="qa">
+      <div class="hgrid2" id="h-grid">
+      <div class="qa" id="h-qa">
         <button class="qa-b pr" onclick="openNewBon()"><span class="qa-ic">{{ic:bon}}</span><span class="qa-t">Nouveau bon</span></button>
         <button class="qa-b" onclick="openNewRec()"><span class="qa-ic">{{ic:book}}</span><span class="qa-t">Nouvelle recette</span></button>
         <button class="qa-b" onclick="goPage('rec-import')"><span class="qa-ic">{{ic:upload}}</span><span class="qa-t">Importer une recette</span></button>
         <button class="qa-b" onclick="goPage('catalogue');openMod('m-addcat')"><span class="qa-ic">{{ic:box}}</span><span class="qa-t">Nouvel ingrédient</span></button>
       </div>
-      <div class="hgrid2">
         <div class="cw h-card" id="h-cur"></div>
         <div class="cw h-card" id="h-week"></div>
         <div class="cw h-card" id="h-todo"></div>
         <div class="cw h-card" id="h-recrec"></div>
         <div class="cw h-card" id="h-fav"></div>
         <div class="cw h-card" id="h-price"></div>
+      <div id="h-last"><div class="sh"><div class="sh-t">Derniers bons</div><div class="sh-m" onclick="goPage('bons')">Voir tout {{ic:arrow-right}}</div></div>
+      <div class="bgrid" id="h-recents"></div></div>
       </div>
-      <div class="sh"><div class="sh-t">Derniers bons</div><div class="sh-m" onclick="goPage('bons')">Voir tout {{ic:arrow-right}}</div></div>
-      <div class="bgrid" id="h-recents"></div>
     </div>
 
     <!-- BONS -->
@@ -155,6 +155,7 @@
               <button class="re-add" onclick="printBonBySupplier()"><span>PDF par fournisseur</span>{{ic:truck}}</button>
               <button class="re-add" onclick="exportCSV()"><span>Fichier CSV</span>{{ic:sheet}}</button>
               <button class="re-add" onclick="dupBon()"><span>Dupliquer le bon</span>{{ic:copy}}</button>
+              <button class="re-add" id="e-bt" onclick="btFromEditor()"><span>Garder comme bon type</span>{{ic:star}}</button>
             </div>
           </details>
           <details class="re-sec"><summary>Historique {{ic:chev-down}}</summary>
@@ -347,6 +348,7 @@
     <div class="bni" id="bn-chat" style="display:none" onclick="goPage('chat')"><div class="bni-ic">{{ic:chat}}</div><div class="bni-lb">Messages</div><div class="bni-bd" id="chat-bd-b">0</div></div>
     <div class="bni" id="bn-partage" onclick="goPage('partage')"><div class="bni-ic">{{ic:users}}</div><div class="bni-lb">Partage</div></div>
     <div class="bni" id="bn-backup" onclick="goPage('backup')"><div class="bni-ic">{{ic:settings}}</div><div class="bni-lb">Réglages</div><div class="bni-bd warn" id="bnd-bk">!</div></div>
+    <button type="button" class="bni" id="bn-plus" onclick="navMore()" aria-label="Plus"><div class="bni-ic">{{ic:grid}}</div><div class="bni-lb">Plus</div><div class="bni-bd" id="bnd-plus">!</div></button>
   </nav>
 </div>
 </div>

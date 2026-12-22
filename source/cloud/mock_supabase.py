@@ -133,6 +133,7 @@ class H(BaseHTTPRequestHandler):
                 for k, vs in qs.items():
                     if k in ('select', 'order', 'limit', 'on_conflict'): continue
                     v = vs[0]; op, val = v.split('.', 1)
+                    if op == 'in': where.append('%s in (%s)' % (k, ','.join(lit(x) for x in val.strip('()').split(',')))); continue
                     where.append('%s %s %s' % (k, {'eq': '=', 'gt': '>'}[op], lit(val)))
                 wsql = ('where ' + ' and '.join(where)) if where else ''
                 if method == 'GET':

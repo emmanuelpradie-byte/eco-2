@@ -4,6 +4,13 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-22',date:'22 décembre 2026',items:[
+    ['wheat','Pourcentages boulanger','Dans une recette avec de la farine : le % de chaque ingrédient, le TH et le sel, calculés pendant que tu écris. Ils sont aussi sur la fiche, en PDF, Word et Excel.'],
+    ['bon','Bons types','Garde un bon comme modèle (« Semaine normale »…) et refais-le en un geste, aux prix du jour.'],
+    ['grid','Menu du téléphone allégé','4 boutons en bas, et « Plus » pour les messages, le livre, le partage, les fournisseurs et les réglages.'],
+    ['settings','Accueil à ta main','En bas de l’accueil, « Personnaliser l’accueil » : choisis ce que tu veux voir, et dans quel ordre.'],
+    ['clock','Historique sur tous tes appareils','Les anciennes versions d’une recette te suivent sur ton téléphone et ton ordinateur.']
+  ]},
   {id:'2026-12-20',date:'20 décembre 2026',items:[
     ['home','Accueil « Aujourd’hui »','En haut de l’accueil : le bon du jour, tes messages non lus et le dernier livre, à ouvrir d’un geste. Et une barre pour chercher partout.'],
     ['search','Recherche partout','Une seule recherche pour les recettes, ingrédients, bons, fournisseurs, livres, messages, documents partagés et pages de l’appli.'],
@@ -84,6 +91,7 @@ function newsAuto(){
     if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
     var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
     if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
+    if(typeof onbPending==='function'&&onbPending()){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     // écran de connexion, autre page ou fenêtre ouverte : on réessaie plus tard
     if(document.documentElement.classList.contains('gated')||CUR!=='home'||document.querySelector('.ov.show')){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     newsOpen(false);

@@ -59,8 +59,8 @@ function ficheSplit(rec,mult){
     if(fmt==='pdf'){ FICHE_CUR=ficheSplit(r); ficheDownload(); return; }
     var f=ficheSplit(r), base='Fiche_'+exFile(f.name);
     if(fmt==='xlsx'){
-      var sh=[{name:f.name,cols:[36,18,14,22,13],rows:exFicheRows(f,false)}];
-      f.subs.forEach(function(s){ sh.push({name:s.name,cols:[36,18,14,22,13],rows:exFicheRows(s,false)}); });
+      var sh=[{name:f.name,cols:[36,18,14,22,13].concat(f.bp?[11]:[]),rows:exFicheRows(f,false)}];
+      f.subs.forEach(function(s){ sh.push({name:s.name,cols:[36,18,14,22,13].concat(s.bp?[11]:[]),rows:exFicheRows(s,false)}); });
       exSave(exXlsx(sh),base+'.xlsx',EX_MIME.xlsx);
     } else {
       var bl=exFicheBlocks(f,false);

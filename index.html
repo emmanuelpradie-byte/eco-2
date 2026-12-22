@@ -1594,7 +1594,7 @@ html.lay-mob .cn-catb{width:36px!important;padding:0;justify-content:center;}
 .bp-srch{max-width:none;margin:0 0 8px;height:40px;}
 .bp-filters{margin-bottom:6px;}
 #m-ing .cn-active,#m-rec .cn-active{margin-bottom:8px;}
-.bp-h{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--i3);padding:10px 2px 5px;position:sticky;top:-1px;background:var(--card);z-index:1;}
+.bpc-h{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--i3);padding:10px 2px 5px;position:sticky;top:-1px;background:var(--card);z-index:1;}
 .bp-h span{margin-left:auto;font-weight:600;color:var(--i4);}
 .catm-tn{min-width:0;display:flex;flex-direction:column;}
 .catm-tn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -2597,6 +2597,66 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
   .u20-offban.on{transform:none;opacity:1}
 }
 
+/* ══ 22 décembre : % boulanger, bons types, menu « Plus », accueil, présentation ══ */
+.ir-pct{display:inline-block;margin-right:7px;padding:1px 6px;border-radius:6px;background:var(--beige);color:var(--i);font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.ir-pct.f{background:var(--i);color:var(--on-i)}
+.bp-card{margin-top:12px;padding:12px 14px;border:1px solid var(--bd);border-radius:var(--rad-s);background:var(--p2)}
+.bp-card.off{padding:0;border:0;background:none}
+.bpc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}
+.bpc-h b{display:inline-flex;align-items:center;gap:7px}
+.bp-r{display:flex;flex-wrap:wrap;gap:8px}
+.bp-c{flex:1 1 84px;min-width:84px;padding:8px 11px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;flex-direction:column;gap:2px}
+.bp-c small{font-size:11px;line-height:1.25;color:var(--i3)}
+.bp-c b{margin-top:auto;font-size:15px;font-variant-numeric:tabular-nums}
+.bp-n{margin-top:9px;font-size:11.5px;line-height:1.45;color:var(--i3)}
+.bt-strip{margin:0 0 14px}
+.bt-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 1px 4px}
+.bt-row::-webkit-scrollbar{display:none}
+.bt-c{flex:none;display:flex;align-items:stretch;border:1px solid var(--bd);border-radius:var(--rad-s);background:var(--card);box-shadow:var(--sh2);overflow:hidden}
+.bt-u,.bt-m,.bt-new{font:inherit;color:var(--i);background:none;border:0;cursor:pointer}
+.bt-u{padding:9px 4px 9px 14px;text-align:left;display:flex;flex-direction:column;max-width:210px}
+.bt-u b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-u small{font-size:11.5px;color:var(--i3)}
+.bt-m{min-width:40px;font-size:18px;color:var(--i3)}
+.bt-u:hover,.bt-m:hover{background:var(--p2)}
+.bt-new{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px dashed var(--bd2);border-radius:var(--rad-s);font-size:13px;font-weight:600;color:var(--i2)}
+.bt-new:hover{border-color:var(--i);color:var(--i)}
+#bnav #bn-livre,#bnav #bn-chat,#bnav #bn-partage,#bnav #bn-backup,#bnav .bni-sep{display:none!important}
+#bnav #bn-plus{border:0;background:none;font:inherit;padding-top:2px;padding-bottom:0}
+#bnav .bni-lb{font-size:11px;letter-spacing:0}
+.mo-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mo-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:12px 4px;border:1px solid var(--bd);border-radius:var(--rad);background:var(--card);color:var(--i);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.mo-b.on{border-color:var(--i)}
+.mo-b:active{transform:scale(.97)}
+.mo-i{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;background:var(--beige);font-size:20px}
+.mo-i i{position:absolute;top:-6px;right:-8px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--re);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+[data-theme=dark] .mo-i,[data-theme=dark] .onb-i{background:var(--p2)}
+.mo-l{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:16px}
+.mo-l .lnk{min-height:36px}
+#h-grid>.h-full{grid-column:1/-1;margin:0;min-width:0}
+#h-grid>.hm-hide{display:none!important}
+#h-grid>#h-last{margin-top:8px}
+.h-perso{display:flex;margin:4px auto 20px}
+.hm-r{display:flex;align-items:center;gap:6px;border-top:1px solid var(--bd);padding:3px 0}
+.hm-r:first-child{border-top:0}
+.hm-r label{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer}
+.hm-r input{width:19px;height:19px;accent-color:var(--i);flex:none}
+.hm-r.off label span{color:var(--i3)}
+.hm-r button{width:42px;height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--i);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hm-r button:disabled{opacity:.3;cursor:default}
+.onb .m-body{text-align:center;padding:30px 26px 12px}
+.onb-i{width:76px;height:76px;margin:0 auto 20px;border-radius:24px;background:var(--beige);display:flex;align-items:center;justify-content:center;font-size:34px}
+.onb h2{margin:0 0 10px;font-size:22px;letter-spacing:-.3px;outline:none}
+.onb p{margin:0 auto 18px;max-width:34ch;min-height:6.2em;font-size:14.5px;line-height:1.55;color:var(--i2)}
+.onb-ok{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--gr)}
+#onb-push{min-height:44px;margin-bottom:8px}
+.onb-d{display:flex;gap:7px;justify-content:center;margin:10px 0 4px}
+.onb-d i{width:7px;height:7px;border-radius:99px;background:var(--bd2);transition:width .2s ease}
+.onb-d i.on{width:22px;background:var(--i)}
+@media(max-width:820px){ .bt-row{margin:0 -14px;padding:1px 14px 4px} }
+.hm-up{display:flex;transform:rotate(180deg)}
+@media(max-width:820px){ .td-row{scroll-padding-left:14px} .ir-pct~.ir-chg{font-size:0;margin-left:5px} .ir-pct~.ir-chg .ic{width:13px;height:13px} }
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2637,7 +2697,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="0aeb8dc081";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="964426c1b1";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -2884,22 +2944,22 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
         <button class="icbtn mob-only" onclick="goPage('backup')" title="Réglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
       </div>
       <div id="h-backup"></div>
-      <div class="qa">
+      <div class="hgrid2" id="h-grid">
+      <div class="qa" id="h-qa">
         <button class="qa-b pr" onclick="openNewBon()"><span class="qa-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="13" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h3.5"/></svg></span><span class="qa-t">Nouveau bon</span></button>
         <button class="qa-b" onclick="openNewRec()"><span class="qa-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/></svg></span><span class="qa-t">Nouvelle recette</span></button>
         <button class="qa-b" onclick="goPage('rec-import')"><span class="qa-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5"/><path d="M4 4.5h16"/></svg></span><span class="qa-t">Importer une recette</span></button>
         <button class="qa-b" onclick="goPage('catalogue');openMod('m-addcat')"><span class="qa-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span class="qa-t">Nouvel ingrédient</span></button>
       </div>
-      <div class="hgrid2">
         <div class="cw h-card" id="h-cur"></div>
         <div class="cw h-card" id="h-week"></div>
         <div class="cw h-card" id="h-todo"></div>
         <div class="cw h-card" id="h-recrec"></div>
         <div class="cw h-card" id="h-fav"></div>
         <div class="cw h-card" id="h-price"></div>
+      <div id="h-last"><div class="sh"><div class="sh-t">Derniers bons</div><div class="sh-m" onclick="goPage('bons')">Voir tout <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      <div class="bgrid" id="h-recents"></div></div>
       </div>
-      <div class="sh"><div class="sh-t">Derniers bons</div><div class="sh-m" onclick="goPage('bons')">Voir tout <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
-      <div class="bgrid" id="h-recents"></div>
     </div>
 
     <!-- BONS -->
@@ -2987,6 +3047,7 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
               <button class="re-add" onclick="printBonBySupplier()"><span>PDF par fournisseur</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11.5v10H2.5z"/><path d="M14 9h4l3.5 3.5V16H14"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></button>
               <button class="re-add" onclick="exportCSV()"><span>Fichier CSV</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg></button>
               <button class="re-add" onclick="dupBon()"><span>Dupliquer le bon</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+              <button class="re-add" id="e-bt" onclick="btFromEditor()"><span>Garder comme bon type</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg></button>
             </div>
           </details>
           <details class="re-sec"><summary>Historique <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -3179,6 +3240,7 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
     <div class="bni" id="bn-chat" style="display:none" onclick="goPage('chat')"><div class="bni-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg></div><div class="bni-lb">Messages</div><div class="bni-bd" id="chat-bd-b">0</div></div>
     <div class="bni" id="bn-partage" onclick="goPage('partage')"><div class="bni-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2.2.7 3.5 2.8 3.5 5.7"/></svg></div><div class="bni-lb">Partage</div></div>
     <div class="bni" id="bn-backup" onclick="goPage('backup')"><div class="bni-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></div><div class="bni-lb">Réglages</div><div class="bni-bd warn" id="bnd-bk">!</div></div>
+    <button type="button" class="bni" id="bn-plus" onclick="navMore()" aria-label="Plus"><div class="bni-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div><div class="bni-lb">Plus</div><div class="bni-bd" id="bnd-plus">!</div></button>
   </nav>
 </div>
 </div>
@@ -5490,7 +5552,7 @@ function ficheHTML(f){
   var rows=f.sections.map(function(s,si){
     var head=s.main?'':'<tr class="ct"><td colspan="3">Sous-recette : '+esc(s.title)+'</td><td class="r">'+esc(s.weight>0?fQtyNice(s.weight):'Q.S.')+'</td></tr>';
     var body=s.rows.map(function(r,i){
-      return '<tr'+(i%2?' class="al"':'')+'><td'+(r.sub?' style="font-weight:600"':'')+'>'+esc(r.name)+(r.sub?' <span style="color:#9A9A9A;font-weight:400;font-size:8.5px">(sous-recette)</span>':'')+'</td><td class="r q">'+esc(r.qty)+'</td><td class="p">'+esc(r.price)+'</td><td class="k">'+(r.noPrice?'—':fEur(r.cost))+'</td></tr>';
+      return '<tr'+(i%2?' class="al"':'')+'><td'+(r.sub?' style="font-weight:600"':'')+'>'+esc(r.name)+(r.sub?' <span style="color:#9A9A9A;font-weight:400;font-size:8.5px">(sous-recette)</span>':'')+(r.pct?' <span class="fi-pct" style="color:#8C8C8C;font-weight:400;font-size:9px">'+esc(r.pct)+'</span>':'')+'</td><td class="r q">'+esc(r.qty)+'</td><td class="p">'+esc(r.price)+'</td><td class="k">'+(r.noPrice?'—':fEur(r.cost))+'</td></tr>';
     }).join('');
     var tot=s.main?'<tr class="tt"><td>TOTAL</td><td class="r">'+esc(fQtyNice(s.weight))+'</td><td></td><td>'+fEur(s.cost)+'</td></tr>'
                  :'<tr><td colspan="3" style="text-align:right;color:#8C8C8C;font-style:italic;font-size:9px">Coût de la sous-recette</td><td class="k">'+fEur(s.cost)+'</td></tr>';
@@ -5583,7 +5645,7 @@ function ficheDrawPDF(doc,F,f,first){
         doc.setFont(F,'bold'); doc.setFontSize(9.5);
         var qw=doc.getTextWidth(r.qty);
         doc.setFont(F,r.sub?'medium':'normal');
-        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-10-X.name));
+        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-(r.pct?46:10)-X.name));
         var rh=Math.max(16.7,6.5+nl.length*11);
         if(ensure(rh,true)) band((si===0?s.title:'Sous-recette : '+s.title)+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
@@ -5592,6 +5654,7 @@ function ficheDrawPDF(doc,F,f,first){
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
+        if(r.pct){ var lw=doc.getTextWidth(nl[nl.length-1]); doc.setFont(F,'normal'); doc.setFontSize(8); rgb('setTextColor',GREY); doc.text(r.pct, X.name+lw+6, by+(nl.length-1)*10.9); doc.setFontSize(9.5); rgb('setTextColor',INK); }
         doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
         var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), NP?330:X.price, by, r.id);   // livre : « voir p. N »
         if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); if(!SREF) doc.text(r.price, X.price, by);
@@ -13181,6 +13244,13 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-22',date:'22 décembre 2026',items:[
+    ['wheat','Pourcentages boulanger','Dans une recette avec de la farine : le % de chaque ingrédient, le TH et le sel, calculés pendant que tu écris. Ils sont aussi sur la fiche, en PDF, Word et Excel.'],
+    ['bon','Bons types','Garde un bon comme modèle (« Semaine normale »…) et refais-le en un geste, aux prix du jour.'],
+    ['grid','Menu du téléphone allégé','4 boutons en bas, et « Plus » pour les messages, le livre, le partage, les fournisseurs et les réglages.'],
+    ['settings','Accueil à ta main','En bas de l’accueil, « Personnaliser l’accueil » : choisis ce que tu veux voir, et dans quel ordre.'],
+    ['clock','Historique sur tous tes appareils','Les anciennes versions d’une recette te suivent sur ton téléphone et ton ordinateur.']
+  ]},
   {id:'2026-12-20',date:'20 décembre 2026',items:[
     ['home','Accueil « Aujourd’hui »','En haut de l’accueil : le bon du jour, tes messages non lus et le dernier livre, à ouvrir d’un geste. Et une barre pour chercher partout.'],
     ['search','Recherche partout','Une seule recherche pour les recettes, ingrédients, bons, fournisseurs, livres, messages, documents partagés et pages de l’appli.'],
@@ -13261,6 +13331,7 @@ function newsAuto(){
     if(navigator.webdriver&&!window.NEWS_FORCE) return;   // tests automatiques
     var used=(typeof recipes!=='undefined'&&recipes.length)||(typeof CLOUD!=='undefined'&&CLOUD.sess);
     if(!used){ LS.setItem('v4_news_seen',NEWS[0].id); return; }
+    if(typeof onbPending==='function'&&onbPending()){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     // écran de connexion, autre page ou fenêtre ouverte : on réessaie plus tard
     if(document.documentElement.classList.contains('gated')||CUR!=='home'||document.querySelector('.ov.show')){ if(++NEWS_TRY<200) setTimeout(newsAuto,3000); return; }
     newsOpen(false);
@@ -14766,7 +14837,7 @@ function exFicheBlocks(f,np){
   f.sections.forEach(function(s,si){
     var bt=(si===0?s.title:'Sous-recette : '+s.title), bw=s.weight>0?fQtyNice(s.weight):'Q.S.';
     rows.push({band:true,cells:np?[bt,bw]:[bt,'','',bw]});
-    s.rows.forEach(function(r){ var c=[r.name+(r.sub?' (sous-recette)':''),r.qty]; if(!np) c.push(r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(r.sub?{sub:true,cells:c}:c); });
+    s.rows.forEach(function(r){ var c=[r.name+(r.sub?' (sous-recette)':'')+(r.pct?'  ·  '+r.pct:''),r.qty]; if(!np) c.push(r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(r.sub?{sub:true,cells:c}:c); });
   });
   bl.push({table:{head:np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[46,18,20,16],right:np?[1]:[1,3],bold:np?[1]:[1,3],rows:rows,
     foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fEur(f.cost!=null?f.cost:m.cost)]}});
@@ -14777,12 +14848,13 @@ function exFicheBlocks(f,np){
 }
 function exFicheRows(f,np){
   var rows=[[{v:f.name,s:'h'}],[{v:ficheSubtitle(f),s:'sub'}],[]], hd=np?['Ingrédients','Quantité affichée','Quantité (kg)']:['Ingrédients','Quantité affichée','Quantité (kg)','Prix unitaire TTC','Coût TTC'], m=f.sections[0]||{};
+  if(f.bp) hd.push('% farine');
   rows.push({f:'ink',r:hd.map(function(t,i){ return {v:t,s:i>=2?'br':'b'}; })});
   f.sections.forEach(function(s,si){
     rows.push({f:'beige',r:[{v:String(si===0?s.title:'Sous-recette : '+s.title).toUpperCase(),s:'b'},'',s.weight>0?{v:+s.weight.toFixed(3),s:'bkg'}:'Q.S.']});
-    s.rows.forEach(function(r,i){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),{v:r.qty,s:'r'},kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.noPrice?'—':{v:r.price,s:'r'},r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); rows.push({f:i%2?'alt':'',r:c}); });
+    s.rows.forEach(function(r,i){ var kg=typeof r.kg==='number'?r.kg:null; var c=[r.name+(r.sub?' (sous-recette)':''),{v:r.qty,s:'r'},kg!=null?{v:+kg.toFixed(3),s:'kg'}:'']; if(!np) c.push(r.noPrice?'—':{v:r.price,s:'r'},r.noPrice?'—':{v:+(r.cost||0).toFixed(2),s:'eur'}); if(f.bp) c.push({v:r.pct||'',s:'r'}); rows.push({f:i%2?'alt':'',r:c}); });
   });
-  var t=[{v:'TOTAL',s:'b'},{v:fQtyNice(m.weight),s:'br'},{v:+(m.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); rows.push({f:'ink',r:t});
+  var t=[{v:'TOTAL',s:'b'},{v:fQtyNice(m.weight),s:'br'},{v:+(m.weight||0).toFixed(3),s:'bkg'}]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); if(f.bp) t.push(''); rows.push({f:'ink',r:t});
   if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',s:'sub'}]);
   var al=exAlg(f); if(al) rows.push([],[{v:'Allergènes',s:'hd'}],[al]);
   if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'hd'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }
@@ -15000,8 +15072,8 @@ function ficheSplit(rec,mult){
     if(fmt==='pdf'){ FICHE_CUR=ficheSplit(r); ficheDownload(); return; }
     var f=ficheSplit(r), base='Fiche_'+exFile(f.name);
     if(fmt==='xlsx'){
-      var sh=[{name:f.name,cols:[36,18,14,22,13],rows:exFicheRows(f,false)}];
-      f.subs.forEach(function(s){ sh.push({name:s.name,cols:[36,18,14,22,13],rows:exFicheRows(s,false)}); });
+      var sh=[{name:f.name,cols:[36,18,14,22,13].concat(f.bp?[11]:[]),rows:exFicheRows(f,false)}];
+      f.subs.forEach(function(s){ sh.push({name:s.name,cols:[36,18,14,22,13].concat(s.bp?[11]:[]),rows:exFicheRows(s,false)}); });
       exSave(exXlsx(sh),base+'.xlsx',EX_MIME.xlsx);
     } else {
       var bl=exFicheBlocks(f,false);
@@ -15125,22 +15197,28 @@ bkDel=function(id){
 })();
 
 // ══ 9. HISTORIQUE DES RECETTES ════════════════════════════════════════
-// Les 10 dernières versions de chaque recette, gardées sur l'appareil
-// (et avec le compte en ligne s'il est connecté).
+// Les 10 dernières versions de chaque recette, gardées sur l'appareil et
+// envoyées dans le compte en ligne (voir sync3.js).
 var RH_KEY='v4_rechist', RH_MAX=10;
 try{ if(typeof ACCT_KEYS!=='undefined'&&ACCT_KEYS.indexOf(RH_KEY)<0) ACCT_KEYS.push(RH_KEY); }catch(e){}
-function rhAll(){ try{ var o=JSON.parse(LS.getItem(RH_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function rhAll(){ try{ var o=JSON.parse(LS.getItem(RH_KEY)||'{}'); if(!o||typeof o!=='object') return {};
+  Object.keys(o).forEach(function(k){ o[k]=(o[k]||[]).filter(function(v){ return v&&v.r; }); o[k].forEach(function(v){ if(!v.id){ v.rid=k; v.id=k+'~'+v.ts; } }); }); return o; }catch(e){ return {}; } }
 function rhPut(o){ try{ LS.setItem(RH_KEY,JSON.stringify(o)); return true; }catch(e){
   // trop plein : on garde moins de versions
-  Object.keys(o).forEach(function(k){ o[k]=o[k].slice(0,3); }); try{ LS.setItem(RH_KEY,JSON.stringify(o)); }catch(e2){} return false; } }
+  // (seulement sur cet appareil : on oublie leur trace pour ne pas les effacer du compte)
+  Object.keys(o).forEach(function(k){ o[k].slice(3).forEach(function(v){ try{ if(CLOUD.st&&CLOUD.st.shadow) delete CLOUD.st.shadow['rh:'+v.id]; }catch(e3){} }); o[k]=o[k].slice(0,3); }); try{ LS.setItem(RH_KEY,JSON.stringify(o)); }catch(e2){} return false; } }
 function rhSlim(r){ var c=JSON.parse(JSON.stringify(r)); if(c.image&&c.image.length>2000) c.image='@same'; delete c.attachments; return c; }
 function rhSig(r){ var c=rhSlim(r); delete c.updatedAt; delete c.createdAt; return JSON.stringify(c); }
 function rhPush(r,why){
   if(!r||!r.id) return; var o=rhAll(), l=o[r.id]||[], s=rhSig(r);
   if(l[0]&&rhSig(l[0].r)===s) return;
-  l.unshift({ts:Date.now(),why:why||'',r:rhSlim(r)}); o[r.id]=l.slice(0,RH_MAX); rhPut(o);
+  var ts=Date.now(); if(l[0]&&l[0].ts>=ts) ts=l[0].ts+1;
+  l.unshift({id:r.id+'~'+ts,rid:r.id,ts:ts,why:why||'',r:rhSlim(r)}); o[r.id]=l.slice(0,Math.max(RH_MAX,l.length-4));   // 4 versions retirées au plus à la fois
+  // recettes supprimées depuis plus de deux mois : leur historique est effacé petit à petit
+  if(recipes.length){ var n=0; Object.keys(o).forEach(function(k){ if(n||recipes.some(function(x){ return x.id===k; })||!o[k][0]||ts-o[k][0].ts<60*864e5) return; o[k]=o[k].slice(0,Math.max(0,o[k].length-4)); if(!o[k].length) delete o[k]; n=1; }); }
+  rhPut(o);
 }
-function rhList(id){ return rhAll()[id]||[]; }
+function rhList(id){ return (rhAll()[id]||[]).slice(0,RH_MAX); }
 function rhDiff(a,b){
   var out=[];
   if(a.name!==b.name) out.push('nom');
@@ -15241,7 +15319,7 @@ function u20SyncInfo(){ var s=u20SyncState(); toast(s.t+' — '+s.d,s.k==='err'?
 // ══ 13. SAUVEGARDE COMPLÈTE ═══════════════════════════════════════════
 // En plus des recettes, ingrédients et bons : livres, fournisseurs, dossiers,
 // profil, thème, historique des recettes et (au choix) les photos et PDF joints.
-var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_catfolders','v4_profile','v4_theme','v4_epure_pal','v4_arch','v4_rechist'];
+var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_catfolders','v4_profile','v4_theme','v4_epure_pal','v4_arch','v4_rechist','v4_bontpl','v4_home'];
 (function(){
   var _cd=collectData;
   collectData=function(){
@@ -15256,7 +15334,7 @@ var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_cat
     try{
       Object.keys(d.extra).forEach(function(k){
         if(BK_EXTRA_KEYS.indexOf(k)<0) return; var v=d.extra[k];
-        if(mode==='merge'&&(k==='v4_books'||k==='v4_suppliers'||k==='v4_shdocs')){
+        if(mode==='merge'&&(k==='v4_books'||k==='v4_suppliers'||k==='v4_shdocs'||k==='v4_bontpl')){
           var a=[], b=[]; try{ a=JSON.parse(LS.getItem(k)||'[]')||[]; b=JSON.parse(v)||[]; }catch(e){}
           var has={}; a.forEach(function(x){ if(x&&x.id) has[x.id]=1; }); b.forEach(function(x){ if(x&&x.id&&!has[x.id]) a.push(x); });
           LS.setItem(k,JSON.stringify(a)); return;
@@ -15323,6 +15401,343 @@ var U20_STALE={};
   if(typeof setThemeMode!=='function') return;
   function soft(f){ return function(){ var h=document.documentElement; h.classList.add('th-anim'); clearTimeout(soft.t); soft.t=setTimeout(function(){ h.classList.remove('th-anim'); },450); return f.apply(this,arguments); }; }
   setThemeMode=soft(setThemeMode); setThemeAccent=soft(setThemeAccent);
+})();
+
+// ══ SYNCHRO : HISTORIQUE DES RECETTES ET BONS TYPES ═══════════════════
+// Chaque ancienne version d'une recette (type « rh ») et chaque bon type
+// (type « tpl ») est envoyé au serveur séparément. Une version ne change
+// jamais : deux appareils peuvent donc ajouter les leurs sans s'écraser.
+var BT_KEY='v4_bontpl';
+function btAll(){ try{ var a=JSON.parse(LS.getItem(BT_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function btPut(a){ LS.setItem(BT_KEY,JSON.stringify(a)); }
+
+// liste à plat des versions, et retour vers { recette : [versions, la plus récente d'abord] }
+function rhFlat(){ var o=rhAll(), out=[]; Object.keys(o).forEach(function(k){ out=out.concat(o[k]); }); return out; }
+function rhGroup(a){
+  var o={}; a.forEach(function(v){ if(v&&v.rid&&v.r) (o[v.rid]=o[v.rid]||[]).push(v); });
+  Object.keys(o).forEach(function(k){ o[k].sort(function(x,y){ return y.ts-x.ts; }); }); return o;
+}
+(function(){
+  var MINE=['rh','tpl'];
+  function mine(k){ return MINE.indexOf(k)>=0; }
+  function key(k){ return k==='rh'?RH_KEY:BT_KEY; }
+  function read(k){ return k==='rh'?rhFlat():btAll(); }
+  CL_KEYS[RH_KEY]=['rh']; CL_KEYS[BT_KEY]=['tpl'];
+  MINE.forEach(function(k){ if(CL_KINDS.indexOf(k)<0) CL_KINDS.push(k); });
+  ['v4_home','v4_onb'].forEach(function(k){ CL_KEYS[k]=['cfg']; if(CL_CFG_KEYS.indexOf(k)<0) CL_CFG_KEYS.push(k); });
+  [BT_KEY,'v4_home','v4_onb'].forEach(function(k){ if(ACCT_KEYS.indexOf(k)<0) ACCT_KEYS.push(k); });
+
+  var APPLY=false, cache={};
+  var _arr=clArr; clArr=function(k){ if(!mine(k)) return _arr(k); return APPLY?(cache[k]||(cache[k]=read(k))):read(k); };
+  var _set=clSetArr; clSetArr=function(k,a){ if(mine(k)){ cache[k]=a; return; } _set(k,a); };
+  var _store=clStoreKind; clStoreKind=function(k){
+    if(!mine(k)) return _store(k);
+    var a=cache[k]||read(k), was=CLOUD.applying; CLOUD.applying=true;
+    try{ LS.setItem(key(k),JSON.stringify(k==='rh'?rhGroup(a):a)); }catch(e){ console.warn('Historique non gardé',e); }finally{ CLOUD.applying=was; }
+  };
+  var _apply=clApply; clApply=function(rows,full){
+    var st=CLOUD.st, had={}, n=0; rows=rows||[];
+    Object.keys(st.shadow).forEach(function(k){ if(mine(k.split(':')[0])) had[k]=1; });
+    APPLY=true; cache={};
+    try{
+      n=_apply(rows,full?full.filter(function(k){ return !mine(k); }):full);
+      // chargement complet : on ne retire que ce qui avait déjà été synchronisé
+      if(full) MINE.forEach(function(kind){
+        if(full.indexOf(kind)<0) return;
+        var seen={}; rows.forEach(function(r){ if(r.kind===kind) seen[kind+':'+r.id]=1; });
+        var a=clArr(kind), keep=a.filter(function(x){ var k=kind+':'+x.id; return seen[k]||st.queue[k]||!had[k]; });
+        Object.keys(had).forEach(function(k){ if(k.indexOf(kind+':')===0&&!seen[k]) delete st.shadow[k]; });
+        if(keep.length!==a.length){ n+=a.length-keep.length; cache[kind]=keep; clStoreKind(kind); }
+      });
+    } finally { APPLY=false; cache={}; }
+    return n;
+  };
+  // première synchro avec cette version : envoyer ce que l'appareil a déjà, et
+  // reprendre ce qu'un autre appareil aurait envoyé avant la mise à jour de celui-ci
+  var _sync=clSync; clSync=function(){
+    if(clLive()&&CLOUD.st&&!CLOUD.st.v17){ CLOUD.st.v17=1; _clDirty.rh=1; _clDirty.tpl=1; clSaveState(); }
+    return _sync.apply(this,arguments);
+  };
+  var _pull=clPull; clPull=function(){
+    return _pull.apply(this,arguments).then(function(r){
+      if(!CLOUD.st||CLOUD.st.v17p) return r;
+      return clPullTable('user_docs','kind,id,data,deleted,updated_at','user_id=eq.'+clUid()+'&kind=in.(rh,tpl)',null).then(function(rows){ var n=clApply(rows,null); CLOUD.st.v17p=1; clSaveState(); if(n) clAfterRemote(n,0); return r; });
+    });
+  };
+  var _after=clAfterRemote; clAfterRemote=function(n){ var r=_after.apply(this,arguments); try{ if(n&&CUR==='rec-edit') rhPaint(); }catch(e){} return r; };
+})();
+
+// ══ POURCENTAGES BOULANGER ════════════════════════════════════════════
+// La farine de la recette vaut 100 % ; chaque ingrédient est donné par
+// rapport à elle. TH = eau ÷ farine. Les ingrédients sont reconnus par
+// leur nom (les catégories du catalogue ne sont pas assez régulières).
+var BP_KEY='v4_bkpct';
+function bpKind(name){
+  var s=normTxt(name).replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+  if(/^(melange (de )?)?farines?\b/.test(s)||/^gruau\b/.test(s)||/^ble (de|dur|tendre|ancien|khorasan)\b/.test(s)||/^semoule\b/.test(s)||/\bt ?(45|55|65|80|110|130|150|170)\b/.test(s)) return /\bmalt/.test(s)?'':'farine';
+  if((/^eau\b/.test(s)&&!/(fleur|rose|vie)/.test(s))||/^bassinage\b/.test(s)||/^glacons?\b/.test(s)) return 'eau';
+  if(/^(gros |fleur de )?sel\b/.test(s)) return 'sel';
+  if(/^levure\b/.test(s)&&!/chimique/.test(s)) return 'levure';
+  if(/^lait\b/.test(s)&&!/(concentre|poudre)/.test(s)) return 'lait';
+  if(/^(oeufs?)\b/.test(s)&&!/(poudre|dorure)/.test(s)) return 'oeuf';
+  if(/^blancs?( d)? oeufs?\b/.test(s)) return 'blanc';
+  if(/^jaunes?( d)? oeufs?\b/.test(s)) return 'jaune';
+  return '';
+}
+var BP_WATER={eau:1,lait:.88,oeuf:.75,blanc:.88,jaune:.5};   // part d'eau (approximative)
+function bpF(p){ if(p==null||!isFinite(p)) return ''; var d=p>0&&p<1?2:1; return String(+p.toFixed(d)).replace('.',',')+' %'; }
+// lignes : [{name, kg, sub, items, m}] → totaux et % de chaque ligne ; null s'il n'y a pas de farine
+function bpCalc(lines){
+  var t={farine:0,eau:0,sel:0,levure:0,liq:0,kg:0}, all={farine:0,eau:0}, sub=false;
+  lines.forEach(function(l){
+    t.kg+=l.kg||0; if(l.sub) return;
+    var k=bpKind(l.name); if(t[k]!=null&&k!=='kg'&&k!=='liq') t[k]+=l.kg; if(BP_WATER[k]) t.liq+=l.kg*BP_WATER[k];
+  });
+  if(!(t.farine>0)) return null;
+  // farine et eau cachées dans les sous-recettes (levain, poolish, pâte…)
+  all.farine=t.farine; all.eau=t.eau;
+  lines.forEach(function(l){ if(!l.sub) return; (function walk(items,m,d){
+    (items||[]).forEach(function(it){
+      if(it.type==='ingredient'){ var g=ingredients.find(function(x){ return x.id===it.refId; }); if(!g) return; var k=bpKind(g.name), q=toKg(it.qty,it.unit,g)*m; if(k==='farine'||k==='eau'){ all[k]+=q; if(q>0) sub=true; } }
+      else if(d<5){ var r=recipes.find(function(x){ return x.id===it.refId; }); if(r) walk(r.items,m*(Number(it.qty)||0),d+1); }
+    }); })(l.items,l.m,0); });
+  var p=function(x){ return x/t.farine*100; };
+  return {farine:t.farine, share:t.kg?t.farine/t.kg:0, th:t.eau>0?p(t.eau):null, thAll:sub&&all.eau>0?all.eau/all.farine*100:null, liq:t.liq-t.eau>0.0005?p(t.liq):null,
+    sel:t.sel>0?p(t.sel):null, levure:t.levure>0?p(t.levure):null, rows:lines.map(function(l){ return l.kg>0?p(l.kg):null; })};
+}
+function bpLines(items,mult){
+  mult=mult||1;
+  return (items||[]).map(function(it){
+    if(it.type==='ingredient'){ var g=ingredients.find(function(x){ return x.id===it.refId; }); return {name:g?g.name:'?',kg:ingNoW(g)?0:toKg(it.qty,it.unit,g)*mult}; }
+    var r=recipes.find(function(x){ return x.id===it.refId; }), m=(Number(it.qty)||0)*mult;
+    return {name:r?r.name:'?',missing:!r,sub:true,items:r?r.items:[],m:m,kg:r?recWeight(r.id)*m:0};
+  });
+}
+// affichage : automatique pour les pâtes (farine ≥ 25 % du poids), sinon au choix
+function bpPref(){ try{ return LS.getItem(BP_KEY); }catch(e){ return null; } }
+function bpOn(b){ var p=bpPref(); return !!b&&(p==='1'||(p!=='0'&&b.share>=.25)); }
+function bpToggle(){ var b=bpCalc(bpLines(recItems)); try{ LS.setItem(BP_KEY,bpOn(b)?'0':'1'); }catch(e){} bpPaint(); }
+
+// ── éditeur de recette ──
+function bpPaint(){
+  var wrap=document.getElementById('r-items'); if(!wrap) return;
+  var card=document.getElementById('bp-card');
+  if(!card){ card=document.createElement('div'); card.id='bp-card'; wrap.parentNode.insertBefore(card,wrap.nextSibling); }
+  var b=bpCalc(bpLines(recItems)), on=bpOn(b);
+  wrap.querySelectorAll('.ir-pct').forEach(function(e){ e.remove(); });
+  if(!b){ card.innerHTML=''; card.className=''; return; }
+  card.className='bp-card'+(on?'':' off');
+  if(!on){ card.innerHTML='<button type="button" class="lnk" onclick="bpToggle()">'+ic('percent')+' Afficher les % boulanger</button>'; return; }
+  recItems.forEach(function(it,i){
+    var x=wrap.querySelector('.idel[onclick="remRI('+i+')"]'), row=x&&x.closest('.ir'), c=row&&row.querySelector('.ir-c'); if(!c||b.rows[i]==null) return;
+    var s=document.createElement('span'); s.className='ir-pct'+(bpKind(bpLines([it])[0].name)==='farine'&&it.type==='ingredient'?' f':''); s.textContent=bpF(b.rows[i]); s.title='Par rapport à la farine'; c.insertBefore(s,c.firstChild);
+  });
+  function chip(l,v,t){ return v==null?'':'<div class="bp-c"'+(t?' title="'+t+'"':'')+'><small>'+l+'</small><b>'+v+'</b></div>'; }
+  card.innerHTML='<div class="bpc-h"><b>'+ic('percent')+' % boulanger</b><button type="button" class="lnk" onclick="bpToggle()">Masquer</button></div><div class="bp-r">'+
+    chip('Farine',fQtyNice(b.farine))+chip('TH',b.th==null?'—':bpF(b.th),'Eau ÷ farine')+chip('Sel',b.sel==null?'—':bpF(b.sel))+(b.levure!=null?chip('Levure',bpF(b.levure)):'')+
+    (b.thAll!=null?chip('TH avec sous-recettes',bpF(b.thAll),'Avec la farine et l’eau des sous-recettes (levain, poolish…)'):'')+
+    (b.liq!=null?chip('Avec lait et œufs','≈ '+bpF(b.liq),'Hydratation estimée en comptant l’eau du lait et des œufs'):'')+'</div>'+
+    '<div class="bp-n">Farine de la recette = 100 %.</div>';
+}
+(function(){
+  if(typeof ICONS!=='undefined'&&!ICONS.percent) ICONS.percent='<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>';
+  var _r=renderRItems; renderRItems=function(){ var r=_r.apply(this,arguments); try{ bpPaint(); }catch(e){ console.warn(e); } return r; };
+  var _c=calcRecTots; calcRecTots=function(){ var r=_c.apply(this,arguments); try{ bpPaint(); }catch(e){} return r; };
+
+  // ── fiche d'une recette de l'appli (pas le livre) : ficheSplit seulement ──
+  function add(f,rec,mult){
+    if(!f||!rec) return; var L=bpLines(rec.items,mult).filter(function(l){ return !l.missing; }), b=bpCalc(L); if(!bpOn(b)) return;
+    f.bp=b; (f.sections[0].rows||[]).forEach(function(r,i){ if(b.rows[i]!=null) r.pct=bpF(b.rows[i]); });
+  }
+  var _fs=ficheSplit; ficheSplit=function(rec,mult){
+    var f=_fs.apply(this,arguments);
+    try{ add(f,rec,1); (f.subs||[]).forEach(function(s){ add(s,recipes.find(function(r){ return r.id===s.id; }),1); }); }catch(e){ console.warn(e); }
+    return f;
+  };
+  var _st=ficheSubtitle; ficheSubtitle=function(f){
+    var s=_st.apply(this,arguments), b=f&&f.bp; if(!b) return s;
+    return s+(b.th!=null?' · TH '+bpF(b.th):'')+(b.thAll!=null?' ('+bpF(b.thAll)+' avec les sous-recettes)':'')+(b.sel!=null?' · Sel '+bpF(b.sel):'');
+  };
+})();
+
+// ══ BONS TYPES ════════════════════════════════════════════════════════
+// Un modèle de bon (« Semaine normale », « Stage traiteur ») réutilisable en
+// un geste : mêmes ingrédients et quantités, prix du jour, date du jour.
+function btFind(id){ return btAll().find(function(t){ return t.id===id; }); }
+function btMeta(t){ var n=(t.items||[]).length, r=(t.recipesUsed||[]).length; return n+' article'+(n>1?'s':'')+(r?' · '+r+' recette'+(r>1?'s':''):''); }
+function btAsk(title,val,cb){ askText(title,'Ex : Semaine normale',function(v){ v=(v||'').trim(); if(v) cb(v); }); var i=document.getElementById('ask-input'); if(i){ i.value=val||''; setTimeout(function(){ try{ i.focus(); i.select(); }catch(e){} },80); } }
+function btFrom(bon){
+  if(!bon||!(bon.items||[]).length){ toast('Ajoute au moins un article au bon','err'); return; }
+  var sug=String(bon.name||'').replace(/^Copie — /,'').replace(/( — |\s)?(du )?\d{1,2}\/\d{1,2}\/\d{2,4}$/,'').trim(); if(/^bon( du)?$/i.test(sug)) sug='';
+  var src=JSON.parse(JSON.stringify(bon));
+  btAsk('Nom du bon type',sug,function(name){
+    var l=btAll(), k=l.findIndex(function(t){ return normTxt(t.name)===normTxt(name); }), prev=k>=0?JSON.stringify(l[k]):null;
+    var t={id:k>=0?l[k].id:uid(),name:name,notes:src.notes||'',groupBy:src.groupBy||'cat',recipesUsed:(src.recipesUsed||[]).slice(),
+      items:src.items.map(function(i){ return {ingId:i.ingId,qty:i.qty,uses:i.uses||[]}; }),createdAt:k>=0?l[k].createdAt:now(),updatedAt:now()};
+    if(k>=0) l[k]=t; else l.push(t); btPut(l); btPaint();
+    if(prev) toastUndoIc('Bon type « '+name+' » mis à jour',function(){ var a=btAll(), j=a.findIndex(function(x){ return x.id===t.id; }); if(j>=0){ a[j]=JSON.parse(prev); btPut(a); btPaint(); } },'check');
+    else toast('Bon type « '+name+' » enregistré','ok');
+  });
+}
+function btFromEditor(){ if(!curBon) return; btFrom(Object.assign({},curBon,{name:document.getElementById('e-name').value.trim()||curBon.name,notes:document.getElementById('e-notes').value.trim()})); }
+function btFromOrder(id){ closeMod('m-bt'); btFrom(orders.find(function(o){ return o.id===id; })); }
+function btUse(id){
+  var t=btFind(id); if(!t) return; closeMod('m-bt');
+  var lost=0, b=mkOrder(); b.name=t.name+' — '+fDate(today()); b.notes=t.notes||''; b.groupBy=t.groupBy||'cat'; b.recipesUsed=(t.recipesUsed||[]).slice();
+  (t.items||[]).forEach(function(i){ var g=ingredients.find(function(x){ return x.id===i.ingId; }); if(!g){ lost++; return; } b.items.push({id:uid(),ingId:i.ingId,qty:i.qty,cost:rnd(i.qty*(g.price||0)),uses:JSON.parse(JSON.stringify(i.uses||[]))}); });
+  b.history=[{ts:now(),desc:'Créé depuis le bon type « '+t.name+' »'}];
+  curBon=b; curBonNew=true; curImg=null; renderEd(); goPage('edit');
+  if(typeof syncBonGroupUI==='function') syncBonGroupUI();
+  toast(lost?lost+' ingrédient'+(lost>1?'s':'')+' du modèle n’existe'+(lost>1?'nt':'')+' plus dans le catalogue':'Bon prêt : vérifie les quantités puis enregistre',lost?'info':'ok');
+}
+function btRename(id){ var t=btFind(id); if(!t) return; closeMod('m-bt'); btAsk('Renommer le bon type',t.name,function(n){ var l=btAll(), x=l.find(function(y){ return y.id===id; }); if(x){ x.name=n; x.updatedAt=now(); btPut(l); btPaint(); } }); }
+function btDel(id){
+  var l=btAll(), k=l.findIndex(function(t){ return t.id===id; }); if(k<0) return; closeMod('m-bt'); var t=l[k];
+  l.splice(k,1); btPut(l); btPaint();
+  toastUndo('Bon type « '+t.name+' » supprimé',function(){ var a=btAll(); if(!a.some(function(x){ return x.id===id; })) a.splice(Math.min(k,a.length),0,t); btPut(a); btPaint(); });
+}
+// ── fenêtre (choix, menu, création depuis un bon) ──
+function btSheet(title,html){
+  var m=document.getElementById('m-bt');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bt"><div class="modal" style="max-width:440px"><div class="m-grip"></div><div class="m-hdr"><h3 id="bt-t"></h3><button type="button" class="m-x" onclick="closeMod(\'m-bt\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="bt-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) closeMod('m-bt'); }); }
+  document.getElementById('bt-t').textContent=title; document.getElementById('bt-b').innerHTML=html; m.classList.add('show');
+}
+function btOpt(icon,t,s,on){ return '<button type="button" class="bks-o" onclick="'+on+'">'+ic(icon)+'<span><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span></button>'; }
+function btSorted(){ return btAll().slice().sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); }); }
+function btChoose(){ btSheet('Nouveau bon',btOpt('plus','Bon vide','Partir de zéro','closeMod(\'m-bt\');openNewBon(true)')+'<div class="gs-h">Bons types</div>'+btSorted().map(function(t){ return btOpt('bon',t.name,btMeta(t),'btUse(\''+t.id+'\')'); }).join('')); }
+function btMenu(id){ var t=btFind(id); if(!t) return; btSheet(t.name,btOpt('plus','Créer un bon',btMeta(t)+', à la date du jour','btUse(\''+id+'\')')+btOpt('edit','Renommer','Changer le nom du modèle','btRename(\''+id+'\')')+btOpt('trash','Supprimer','Tes bons déjà créés ne changent pas','btDel(\''+id+'\')')+'<div class="bp-n">Pour changer le contenu : crée un bon depuis ce modèle, modifie-le, puis « Garder comme bon type » avec le même nom.</div>'); }
+function btCreate(){
+  var l=orders.filter(function(o){ return (o.items||[]).length; }).slice().sort(function(a,b){ return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); }).slice(0,12);
+  btSheet('Créer un bon type',l.length?'<div class="bp-n" style="margin:0 0 10px">Choisis le bon à garder comme modèle :</div>'+l.map(function(o){ return btOpt('bon',o.name,btMeta(o),'btFromOrder(\''+o.id+'\')'); }).join(''):'<div class="hc-empty">Fais d’abord un bon : tu pourras ensuite le garder comme modèle.</div>');
+}
+function btPaint(){
+  var box=document.getElementById('bons-list'); if(!box) return; var el=document.getElementById('bt-strip');
+  if(!el){ el=document.createElement('div'); el.id='bt-strip'; el.className='bt-strip'; var s=document.getElementById('bon-srch').closest('.srch')||box; s.parentNode.insertBefore(el,s); }
+  var l=btSorted(); el.style.display=l.length||orders.length?'':'none';
+  el.innerHTML='<div class="td-h">Bons types</div><div class="bt-row">'+l.map(function(t){
+    return '<div class="bt-c"><button type="button" class="bt-u" onclick="btUse(\''+t.id+'\')"><b>'+esc(t.name)+'</b><small>'+btMeta(t)+'</small></button><button type="button" class="bt-m" onclick="btMenu(\''+t.id+'\')" aria-label="Options de « '+esc(t.name)+' »" title="Options">⋯</button></div>'; }).join('')+
+    '<button type="button" class="bt-new" onclick="btCreate()">'+ic('plus')+' '+(l.length?'Ajouter':'Garder un bon comme modèle')+'</button></div>';
+}
+(function(){
+  var _n=openNewBon; openNewBon=function(blank){ if(blank!==true&&btAll().length){ btChoose(); return; } return _n.call(this); };
+  var _r=renderBons; renderBons=function(){ var r=_r.apply(this,arguments); try{ btPaint(); }catch(e){ console.warn(e); } return r; };
+})();
+
+// ══ MENU DU TÉLÉPHONE : 4 BOUTONS + « PLUS » ══════════════════════════
+function navMore(){
+  function vis(id){ var e=document.getElementById(id); return !!e&&e.style.display!=='none'; }
+  var un=0; try{ un=chUnread(); }catch(e){}
+  var L=[]; if(vis('nav-chat')) L.push(['chat','chat','Messages',un?(un>9?'9+':un):'']);
+  if(vis('nav-livre')) L.push(['livre','list','Livre','']);
+  L.push(['partage','users','Partage',''],['fournisseurs','truck','Fournisseurs','']);
+  if(vis('nav-admin')) L.push(['admin','shield','Administration','']);
+  L.push(['backup','settings','Réglages',typeof backupDue==='function'&&backupDue()?'!':'']);
+  var m=document.getElementById('m-more');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-more"><div class="modal" style="max-width:480px"><div class="m-grip"></div><div class="m-hdr"><h3>Plus</h3><button type="button" class="m-x" onclick="closeMod(\'m-more\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="more-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) closeMod('m-more'); }); }
+  document.getElementById('more-b').innerHTML='<div class="mo-g">'+L.map(function(x){ return '<button type="button" class="mo-b'+(CUR===x[0]?' on':'')+'" onclick="closeMod(\'m-more\');goPage(\''+x[0]+'\')"><span class="mo-i">'+ic(x[1])+(x[3]?'<i>'+x[3]+'</i>':'')+'</span>'+x[2]+'</button>'; }).join('')+'</div>'+
+    '<div class="mo-l"><button type="button" class="lnk" onclick="closeMod(\'m-more\');newsOpen(true)">'+ic('star')+' Quoi de neuf</button><button type="button" class="lnk" onclick="closeMod(\'m-more\');onbOpen()">'+ic('info')+' Présentation de l’appli</button></div>';
+  m.classList.add('show');
+}
+function navBadge(){
+  var b=document.getElementById('bnd-plus'), p=document.getElementById('bn-plus'); if(!b) return;
+  var un=0; try{ var e=document.getElementById('bn-chat'); un=e&&e.style.display!=='none'?chUnread():0; }catch(e){}
+  var due=false; try{ due=backupDue(); }catch(e){}
+  b.textContent=un?(un>9?'9+':un):'!'; b.classList.toggle('on',!!(un||due)); b.classList.toggle('warn',!un&&due);
+  p.setAttribute('aria-label','Plus'+(un?', '+un+' message'+(un>1?'s':'')+' non lu'+(un>1?'s':''):''));
+}
+(function(){
+  var MAIN=['home','bons','edit','recettes','rec-edit','rec-import','catalogue'];
+  var _g=goPage; goPage=function(p){ var r=_g.apply(this,arguments), e=document.getElementById('bn-plus'); if(e){ var on=MAIN.indexOf(p)<0; e.classList.toggle('on',on); if(on) e.setAttribute('aria-current','page'); else e.removeAttribute('aria-current'); } navBadge(); return r; };
+  var _u=updBadges; updBadges=function(){ var r=_u.apply(this,arguments); navBadge(); return r; };
+  if(typeof chBadge==='function'){ var _c=chBadge; chBadge=function(){ var r=_c.apply(this,arguments); navBadge(); return r; }; }
+})();
+
+// ══ ACCUEIL PERSONNALISABLE ═══════════════════════════════════════════
+var HM_BLOCKS=[['h-gsb','Rechercher partout'],['h-today','Aujourd’hui'],['h-qa','Raccourcis'],['h-cur','Bon en cours'],['h-week','Coût de la semaine'],['h-todo','Ingrédients sans prix'],['h-recrec','Recettes récentes'],['h-dl','Télécharger'],['h-fav','Favoris'],['h-price','Variations de prix'],['h-last','Derniers bons']];
+function hmCfg(){
+  var c=null; try{ c=JSON.parse(LS.getItem('v4_home')||'null'); }catch(e){}
+  var ids=HM_BLOCKS.map(function(b){ return b[0]; }), o=(c&&Array.isArray(c.o)?c.o:[]).filter(function(x){ return ids.indexOf(x)>=0; });
+  // un bloc ajouté par une mise à jour garde sa place d'origine
+  ids.forEach(function(x,i){ if(o.indexOf(x)<0){ var prev=i?o.indexOf(ids[i-1]):-1; o.splice(prev+1,0,x); } });
+  return {o:o,h:(c&&Array.isArray(c.h)?c.h:[]).filter(function(x){ return ids.indexOf(x)>=0; })};
+}
+function hmSet(c){ try{ LS.setItem('v4_home',JSON.stringify(c)); }catch(e){} hmApply(); hmRows(); }
+function hmApply(){
+  var g=document.getElementById('h-grid'); if(!g) return; var c=hmCfg();
+  var want=c.o.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  want.forEach(function(e){ var id=e.id; e.classList.toggle('hm-hide',c.h.indexOf(id)>=0); if(['h-gsb','h-today','h-qa','h-last'].indexOf(id)>=0) e.classList.add('h-full'); });
+  var cur=[].slice.call(g.children); if(cur.length!==want.length||cur.some(function(e,i){ return e!==want[i]; })) want.forEach(function(e){ g.appendChild(e); });
+  var b=document.getElementById('h-perso');
+  if(!b){ b=document.createElement('button'); b.type='button'; b.id='h-perso'; b.className='btn btn-ghost btn-sm h-perso'; b.setAttribute('onclick','hmOpen()'); b.innerHTML=ic('settings')+' Personnaliser l’accueil'; g.parentNode.appendChild(b); }
+}
+function hmOpen(){
+  var m=document.getElementById('m-home');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-home"><div class="modal" style="max-width:460px"><div class="m-grip"></div><div class="m-hdr"><h3>Personnaliser l’accueil</h3><button type="button" class="m-x" onclick="closeMod(\'m-home\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body"><div class="bp-n" style="margin:0 0 8px">Coche ce que tu veux voir, et change l’ordre avec les flèches.</div><div id="hm-rows"></div></div><div class="m-foot"><button type="button" class="btn btn-ghost" onclick="hmReset()">Remettre comme avant</button><button type="button" class="btn btn-gold" onclick="closeMod(\'m-home\')">Terminé</button></div></div></div>'; m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) closeMod('m-home'); }); }
+  hmRows(); m.classList.add('show');
+}
+function hmRows(){
+  var box=document.getElementById('hm-rows'); if(!box) return; var c=hmCfg(), names={}; HM_BLOCKS.forEach(function(b){ names[b[0]]=b[1]; });
+  box.innerHTML=c.o.map(function(id,i){ var n=names[id], on=c.h.indexOf(id)<0;
+    return '<div class="hm-r'+(on?'':' off')+'"><label><input type="checkbox" '+(on?'checked':'')+' onchange="hmTog(\''+id+'\')"><span>'+n+'</span></label>'+
+      '<button type="button" id="hm-u-'+id+'" onclick="hmMove(\''+id+'\',-1)" aria-label="Monter « '+n+' »" '+(i?'':'disabled')+'>'+'<span class="hm-up">'+ic('chev-down')+'</span></button><button type="button" id="hm-d-'+id+'" onclick="hmMove(\''+id+'\',1)" aria-label="Descendre « '+n+' »" '+(i<c.o.length-1?'':'disabled')+'>'+ic('chev-down')+'</button></div>'; }).join('');
+}
+function hmTog(id){ var c=hmCfg(), k=c.h.indexOf(id); if(k>=0) c.h.splice(k,1); else c.h.push(id); hmSet(c); }
+function hmMove(id,d){ var c=hmCfg(), i=c.o.indexOf(id), j=i+d; if(i<0||j<0||j>=c.o.length) return; c.o[i]=c.o[j]; c.o[j]=id; hmSet(c); var b=document.getElementById('hm-'+(d<0?'u-':'d-')+id); if(b&&!b.disabled) b.focus(); }
+function hmReset(){ hmSet({o:[],h:[]}); toast('Accueil d’origine remis','ok'); }
+(function(){ var _h=renderHome; renderHome=function(){ var r=_h.apply(this,arguments); try{ hmApply(); }catch(e){ console.warn(e); } return r; }; })();
+
+// ══ PREMIÈRE OUVERTURE GUIDÉE ═════════════════════════════════════════
+// Une seule fois, pour les comptes créés après cette mise à jour.
+var ONB={i:0,wait:true,n:0}, ONB_SINCE=Date.parse('2026-12-22T00:00:00Z');
+function onbSteps(){
+  var nm=''; try{ nm=(loadProfile().name||'').trim(); }catch(e){}
+  return [
+    {ic:'home',t:'Bienvenue'+(nm?' '+nm:''),p:'Économat Pro garde tes recettes, tes bons et ton catalogue au même endroit. Tout est enregistré dans ton compte : tu les retrouves sur ton téléphone et sur ton ordinateur.'},
+    {ic:'book',t:'Tes recettes',p:'Crée une recette, ou importe une fiche (PDF, photo ou Excel). Le coût, les allergènes et les pourcentages boulanger se calculent tout seuls.'},
+    {ic:'bon',t:'Tes bons d’économat',p:'Choisis les recettes à produire : le bon additionne les ingrédients et calcule le coût. Tu peux garder un bon comme modèle et le refaire en un geste.'},
+    {ic:'users',t:'Avec les autres',p:'Partage une recette et discute dans la messagerie. Active les notifications pour être prévenu quand on t’écrit.',push:true}
+  ];
+}
+function onbPushHTML(){
+  var st=typeof PUSH!=='undefined'?PUSH.st:null;
+  if(st==='on') return '<div class="onb-ok">'+ic('check-circle')+' Notifications activées</div>';
+  if(st==='off') return '<button type="button" class="btn btn-ghost" onclick="pushEnable()">'+ic('bell')+' Activer les notifications</button>';
+  if(st==='ios-install') return '<button type="button" class="btn btn-ghost" onclick="onbClose();pushSheet()">'+ic('bell')+' Activer sur iPhone : voir comment</button>';
+  return '';
+}
+function onbPaint(){
+  var S=onbSteps(), s=S[ONB.i], last=ONB.i===S.length-1;
+  document.getElementById('onb-b').innerHTML='<div class="onb-i">'+ic(s.ic)+'</div><h2 tabindex="-1" id="onb-h">'+esc(s.t)+'</h2><p>'+esc(s.p)+'</p>'+(s.push?'<div id="onb-push">'+onbPushHTML()+'</div>':'')+
+    '<div class="onb-d" aria-label="Écran '+(ONB.i+1)+' sur '+S.length+'">'+S.map(function(x,i){ return '<i class="'+(i===ONB.i?'on':'')+'"></i>'; }).join('')+'</div>';
+  document.getElementById('onb-f').innerHTML=last?'<button type="button" class="btn btn-ghost" onclick="onbClose();goPage(\'rec-import\')">'+ic('upload')+' Importer une recette</button><button type="button" class="btn btn-gold" onclick="onbClose()">Commencer</button>'
+    :'<button type="button" class="btn btn-ghost" onclick="'+(ONB.i?'onbGo(-1)':'onbClose()')+'">'+(ONB.i?'Retour':'Passer')+'</button><button type="button" class="btn btn-gold" onclick="onbGo(1)">Suivant</button>';
+  if(s.push&&typeof pushRefresh==='function') pushRefresh().then(onbPush,function(){});
+}
+function onbPush(){ var e=document.getElementById('onb-push'); if(e) e.innerHTML=onbPushHTML(); }
+function onbGo(d){ ONB.i=Math.max(0,Math.min(onbSteps().length-1,ONB.i+d)); onbPaint(); var h=document.getElementById('onb-h'); if(h) h.focus(); }
+function onbOpen(){
+  var m=document.getElementById('m-onb');
+  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-onb"><div class="modal onb" style="max-width:440px" role="dialog" aria-modal="true" aria-labelledby="onb-h"><div class="m-grip"></div><div class="m-body" id="onb-b"></div><div class="m-foot" id="onb-f"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
+  ONB.i=0; onbPaint(); m.classList.add('show');
+}
+function onbClose(){ ONB.wait=false; var m=document.getElementById('m-onb'); if(m) m.classList.remove('show'); try{ LS.setItem('v4_onb',JSON.stringify(now())); LS.setItem('v4_news_seen',NEWS[0].id); }catch(e){} }
+// vrai tant qu'on ne sait pas encore si la présentation doit s'ouvrir (« Quoi de neuf » attend)
+function onbPending(){ return ONB.wait; }
+function onbAuto(){
+  try{
+    if(!ONB.wait) return;
+    if(LS.getItem('v4_onb')||(navigator.webdriver&&!window.ONB_FORCE)){ ONB.wait=false; return; }
+    if(++ONB.n>200){ ONB.wait=false; return; }
+    if(document.documentElement.classList.contains('gated')||!clActive()||!CLOUD.me||(!CLOUD.lastOk&&CLOUD.status!=='offline')){ setTimeout(onbAuto,1500); return; }
+    if(!(Date.parse(CLOUD.me.created||'')>ONB_SINCE)){ ONB.wait=false; return; }
+    if(LS.getItem('v4_onb')){ ONB.wait=false; return; }
+    if(CUR!=='home'||document.querySelector('.ov.show')){ setTimeout(onbAuto,1500); return; }
+    onbOpen();
+  }catch(e){ ONB.wait=false; }
+}
+(function(){
+  if(typeof pushPaint==='function'){ var _p=pushPaint; pushPaint=function(){ var r=_p.apply(this,arguments); try{ onbPush(); }catch(e){} return r; }; }
+  setTimeout(onbAuto,1200);
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────

@@ -112,22 +112,28 @@ bkDel=function(id){
 })();
 
 // ══ 9. HISTORIQUE DES RECETTES ════════════════════════════════════════
-// Les 10 dernières versions de chaque recette, gardées sur l'appareil
-// (et avec le compte en ligne s'il est connecté).
+// Les 10 dernières versions de chaque recette, gardées sur l'appareil et
+// envoyées dans le compte en ligne (voir sync3.js).
 var RH_KEY='v4_rechist', RH_MAX=10;
 try{ if(typeof ACCT_KEYS!=='undefined'&&ACCT_KEYS.indexOf(RH_KEY)<0) ACCT_KEYS.push(RH_KEY); }catch(e){}
-function rhAll(){ try{ var o=JSON.parse(LS.getItem(RH_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function rhAll(){ try{ var o=JSON.parse(LS.getItem(RH_KEY)||'{}'); if(!o||typeof o!=='object') return {};
+  Object.keys(o).forEach(function(k){ o[k]=(o[k]||[]).filter(function(v){ return v&&v.r; }); o[k].forEach(function(v){ if(!v.id){ v.rid=k; v.id=k+'~'+v.ts; } }); }); return o; }catch(e){ return {}; } }
 function rhPut(o){ try{ LS.setItem(RH_KEY,JSON.stringify(o)); return true; }catch(e){
   // trop plein : on garde moins de versions
-  Object.keys(o).forEach(function(k){ o[k]=o[k].slice(0,3); }); try{ LS.setItem(RH_KEY,JSON.stringify(o)); }catch(e2){} return false; } }
+  // (seulement sur cet appareil : on oublie leur trace pour ne pas les effacer du compte)
+  Object.keys(o).forEach(function(k){ o[k].slice(3).forEach(function(v){ try{ if(CLOUD.st&&CLOUD.st.shadow) delete CLOUD.st.shadow['rh:'+v.id]; }catch(e3){} }); o[k]=o[k].slice(0,3); }); try{ LS.setItem(RH_KEY,JSON.stringify(o)); }catch(e2){} return false; } }
 function rhSlim(r){ var c=JSON.parse(JSON.stringify(r)); if(c.image&&c.image.length>2000) c.image='@same'; delete c.attachments; return c; }
 function rhSig(r){ var c=rhSlim(r); delete c.updatedAt; delete c.createdAt; return JSON.stringify(c); }
 function rhPush(r,why){
   if(!r||!r.id) return; var o=rhAll(), l=o[r.id]||[], s=rhSig(r);
   if(l[0]&&rhSig(l[0].r)===s) return;
-  l.unshift({ts:Date.now(),why:why||'',r:rhSlim(r)}); o[r.id]=l.slice(0,RH_MAX); rhPut(o);
+  var ts=Date.now(); if(l[0]&&l[0].ts>=ts) ts=l[0].ts+1;
+  l.unshift({id:r.id+'~'+ts,rid:r.id,ts:ts,why:why||'',r:rhSlim(r)}); o[r.id]=l.slice(0,Math.max(RH_MAX,l.length-4));   // 4 versions retirées au plus à la fois
+  // recettes supprimées depuis plus de deux mois : leur historique est effacé petit à petit
+  if(recipes.length){ var n=0; Object.keys(o).forEach(function(k){ if(n||recipes.some(function(x){ return x.id===k; })||!o[k][0]||ts-o[k][0].ts<60*864e5) return; o[k]=o[k].slice(0,Math.max(0,o[k].length-4)); if(!o[k].length) delete o[k]; n=1; }); }
+  rhPut(o);
 }
-function rhList(id){ return rhAll()[id]||[]; }
+function rhList(id){ return (rhAll()[id]||[]).slice(0,RH_MAX); }
 function rhDiff(a,b){
   var out=[];
   if(a.name!==b.name) out.push('nom');
@@ -228,7 +234,7 @@ function u20SyncInfo(){ var s=u20SyncState(); toast(s.t+' — '+s.d,s.k==='err'?
 // ══ 13. SAUVEGARDE COMPLÈTE ═══════════════════════════════════════════
 // En plus des recettes, ingrédients et bons : livres, fournisseurs, dossiers,
 // profil, thème, historique des recettes et (au choix) les photos et PDF joints.
-var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_catfolders','v4_profile','v4_theme','v4_epure_pal','v4_arch','v4_rechist'];
+var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_catfolders','v4_profile','v4_theme','v4_epure_pal','v4_arch','v4_rechist','v4_bontpl','v4_home'];
 (function(){
   var _cd=collectData;
   collectData=function(){
@@ -243,7 +249,7 @@ var BK_EXTRA_KEYS=['v4_suppliers','v4_books','v4_shdocs','v4_recfolders','v4_cat
     try{
       Object.keys(d.extra).forEach(function(k){
         if(BK_EXTRA_KEYS.indexOf(k)<0) return; var v=d.extra[k];
-        if(mode==='merge'&&(k==='v4_books'||k==='v4_suppliers'||k==='v4_shdocs')){
+        if(mode==='merge'&&(k==='v4_books'||k==='v4_suppliers'||k==='v4_shdocs'||k==='v4_bontpl')){
           var a=[], b=[]; try{ a=JSON.parse(LS.getItem(k)||'[]')||[]; b=JSON.parse(v)||[]; }catch(e){}
           var has={}; a.forEach(function(x){ if(x&&x.id) has[x.id]=1; }); b.forEach(function(x){ if(x&&x.id&&!has[x.id]) a.push(x); });
           LS.setItem(k,JSON.stringify(a)); return;
