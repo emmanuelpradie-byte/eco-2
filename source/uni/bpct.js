@@ -64,7 +64,7 @@ function bpPaint(){
     var s=document.createElement('span'); s.className='ir-pct'+(bpKind(bpLines([it])[0].name)==='farine'&&it.type==='ingredient'?' f':''); s.textContent=bpF(b.rows[i]); s.title='Par rapport à la farine'; c.insertBefore(s,c.firstChild);
   });
   function chip(l,v,t){ return v==null?'':'<div class="bp-c"'+(t?' title="'+t+'"':'')+'><small>'+l+'</small><b>'+v+'</b></div>'; }
-  card.innerHTML='<div class="bpc-h"><b>'+ic('percent')+' % boulanger</b><button type="button" class="lnk" onclick="bpToggle()">Masquer</button></div><div class="bp-r">'+
+  card.innerHTML='<div class="bpct-t"><b>'+ic('percent')+' % boulanger</b><button type="button" class="lnk" onclick="bpToggle()">Masquer</button></div><div class="bp-r">'+
     chip('Farine',fQtyNice(b.farine))+chip('TH',b.th==null?'—':bpF(b.th),'Eau ÷ farine')+chip('Sel',b.sel==null?'—':bpF(b.sel))+(b.levure!=null?chip('Levure',bpF(b.levure)):'')+
     (b.thAll!=null?chip('TH avec sous-recettes',bpF(b.thAll),'Avec la farine et l’eau des sous-recettes (levain, poolish…)'):'')+
     (b.liq!=null?chip('Avec lait et œufs','≈ '+bpF(b.liq),'Hydratation estimée en comptant l’eau du lait et des œufs'):'')+'</div>'+

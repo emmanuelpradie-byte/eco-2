@@ -1581,7 +1581,7 @@ html.lay-mob .cn-catb{width:36px!important;padding:0;justify-content:center;}
 .bp-srch{max-width:none;margin:0 0 8px;height:40px;}
 .bp-filters{margin-bottom:6px;}
 #m-ing .cn-active,#m-rec .cn-active{margin-bottom:8px;}
-.bpc-h{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--i3);padding:10px 2px 5px;position:sticky;top:-1px;background:var(--card);z-index:1;}
+.bp-h{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--i3);padding:10px 2px 5px;position:sticky;top:-1px;background:var(--card);z-index:1;}
 .bp-h span{margin-left:auto;font-weight:600;color:var(--i4);}
 .catm-tn{min-width:0;display:flex;flex-direction:column;}
 .catm-tn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -2589,8 +2589,6 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .ir-pct.f{background:var(--i);color:var(--on-i)}
 .bp-card{margin-top:12px;padding:12px 14px;border:1px solid var(--bd);border-radius:var(--rad-s);background:var(--p2)}
 .bp-card.off{padding:0;border:0;background:none}
-.bpc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}
-.bpc-h b{display:inline-flex;align-items:center;gap:7px}
 .bp-r{display:flex;flex-wrap:wrap;gap:8px}
 .bp-c{flex:1 1 84px;min-width:84px;padding:8px 11px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;flex-direction:column;gap:2px}
 .bp-c small{font-size:11px;line-height:1.25;color:var(--i3)}
@@ -2643,3 +2641,5 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 @media(max-width:820px){ .bt-row{margin:0 -14px;padding:1px 14px 4px} }
 .hm-up{display:flex;transform:rotate(180deg)}
 @media(max-width:820px){ .td-row{scroll-padding-left:14px} .ir-pct~.ir-chg{font-size:0;margin-left:5px} .ir-pct~.ir-chg .ic{width:13px;height:13px} }
+.bpct-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px}
+.bpct-t b{display:inline-flex;align-items:center;gap:7px}
