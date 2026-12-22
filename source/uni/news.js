@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-22c',date:'22 décembre 2026 (soir)',items:[
+    ['chat','Messagerie','Le salon général a été remplacé par des groupes. Tes conversations privées ne changent pas.']
+  ]},
   {id:'2026-12-22b',date:'22 décembre 2026 (soir)',items:[
     ['search','Une seule façon de chercher','Ingrédient, recette, bon ou document : partout la même barre, les lettres A-Z et les filtres de la page Recettes.'],
     ['layers','Sans quitter ta page','La recherche s’ouvre dans une fenêtre : tu ajoutes une recette à un bon, un livre ou un message sans changer de page.']

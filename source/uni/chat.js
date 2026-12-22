@@ -118,7 +118,7 @@ function chRenderList(){
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.u.name.localeCompare(b.u.name,'fr'); });
   // Recherche : les autres comptes pour démarrer une nouvelle discussion
   var others=q?all.filter(function(d){ return !d.t&&!(CHAT.open&&CHAT.ch===d.ch)&&ecoHas(d.u.name,q); }).sort(function(a,b){ return a.u.name.localeCompare(b.u.name,'fr'); }):[];
-  var showGen=!q||ecoHas('salon général',q);
+  var showGen=!chGenOff()&&(!q||ecoHas('salon général',q));
   var grs=(CHAT.groups||[]).map(function(g){ return {g:g,ch:'grp:'+g.id,t:tmap['grp:'+g.id]}; })
     .filter(function(d){ return !q||ecoHas(d.g.name,q); })
     .sort(function(a,b){ return (b.t?b.t.last_id:0)-(a.t?a.t.last_id:0)||a.g.name.localeCompare(b.g.name,'fr'); });

@@ -91,7 +91,7 @@ function pushSheetHTML(){
   if(st==='unsupported') return '<p class="push-p">Ce navigateur ne sait pas recevoir de notifications. Sur ordinateur, utilise Chrome, Edge, Firefox ou Safari récent.</p>';
   if(st==='denied') return '<p class="push-p">Les notifications sont <b>bloquées</b> pour Économat Pro. Pour les réactiver :</p><ul class="push-ul"><li><b>iPhone</b> : Réglages → Notifications → Économat → Autoriser.</li><li><b>Ordinateur</b> : clique sur le cadenas à gauche de l’adresse → Notifications → Autoriser.</li></ul><button type="button" class="btn btn-ghost btn-sm" onclick="pushRefresh()">'+ic('refresh')+' Vérifier à nouveau</button>';
   return tg(st==='on',st==='on'?'pushDisable()':'pushEnable()','Notifications de messages','Une notification pour chaque message reçu, même appli fermée')+
-    (st==='on'?tg(gen,'pushSetGen('+(!gen)+')','Salon général aussi','Sinon : seulement tes conversations privées'):'')+
+    (st==='on'&&!chGenOff()?tg(gen,'pushSetGen('+(!gen)+')','Salon général aussi','Sinon : seulement tes conversations privées'):'')+
     '<p class="push-note">'+ic('info')+' À activer sur chaque appareil (téléphone, ordinateur).</p><div id="push-log" class="push-log">'+pushLogHTML()+'</div>';
 }
 function pushSheet(){
