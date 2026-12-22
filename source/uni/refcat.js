@@ -110,7 +110,7 @@ function refRender(){
     if(all) h+='<div class="ref-acts">'+
       '<button class="btn btn-ghost btn-sm" onclick="refAddAll()"'+(s.nw?'':' disabled')+'>'+ic('plus')+' Tout ajouter'+(s.nw?' ('+s.nw+')':'')+'</button>'+
       '<button class="btn btn-ghost btn-sm" onclick="refUpdAll()"'+(s.diff?'':' disabled')+'>'+ic('refresh')+' Mettre à jour les prix'+(s.diff?' ('+s.diff+')':'')+'</button></div>'+
-      '<label class="cn-srch ref-srch"><input type="search" placeholder="Rechercher…" value="'+esc(REF.q)+'" oninput="refSearch(this.value)" autocomplete="off">'+ic('search')+'</label>'+
+      czBar('ref','Rechercher un ingrédient…',REF.q)+
       '<div class="ref-chips">'+[['all','Tous',all],['new','Nouveaux pour moi',s.nw],['diff','Prix différents',s.diff]].map(function(c){
         return '<button class="chip'+(REF.f===c[0]?' on':'')+'" onclick="refFilter(\''+c[0]+'\')">'+c[1]+' <b>'+c[2]+'</b></button>'; }).join('')+'</div>';
   }

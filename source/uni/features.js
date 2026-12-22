@@ -285,7 +285,7 @@ function openSupAssign(supId){
   if(!ov){ ov=document.createElement('div'); ov.className='ov'; ov.id='m-supas'; document.body.appendChild(ov); ov.addEventListener('click',function(e){ if(e.target===ov) ov.classList.remove('show'); }); }
   var list=ingredients.slice().sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
   ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>'+ic('truck')+' '+esc(s.name)+'</h3><button class="m-x" onclick="document.getElementById(\'m-supas\').classList.remove(\'show\')">'+ic('x')+'</button></div>'+
-    '<div class="m-body"><div class="srch">'+ic('search')+'<input class="sinp" placeholder="Filtrer…" oninput="filterSupAssign(this.value)"></div><div id="supas-list">'+
+    '<div class="m-body">'+czBar('supa','Rechercher un ingrédient…')+'<div id="supas-list">'+
     list.map(function(i){
       var other=supById(i.supplierId)&&i.supplierId!==supId?supName(i.supplierId):'';
       return '<label class="pi2" data-n="'+esc(normTxt(i.name))+'" style="justify-content:flex-start;gap:10px"><input type="checkbox" value="'+i.id+'"'+(i.supplierId===supId?' checked':'')+' style="width:18px;height:18px;accent-color:#231F20">'+
@@ -483,7 +483,7 @@ function renderBons(){
   var drafts=orders.filter(function(o){return o.status!=='validated';}).length, valid=orders.length-drafts;
   var amt=orders.reduce(function(s,o){return s+orderCost(o);},0);
   document.getElementById('bons-sbar').innerHTML='<div class="sb2"><span class="sb2-v">'+orders.length+'</span><div class="sb2-l">Bons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+drafts+'</span><div class="sb2-l">Brouillons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+valid+'</span><div class="sb2-l">Validés</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">'+fEur(amt)+'</span><div class="sb2-l">Total TTC</div></div>';
-  var list=orders.filter(function(o){ return !q||ecoHas(o.name,q); });
+  var list=czRun('bonp');
   var box=document.getElementById('bons-list'),emp=document.getElementById('bons-empty');
   if(!list.length){ box.innerHTML=''; emp.style.display='block'; return; }
   emp.style.display='none';

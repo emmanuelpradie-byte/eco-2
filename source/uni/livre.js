@@ -103,7 +103,7 @@ function renderLivres(){
   var nr=l.reduce(function(s,b){ return s+b.items.length; },0), nov=l.reduce(function(s,b){ return s+b.items.filter(function(x){ return x.ov; }).length; },0), np=l.reduce(function(s,b){ return s+bkPagesEst(b); },0);
   var inp=document.getElementById('bkl-q'), focus=inp&&document.activeElement===inp;
   w.innerHTML='<div class="sbar"><div class="sb2"><span class="sb2-v">'+l.length+'</span><div class="sb2-l">Livres</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+nr+'</span><div class="sb2-l">Recettes</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+nov+'</span><div class="sb2-l">Adaptées</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">≈ '+np+'</span><div class="sb2-l">Pages</div></div></div>'+
-    '<div class="srch">'+ic('search')+'<input class="sinp" id="bkl-q" placeholder="Rechercher un livre…" value="'+esc(BKL.q)+'" oninput="BKL.q=this.value;renderLivres()"></div>'+
+    '<label class="cn-srch bp-srch"><input type="search" id="bkl-q" placeholder="Rechercher un livre…" value="'+esc(BKL.q)+'" oninput="BKL.q=this.value;renderLivres()" autocomplete="off">'+ic('search')+'</label>'+
     (list.length?'<div class="bgrid">'+list.map(bkCard).join('')+'</div>':
       '<div class="empty"><span class="empty-i">'+ic('list')+'</span><div class="empty-t">'+(l.length?'Aucun livre trouvé':'Aucun livre')+'</div><div class="empty-s">'+(l.length?'Essaie un autre mot.':'Crée ton premier livre de recettes')+'</div>'+(l.length?'':'<button class="btn btn-gold btn-sm empty-b" onclick="bkNew()">'+ic('plus')+' Créer un livre</button>')+'</div>');
   if(focus){ var i=document.getElementById('bkl-q'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } }
@@ -274,7 +274,7 @@ function bkiHTML(b,id){
       '<div class="iu">kg</div><button type="button" class="idel" onclick="bkiDel('+J+','+i+')" aria-label="Retirer">'+ic('x')+'</button></div>';
   }).join('');
   return '<div class="ilist">'+(rows?'<div class="ihd"><span>Composant</span><span style="text-align:right">Qté</span><span>Unt</span><span></span></div>'+rows:'<div class="re-empty-t">Aucun ingrédient : ajoute-en avec la recherche ci-dessous.</div>')+'</div>'+
-    '<div class="bke-add"><label class="cn-srch bp-srch"><input id="bki-q-'+id+'" type="search" placeholder="Ajouter un ingrédient ou une sous-recette…" oninput="bkiSug('+J+',this.value)" autocomplete="off">'+ic('search')+'</label><button type="button" class="btn btn-ghost btn-sm eco-cat" onclick="ecoPickIngFor(\'book\','+J+')" title="Choisir dans le catalogue, avec les mêmes filtres que pour un bon">'+ic('box')+' Catalogue</button><div id="bki-sug-'+id+'" class="bke-sug"></div></div>'+
+    '<div class="bke-add"><button type="button" class="cn-srch bp-srch cz-open" id="bki-q-'+id+'" onclick="czBookAdd('+J+')"><span>Ajouter un ingrédient ou une sous-recette…</span>'+ic('search')+'</button><button type="button" class="btn btn-ghost btn-sm eco-cat" onclick="ecoPickIngFor(\'book\','+J+')" title="Choisir dans le catalogue, avec les mêmes filtres que pour un bon">'+ic('box')+' Catalogue</button><div id="bki-sug-'+id+'" class="bke-sug"></div></div>'+
     '<div class="bk-inl-f"><div class="bke-tot" id="bki-tot-'+id+'">'+bkiTotHTML(id)+'</div><div class="bk-inl-a">'+
       (it&&it.ov?'<button type="button" class="btn btn-ghost btn-sm" onclick="bkiReset('+J+')">'+ic('refresh')+' Recette d’origine</button>':'')+
       '<button type="button" class="btn btn-ghost btn-sm" onclick="bkEdit('+J+')">'+ic('edit')+' Procédé</button></div></div>';
@@ -387,7 +387,7 @@ function bkEdit(id){
     '<div class="ustrip">'+ic('info')+' Ces changements ne servent que dans le livre : ta recette d’origine ne bouge pas.</div>'+
     '<div class="re-card bke-card"><div class="re-card-t">Composition <span class="re-card-a"><label class="bk-m bke-mult" title="Multiplicateur">×<input type="text" inputmode="decimal" id="bke-m" value="'+esc(String(BKE.m).replace('.',','))+'" aria-label="Multiplicateur"></label></span></div>'+
       '<div id="bke-items"></div>'+
-      '<div class="bke-add"><label class="cn-srch bp-srch">'+'<input id="bke-q" type="search" placeholder="Ajouter un ingrédient ou une sous-recette…" oninput="BKE.q=this.value;bkeSug()" autocomplete="off">'+ic('search')+'</label><div id="bke-sug" class="bke-sug"></div></div>'+
+      '<div class="bke-add"><button type="button" class="cn-srch bp-srch cz-open" id="bke-q" onclick="czBookAdd()"><span>Ajouter un ingrédient ou une sous-recette…</span>'+ic('search')+'</button><div id="bke-sug" class="bke-sug"></div></div>'+
       '<div class="bke-tot" id="bke-tot"></div></div>'+
     '<div class="re-card"><div class="re-card-t">Procédé / méthode</div><textarea class="fi re-notes" id="bke-notes" placeholder="Pétrissage, pointage, façonnage, cuisson…"></textarea></div>';
   document.getElementById('bke-foot').innerHTML=(BKE.had?'<button class="btn btn-ghost" onclick="bkeReset()">'+ic('refresh')+' Reprendre la recette d’origine</button>':'')+

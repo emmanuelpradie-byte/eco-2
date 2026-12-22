@@ -50,7 +50,7 @@ function btCreate(){
 }
 function btPaint(){
   var box=document.getElementById('bons-list'); if(!box) return; var el=document.getElementById('bt-strip');
-  if(!el){ el=document.createElement('div'); el.id='bt-strip'; el.className='bt-strip'; var s=document.getElementById('bon-srch').closest('.srch')||box; s.parentNode.insertBefore(el,s); }
+  if(!el){ el=document.createElement('div'); el.id='bt-strip'; el.className='bt-strip'; var s=document.getElementById('bon-srch').closest('label')||box; s.parentNode.insertBefore(el,s); }
   var l=btSorted(); el.style.display=l.length||orders.length?'':'none';
   el.innerHTML='<div class="td-h">Bons types</div><div class="bt-row">'+l.map(function(t){
     return '<div class="bt-c"><button type="button" class="bt-u" onclick="btUse(\''+t.id+'\')"><b>'+esc(t.name)+'</b><small>'+btMeta(t)+'</small></button><button type="button" class="bt-m" onclick="btMenu(\''+t.id+'\')" aria-label="Options de « '+esc(t.name)+' »" title="Options">⋯</button></div>'; }).join('')+

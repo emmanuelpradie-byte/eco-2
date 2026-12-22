@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-22b',date:'22 décembre 2026 (soir)',items:[
+    ['search','Une seule façon de chercher','Ingrédient, recette, bon ou document : partout la même barre, les lettres A-Z et les filtres de la page Recettes.'],
+    ['layers','Sans quitter ta page','La recherche s’ouvre dans une fenêtre : tu ajoutes une recette à un bon, un livre ou un message sans changer de page.']
+  ]},
   {id:'2026-12-22',date:'22 décembre 2026',items:[
     ['wheat','Pourcentages boulanger','Dans une recette avec de la farine : le % de chaque ingrédient, le TH et le sel, calculés pendant que tu écris. Ils sont aussi sur la fiche, en PDF, Word et Excel.'],
     ['bon','Bons types','Garde un bon comme modèle (« Semaine normale »…) et refais-le en un geste, aux prix du jour.'],

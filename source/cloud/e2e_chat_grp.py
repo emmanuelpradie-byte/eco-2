@@ -53,15 +53,15 @@ with sync_playwright() as p:
     ok(B.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'390 px : pas de débordement')
     # bon d'économat partagé
     A.evaluate("(()=>{ var o=mkOrder(); o.name='Bon brioche'; ingredients.push({id:'gx',name:'Farine test chat',cat:'Farines',unit:'kg',price:1,allergens:[]}); o.items=[{id:uid(),ingId:'gx',qty:3,cost:3,uses:[]}]; orders.unshift(o); persist(); })()")
-    A.evaluate("chPickTab('bon')"); A.wait_for_timeout(100); A.locator('#ch-pick .ch-pi').first.click(); A.evaluate("chSend()"); A.wait_for_timeout(2500)
+    A.evaluate("chPickTab('bon')"); A.wait_for_timeout(100); A.locator('#cz-list .cz-i').first.click(); A.evaluate("chSend()"); A.wait_for_timeout(2500)
     B.evaluate("chFetch(false)"); B.wait_for_timeout(1500)
     nb=B.evaluate("orders.length"); B.locator('#ch-msgs .ch-att:has-text("Bon brioche") button').click(); B.wait_for_timeout(300)
     ok(B.evaluate("orders.length")==nb+1 and B.evaluate("orders[0].name")=='Bon brioche','Ben copie le bon reçu dans ses bons')
     # document de l'appli (PDF joint à une recette)
     A.evaluate("(()=>{ attPut('docA','data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK'); recipes.push({id:'rdoc',name:'Recette avec fiche',cat:'Pain',items:[],attachments:[{id:'docA',name:'Fiche recette.pdf',mime:'application/pdf',size:20}]}); persist(); })()")
     A.evaluate("chPickTab('doc')"); A.wait_for_timeout(100)
-    ok('Fiche recette.pdf' in A.inner_text('#ch-pick'),'documents de l’appli proposés')
-    A.locator('#ch-pick .ch-pi:has-text("Fiche recette.pdf")').click(); A.evaluate("chSend()"); A.wait_for_timeout(2500)
+    ok('Fiche recette.pdf' in A.inner_text('#cz-list'),'documents de l’appli proposés')
+    A.locator('#cz-list .cz-i:has-text("Fiche recette.pdf")').click(); A.evaluate("chSend()"); A.wait_for_timeout(2500)
     ok(db("select count(*) from chat_files where channel='%s' and name='Fiche recette.pdf'"%dm)=='1','document de l’appli envoyé comme fichier')
     # ── 10. groupe privé ──
     A.click('.ch-newg'); A.wait_for_timeout(300); A.fill('#chg-name','Équipe viennoiserie')

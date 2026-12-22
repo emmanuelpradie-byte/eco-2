@@ -297,7 +297,7 @@ function partPick(folder,isNew){
   document.getElementById('pk-title').textContent='Dossier « '+folder+' »';
   document.getElementById('pk-body').innerHTML='<div class="pk-hint">Choisis ce qui va dans ce dossier. Chaque type a son onglet ; ils seront rangés séparément mais visibles dans le même dossier.</div>'+
     '<div class="pk-tabs" id="pk-tabs"></div>'+
-    '<div class="srch" id="pk-srch">'+ic('search')+'<input class="sinp" id="pk-q" placeholder="Rechercher…" oninput="PICK.q=this.value;partPickList()"></div><div class="cn-filters pk-filters" id="pk-filters"></div><div class="cn-active" id="pk-active" style="display:none"></div><div id="pk-list"></div>';
+    '<div id="pk-srch">'+czBar('pick','Rechercher…')+'</div><div id="pk-list"></div>';
   var S=fbS('pick'); S.v={}; S.open='';
   partPickList(); openMod('m-pick');
 }
@@ -335,7 +335,7 @@ function pkTabsHTML(){
   var L=pkLists();
   return PK_TABS.map(function(t){
     var k=t[0], n=L[k].filter(function(x){ return PICK.sel[pkKey(k,x)]; }).length;
-    return '<button class="'+(PICK.tab===k?'on':'')+'" onclick="PICK.tab=\''+k+'\';partPickList()">'+ic(t[1])+'<span>'+t[2]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>';
+    return '<button class="'+(PICK.tab===k?'on':'')+'" onclick="PICK.tab=\''+k+'\';czReset0(\'pick\');partPickList()">'+ic(t[1])+'<span>'+t[2]+'</span>'+(n?'<em>'+n+'</em>':'')+'</button>';
   }).join('');
 }
 function pkRow(key,thumb,name,sub){
@@ -361,26 +361,25 @@ function partPickList(){
   var box=document.getElementById('pk-list'); if(!box) return;
   var tb=document.getElementById('pk-tabs'); if(tb) tb.innerHTML=pkTabsHTML();
   var q=normTxt(PICK.q), tab=PICK.tab||'rec', h='', fon=fbCount('pick')>0;
-  fbRender('pick'); var pf=document.getElementById('pk-filters'); if(pf) pf.style.display=tab==='rec'?'':'none';
+  var CL=tab==='rec'?[]:czRun('pick');
   var sr=document.getElementById('pk-srch'); if(sr) sr.style.display=tab==='rec'?'none':'';
   if(tab==='rec'){
     // recettes : on les choisit dans la page Recettes (même recherche, filtres et vignettes)
-    if(pf) pf.style.display='none';
     var chosen=recipes.filter(function(r){ return PICK.sel[r.id]; }).sort(function(a,b){ return (a.cat||'').localeCompare(b.cat||'','fr')||a.name.localeCompare(b.name,'fr'); });
-    h='<div class="pk-recgo"><button class="btn btn-gold" onclick="partPickRecs()">'+ic('book')+' '+(chosen.length?'Modifier la sélection':'Choisir mes recettes')+'</button><small>Dans la page Recettes : même recherche, mêmes filtres et mêmes vignettes. Touche une recette pour la cocher, puis « Terminer ».</small></div>'+
+    h='<div class="pk-recgo"><button class="btn btn-gold" onclick="partPickRecs()">'+ic('book')+' '+(chosen.length?'Modifier la sélection':'Choisir mes recettes')+'</button><small>Une fenêtre s’ouvre avec la même recherche et les mêmes filtres que la page Recettes. Touche une recette pour la cocher, puis « Terminer ».</small></div>'+
       (chosen.length?'<div class="pk-gb flat">'+chosen.map(function(r){
         var other=r.shared&&r.shareFolder&&r.shareFolder!==PICK.folder?' · dans « '+esc(r.shareFolder)+' »':'', w=0, co=0;
         try{ w=recWeight(r.id); co=recCostOf(r); }catch(e){}
         return pkRow(r.id,'<i class="pk-ph" style="--ch:'+catHue(r.cat||'')+'">'+recThumb(r)+'</i>',r.name,esc(r.cat||'')+' · '+fKg(w)+' · '+fEur(co)+other);
       }).join('')+'</div>':'<div class="pk-none">Aucune recette choisie pour ce dossier.</div>');
   } else if(tab==='bon'){
-    var bons=orders.filter(function(o){ return !q||ecoHas(o.name,q); }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+    var bons=CL;
     h=bons.length?'<div class="pk-gb flat">'+bons.map(function(o){
       var other=o.shared&&o.shareFolder&&o.shareFolder!==PICK.folder?' · dans « '+esc(o.shareFolder)+' »':'';
       return pkRow('o:'+o.id,'<i class="pk-ic">'+ic('bon')+'</i>',o.name,fDate(o.date)+' · '+(o.items||[]).length+' article'+((o.items||[]).length>1?'s':'')+' · '+fEur(orderCost(o))+other);
     }).join('')+'</div>':'<div class="pk-none">Aucun bon d’économat</div>';
   } else {
-    var isPdf=tab==='pdf', ds=pkDocs().filter(function(d){ return attIsPdf(d.att)===isPdf&&(!q||ecoHas(d.name,q)); });
+    var isPdf=tab==='pdf', ds=CL;
     h=(ds.length?'<div class="pk-gb flat">'+ds.map(function(d){
       return pkRow('d:'+d.id,'<i class="pk-ic'+(isPdf?' pdf':'')+'">'+ic(isPdf?'pdf':'image')+'</i>',d.name,(isPdf?'PDF':'Image')+' · '+attSize(d.att.size)+(d.isNew?' · nouveau':''));
     }).join('')+'</div>':'<div class="pk-none">'+(isPdf?'Aucun PDF':'Aucune image')+' dans ce dossier</div>')+

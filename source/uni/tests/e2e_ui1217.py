@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok(names('far','#ing-s','#ing-list')[:1]==['Farine de gruau T45'],'bon : même résultat')
     pg.evaluate("closeMod('m-ing'); openMod('m-subrec')"); pg.wait_for_timeout(300)
     pg.fill('#subrec-s','croiss'); pg.wait_for_timeout(250)
-    ok(pg.eval_on_selector_all('#subrec-list-m .pi2-n',"e=>e.map(x=>x.textContent.trim())")==['Pâte Croissant'],'sous-recette : même recherche')
+    ok(pg.eval_on_selector_all('#subrec-list-m .rc-name',"e=>e.map(x=>x.textContent.trim())")==['Pâte Croissant'],'sous-recette : même recherche')
     pg.evaluate("closeMod('m-subrec')")
     # en-tête et bouton +
     for P,t in [('livre','Livres'),('catalogue','Catalogue'),('bons','Bons')]:

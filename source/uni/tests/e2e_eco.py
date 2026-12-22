@@ -41,7 +41,7 @@ with sync_playwright() as p:
       ok(bon==liv,'ingrédients « %s » : bon %s = livre %s'%(q,bon,liv))
       pg.evaluate("closeMod('m-ing')")
       pg.evaluate("openMod('m-rec')"); pg.fill('#rec-mod-s',q); pg.evaluate("buildRecList()")
-      bonr=pg.evaluate("[...document.querySelectorAll('#rec-list-m .rpn')].map(e=>e.textContent)")
+      bonr=pg.evaluate("[...document.querySelectorAll('#rec-list-m .rc-name')].map(e=>e.textContent)")
       livr=pg.evaluate("q=>ecoFindRecs(q).map(r=>r.name)",q)
       ok(bonr==livr,'recettes « %s » : bon %s = livre %s'%(q,bonr,livr))
       pg.evaluate("closeMod('m-rec')")

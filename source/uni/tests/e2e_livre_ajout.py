@@ -21,8 +21,8 @@ with sync_playwright() as p:
     print('=====',tag)
     pg=b.new_page(viewport={'width':W,'height':H}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:d.accept())
     pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1300); pg.evaluate(SEED)
-    pg.evaluate("bkNew('Samedi',true); goPage('livre'); bkOpen(BK.cur); bkStartPick(); filterCat('Pain')"); pg.wait_for_timeout(300)
-    ok(pg.evaluate("CUR")=='recettes','choix des recettes dans la page Recettes')
+    pg.evaluate("bkNew('Samedi',true); goPage('livre'); bkOpen(BK.cur); bkStartPick(); fbPick('cz','cat','c:Pain')"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("CUR")=='livre' and pg.is_visible('#m-cz'),'choix des recettes dans une fenêtre, sans quitter le livre')
     # une recette touchée → même fenêtre que le bon
     pg.locator('[data-bk="tra"]').first.click(); pg.wait_for_timeout(300)
     ok(pg.is_visible('#m-rec') and pg.is_visible('#rec-kg-custom') and pg.is_visible('#mult-custom') and pg.locator('#m-rec .mgrid .mb').count()==5,'fenêtre du bon : poids, multiplicateur, ×1…×20')
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'pas de débordement')
     ok(not errs,'aucune erreur JS '+str(errs[:2]))
     if tag=='390px':
-      pg.evaluate("bkNew('Test',true); bkAdd([{id:'tra',m:5}]); goPage('livre'); bkOpen(BK.cur); bkStartPick(); filterCat('Pain')"); pg.wait_for_timeout(300)
+      pg.evaluate("bkNew('Test',true); bkAdd([{id:'tra',m:5}]); goPage('livre'); bkOpen(BK.cur); bkStartPick(); fbPick('cz','cat','c:Pain')"); pg.wait_for_timeout(300)
       pg.locator('[data-bk="mai"]').first.click(); pg.wait_for_timeout(400); pg.screenshot(path='/home/claude/t/livre_ajout_390.png')
     pg.close()
   b.close()
