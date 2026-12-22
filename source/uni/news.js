@@ -4,8 +4,8 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
-  {id:'2026-12-22c',date:'22 décembre 2026 (soir)',items:[
-    ['chat','Messagerie','Le salon général a été remplacé par des groupes. Tes conversations privées ne changent pas.']
+  {id:'2026-12-22d',date:'22 décembre 2026 (soir)',items:[
+    ['chat','Salon général : les infos','Dans Messages, le salon général sert maintenant aux infos : les mises à jour de l’appli, les ajouts d’Économat Pro dans Partage et les messages des admins. Tout le monde peut lire.']
   ]},
   {id:'2026-12-22b',date:'22 décembre 2026 (soir)',items:[
     ['search','Une seule façon de chercher','Ingrédient, recette, bon ou document : partout la même barre, les lettres A-Z et les filtres de la page Recettes.'],
