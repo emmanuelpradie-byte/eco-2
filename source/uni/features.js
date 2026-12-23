@@ -812,7 +812,7 @@ function ficheHTML(f){
     }).join('');
     var tot=s.main?'<tr class="tt"><td>TOTAL</td><td class="r">'+esc(fQtyNice(s.weight))+'</td><td></td><td>'+fEur(s.cost)+'</td></tr>'
                  :'<tr><td colspan="3" style="text-align:right;color:#8C8C8C;font-style:italic;font-size:9px">Coût de la sous-recette</td><td class="k">'+fEur(s.cost)+'</td></tr>';
-    return (si===0?'<tr class="ct"><td colspan="3">'+esc(s.title)+'</td><td class="r">'+esc(fQtyNice(s.weight))+'</td></tr>':head)+body+tot;
+    return head+body+tot;
   }).join('');
   var a=f.allergens;
   return '<div class="bx">'+
@@ -895,15 +895,15 @@ function ficheDrawPDF(doc,F,f,first){
     y=ty+38+12.3*(sub.length-1)+8;
     header();
     f.sections.forEach(function(s,si){
-      if(ensure(20+17,true)){}
-      band(si===0?s.title:'Sous-recette : '+s.title, s.weight>0?fQtyNice(s.weight):'Q.S.');
+      // la recette elle-même : pas de rappel du nom ni du poids, déjà en titre et dans TOTAL
+      if(si>0){ ensure(20+17,true); band('Sous-recette : '+s.title, s.weight>0?fQtyNice(s.weight):'Q.S.'); }
       s.rows.forEach(function(r,i){
         doc.setFont(F,'bold'); doc.setFontSize(9.5);
         var qw=doc.getTextWidth(r.qty);
         doc.setFont(F,r.sub?'medium':'normal');
         var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-(r.pct?46:10)-X.name));
         var rh=Math.max(16.7,6.5+nl.length*11);
-        if(ensure(rh,true)) band((si===0?s.title:'Sous-recette : '+s.title)+' (suite)');
+        if(ensure(rh,true)&&si>0) band('Sous-recette : '+s.title+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
         rgb('setDrawColor',SEP); doc.setLineWidth(0.6);
         if(!NP){ doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2); }

@@ -65,7 +65,7 @@ function bonPal(){
 function bonHex(c){ return c.map(function(x){ return ('0'+Math.max(0,Math.min(255,x|0)).toString(16)).slice(-2); }).join('').toUpperCase(); }
 function bonPalApply(){
   var p=bonPal(), r=document.documentElement.style, c=function(a){ return 'rgb('+a.join(',')+')'; };
-  r.setProperty('--bx-beige',c(p.beige)); r.setProperty('--bx-alt',c(p.alt)); r.setProperty('--bx-sep',c(p.sep)); r.setProperty('--bx-ink',c(p.ink));
+  r.setProperty('--bx-beige',c(p.beige)); r.setProperty('--bx-alt',c(p.alt)); r.setProperty('--bx-sep',c(p.sep)); r.setProperty('--bx-ink',c(p.ink)); r.setProperty('--bx-acc',c(p.acc||[30,150,85]));
 }
 (function(){
   var _a=window.applyTheme;

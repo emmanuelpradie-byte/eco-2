@@ -342,8 +342,8 @@ function ecoContrib(list){
     }catch(e){ if(window.console) console.warn(e); }
     return out;
   };
-  // seules les fiches du livre (PDF et aperçu) montrent le détail
-  ['bkPdf','bkPrev'].forEach(function(n){
+  // seules les fiches du livre (PDF, Word, Excel et aperçu) montrent le détail
+  ['bkPdf','bkPrev','exBook'].forEach(function(n){
     var f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ BK_SUMS_ON++; try{ return f.apply(this,arguments); } finally{ BK_SUMS_ON--; } };
   });

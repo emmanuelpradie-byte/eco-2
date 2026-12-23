@@ -22,7 +22,7 @@ with sync_playwright() as p:
         f=dl(pg,"exBook('%s','docx')"%bid,'b_%s.docx'%tag); z=zipfile.ZipFile(f); names=z.namelist(); hd=''.join(z.read(n).decode() for n in names if n.startswith('word/header'))
         ok('FICHE TECHNIQUE' in hd and 'SOMMAIRE' in hd and 'INDEX' in hd,'Word : bandeaux Sommaire / Fiche technique / Index')
         ok(P['beige'] in hd and P['ink'] in hd,'Word : bandeau aux couleurs du thème')
-        dx=z.read('word/document.xml').decode(); ok('w:fill="'+P['ink']+'"' in dx and 'w:fill="'+P['beige']+'"' in dx,'Word : en-tête de tableau encre, lignes de section beige')
+        dx=z.read('word/document.xml').decode(); ok('w:fill="'+P['ink']+'"' in dx and 'w:fill="'+P['alt']+'"' in dx,'Word : en-tête de tableau encre, une ligne sur deux teintée')
         d=docx.Document(f); ok(len(d.sections)>=4,'Word : une section par page (%d)'%len(d.sections))
         f=dl(pg,"exBook('%s','xlsx')"%bid,'b_%s.xlsx'%tag); wb=openpyxl.load_workbook(f); ws=wb[wb.sheetnames[1]]
         ok(any('FICHE TECHNIQUE'==c.value for r in ws.iter_rows() for c in r) and ws.merged_cells.ranges,'Excel : bandeau vertical « FICHE TECHNIQUE »')

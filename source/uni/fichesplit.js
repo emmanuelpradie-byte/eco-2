@@ -57,14 +57,14 @@ function ficheSplit(rec,mult){
   var _ex=exRec;
   exRec=function(r,fmt){
     if(fmt==='pdf'){ FICHE_CUR=ficheSplit(r); ficheDownload(); return; }
-    var f=ficheSplit(r), base='Fiche_'+exFile(f.name);
+    var f=ficheSplit(r), base='Fiche_'+exFile(f.name), ids=exSubIds(f.subs);
     if(fmt==='xlsx'){
-      var sh=[{name:f.name,cols:[36,18,14,22,13].concat(f.bp?[11]:[]),rows:exFicheRows(f,false)}];
-      f.subs.forEach(function(s){ sh.push({name:s.name,cols:[36,18,14,22,13].concat(s.bp?[11]:[]),rows:exFicheRows(s,false)}); });
+      var sh=[{name:f.name,cols:exFicheCols(f,false),rows:exFicheRows(f,false,ids)}];
+      f.subs.forEach(function(s){ sh.push({name:s.name,cols:exFicheCols(s,false),rows:exFicheRows(s,false,ids)}); });
       exSave(exXlsx(sh),base+'.xlsx',EX_MIME.xlsx);
     } else {
-      var bl=exFicheBlocks(f,false);
-      f.subs.forEach(function(s){ bl.push({pb:1}); bl=bl.concat(exFicheBlocks(s,false)); });
+      var bl=exFicheBlocks(f,false,ids);
+      f.subs.forEach(function(s){ bl.push({pb:1}); bl=bl.concat(exFicheBlocks(s,false,ids)); });
       exSave(exDocx(bl,f.name),base+'.docx',EX_MIME.docx);
     }
   };

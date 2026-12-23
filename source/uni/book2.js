@@ -281,26 +281,38 @@ function bk2Ext(b,lay,items){
   var lines=[];
   function add(title,map){ var ks=Object.keys(map).sort(function(a,c){ return a.localeCompare(c,'fr'); }); if(!ks.length){ lines.push({h:title}); lines.push({n:title==='ALLERGÈNES'?'Aucun allergène renseigné':'Aucun ingrédient',ids:[]}); return; } lines.push({h:title}); ks.forEach(function(k){ var ids=Object.keys(map[k]); lines.push({n:k,ids:ids,names:ids.map(function(id){ var r=bkR(id); return r?r.name:''; }).filter(Boolean)}); }); }
   if(b.index.ing) add('INGRÉDIENTS',ing); if(b.index.alg) add('ALLERGÈNES',alg);
-  var TOP=118, y=TOP, pages=1;
-  lines.forEach(function(l){ var h=l.h?32:14*(1+Math.floor(Math.max(0,l.ids?l.ids.length-1:0)/12)); if(y+h>786){ pages++; y=TOP; } y+=h; });
-  out.index={lines:lines,pages:pages};
+  out.index={lines:lines};
   return out;
+}
+// tableau « Ingrédients | Recettes », le même dans le PDF, Word, Excel et l'aperçu
+function bk2IdxGroups(lines){ var g=[], c=null; (lines||[]).forEach(function(l){ if(l.h){ c={h:l.h,col:l.h.charAt(0)+l.h.slice(1).toLowerCase(),rows:[]}; g.push(c); } else if(c) c.rows.push([l.n,(l.names||[]).join(', ')]); }); return g; }
+// découpe l'index en pages : [[{t:'h'|'th'|'r', …}]]
+function bk2IdxPages(X,data){
+  var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), TOP=88, y=TOP, pages=[[]];
+  function put(o){ o.y=y; pages[pages.length-1].push(o); y+=o.hh; }
+  function next(){ pages.push([]); y=TOP; }
+  bk2IdxGroups(data.lines).forEach(function(g){
+    var rows=g.rows.map(function(r){ doc.setFont(F,'normal'); doc.setFontSize(9); var a=doc.splitTextToSize(r[0],C2-12), b=doc.splitTextToSize(r[1]||'—',W-C2-10); return {t:'r',a:a,b:b,hh:Math.max(16.7,5.5+11.2*Math.max(a.length,b.length))}; });
+    if(y+26+19+rows[0].hh>X.BOTTOM) next();
+    put({t:'h',v:g.h,hh:26}); put({t:'th',v:g.col,hh:19});
+    rows.forEach(function(r,i){ if(y+r.hh>X.BOTTOM){ next(); put({t:'th',v:g.col,hh:19}); } r.alt=i%2===1; put(r); });
+    y+=12;
+  });
+  return pages;
 }
 function bk2DrawIndex(X,data,first,pageOf,num){
   if(!data||!data.lines.length) return;
-  var doc=X.doc, F=X.F, TOP=118, y=TOP, p=first;
-  function head(k){ doc.setPage(p); X.chrome('INDEX',num(p)); doc.setFont(F,'bold'); doc.setFontSize(22); X.rgb('setTextColor',X.INK); doc.text(k?'Index (suite)':'Index',X.cx,60,{align:'center'}); X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.6); doc.line(X.L,TOP-18,X.R,TOP-18); }
-  head(0); var k=0;
-  data.lines.forEach(function(l){
-    var pgs=l.ids?l.ids.map(function(id){ return pageOf[id]; }).filter(Boolean).map(num).filter(function(v,i,a){ return a.indexOf(v)===i; }).sort(function(a,c){ return a-c; }):[];
-    var chunks=[]; for(var i=0;i<pgs.length;i+=12) chunks.push(pgs.slice(i,i+12).join(', '));
-    var h=l.h?32:14*Math.max(1,chunks.length);
-    if(y+h>786){ p++; k++; y=TOP; head(k); }
-    if(l.h){ y+=14; doc.setFont(F,'bold'); doc.setFontSize(10.5); X.rgb('setTextColor',X.GREEN); doc.text(l.h,X.L,y); y+=18; return; }
-    doc.setFont(F,'normal'); doc.setFontSize(10); X.rgb('setTextColor',X.INK);
-    var n=l.n; while(n.length>3&&doc.getTextWidth(n)>X.R-X.L-150) n=n.slice(0,-2); doc.text(n+(n!==l.n?'…':''),X.L+10,y);
-    doc.setFont(F,'bold'); (chunks.length?chunks:['—']).forEach(function(c,j){ doc.text(c,X.R,y+j*14,{align:'right'}); });
-    y+=h;
+  var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), P=bonPal();
+  bk2IdxPages(X,data).forEach(function(ops,k){
+    doc.setPage(first+k); X.chrome('INDEX',num(first+k));
+    doc.setFont(F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(k?'Index (suite)':'Index',X.L,56);
+    X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,72,X.R,72);
+    ops.forEach(function(o){
+      if(o.t==='h'){ doc.setFont(F,'bold'); doc.setFontSize(10); X.rgb('setTextColor',X.GREEN); doc.text(o.v,X.L,o.y+18); }
+      else if(o.t==='th'){ X.rgb('setFillColor',X.INK); doc.rect(X.L,o.y,W,19,'F'); doc.setFont(F,'bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255); doc.text(o.v,X.L+4,o.y+12.5); doc.text('Recettes',X.L+C2,o.y+12.5); }
+      else { if(o.alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,o.y,W,o.hh,'F'); }
+        doc.setFont(F,'normal'); doc.setFontSize(9); X.rgb('setTextColor',X.INK); doc.text(o.a,X.L+4,o.y+11.8,{lineHeightFactor:1.244}); doc.text(o.b,X.L+C2,o.y+11.8,{lineHeightFactor:1.244}); }
+    });
   });
 }
 
@@ -464,7 +476,7 @@ function bk2NewEd(){
         if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(!t) return; toc+='<div class="bkv-l"><span><i>'+esc(t.title)+'</i></span><i></i></div>'; pages+='<div class="bkv-p bkv-text"><h2>'+esc(t.title)+'</h2>'+String(t.body||'').split(/\n{2,}/).map(function(p){ return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'; }).join('')+'</div>'; return; }
         if(e.k==='plan'){ toc+='<div class="bkv-l"><span><i>Planning de fabrication</i></span><i></i></div>'; pages+='<div class="bkv-p bkv-text"><h2>Planning de fabrication</h2>'+bkDays(b).map(function(d){ var its=bk2DayItems(b,d.id,all.map(function(x){ return x.id; })); return its.length?'<h3>'+esc(d.name)+'</h3><ol>'+its.map(function(x){ var r=bkR(x.id); return '<li>'+esc(r?r.name:'?')+(x.m&&x.m!==1?' × '+fQ(x.m):'')+'</li>'; }).join('')+'</ol>':''; }).join('')+'</div>'; return; }
         if(e.k==='index'){ toc+='<div class="bkv-l"><span><i>Index</i></span><i></i></div>'; var ix=(bk2Ext(b,lay,all).index||{lines:[]}).lines;
-          pages+='<div class="bkv-p bkv-text bkv-idx"><h2>Index</h2>'+ix.map(function(l){ return l.h?'<h3>'+esc(l.h)+'</h3>':'<div class="bkv-ix"><span>'+esc(l.n)+'</span><small>'+esc((l.names||[]).join(', '))+'</small></div>'; }).join('')+'<p class="re-hint">Dans le PDF, chaque ligne donne les numéros de page.</p></div>'; return; }
+          pages+='<div class="bkv-p bkv-text bkv-idx"><h2>Index</h2>'+bk2IdxGroups(ix).map(function(g){ return '<h3>'+esc(g.h)+'</h3><table class="bkv-ixt"><thead><tr><th>'+esc(g.col)+'</th><th>Recettes</th></tr></thead><tbody>'+g.rows.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1]||'—')+'</td></tr>'; }).join('')+'</tbody></table>'; }).join('')+'</div>'; return; }
         if(e.k!=='rec') return; var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return;
         var c2=bkCatOf(r); if(c2!==last){ toc+='<div class="bkv-c">'+esc(c2)+'</div>'; last=c2; }
         toc+='<div class="bkv-l"><span>'+esc(r.name)+'</span><i></i></div>';

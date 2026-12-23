@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-23',date:'23 décembre 2026',items:[
+    ['list','Recettes : le total en bas seulement','Dans le tableau d’une recette, le nom et le poids ne sont plus répétés en haut : le total est en bas, dans l’appli, le PDF, Word et Excel.'],
+    ['download','Word et Excel comme le PDF','Mêmes tableaux dans Word, et dans Excel le procédé passe à la ligne pour tenir sur la page.'],
+    ['book','Index du livre en tableau','L’index montre le nom des recettes en face de chaque ingrédient, partout pareil.']
+  ]},
   {id:'2026-12-22d',date:'22 décembre 2026 (soir)',items:[
     ['chat','Salon général : les infos','Dans Messages, le salon général sert maintenant aux infos : les mises à jour de l’appli, les ajouts d’Économat Pro dans Partage et les messages des admins. Tout le monde peut lire.']
   ]},
