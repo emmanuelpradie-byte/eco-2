@@ -9,6 +9,8 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -44,6 +46,8 @@ public class Appli extends Activity {
     WebView vue;
     ValueCallback<Uri[]> choix;
     Uri photo;
+    boolean enPanne;   // page « Pas de connexion » affichée
+    ConnectivityManager.NetworkCallback reseau;
     final HashMap<Integer, Fichier> fichiers = new HashMap<>();
 
     static class Fichier { Uri uri; File file; OutputStream flux; String mime; boolean ouvrir; }
@@ -51,7 +55,12 @@ public class Appli extends Activity {
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        couleur(getColor(R.color.fond));
         creer();
+        // le réseau revient : l'appli se recharge seule si elle n'avait pas pu s'ouvrir
+        ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).registerDefaultNetworkCallback(reseau = new ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(Network n) { vue.postDelayed(() -> { if (enPanne) vue.loadUrl(SITE); }, 1200); }
+        });
         if (etat == null || vue.restoreState(etat) == null) vue.loadUrl(SITE);
         // Android 9 et avant : autorisation pour enregistrer dans Téléchargements
         if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
@@ -91,8 +100,10 @@ public class Appli extends Activity {
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!r.isForMainFrame()) return;
+            enPanne = true;
             v.loadDataWithBaseURL(null, "<meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:16px sans-serif;background:#FBF8F3;color:#231F20;display:grid;place-items:center;height:90vh;text-align:center'><div><h2>Pas de connexion</h2><p>Connecte-toi à Internet pour la première ouverture.</p><p><a href='" + SITE + "' style='display:inline-block;padding:14px 22px;border-radius:12px;background:#231F20;color:#fff;text-decoration:none'>Réessayer</a></p></div>", "text/html", "utf-8", null);
         }
+        @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap b) { if (u != null && u.startsWith(SITE)) enPanne = false; }
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { v.destroy(); creer(); vue.loadUrl(SITE); return true; }
     }
 
@@ -207,6 +218,7 @@ public class Appli extends Activity {
         vue.evaluateJavascript("window.natBack?natBack():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); vue.saveState(b); }
+    @Override protected void onDestroy() { super.onDestroy(); try { ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(reseau); } catch (Exception e) { } vue.destroy(); }
     @Override protected void onPause() { super.onPause(); vue.onPause(); }
     @Override protected void onResume() { super.onResume(); vue.onResume(); }
 }

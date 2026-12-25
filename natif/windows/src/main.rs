@@ -13,7 +13,7 @@ fn ouvrir_dehors(url: &str) {
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(SITE.parse().unwrap()))
+            let mut fenetre = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(SITE.parse().unwrap()))
                 .title("Économat Pro")
                 .inner_size(1400.0, 900.0)
                 .min_inner_size(380.0, 600.0)
@@ -37,8 +37,19 @@ fn main() {
                         ouvrir_dehors(url.as_str());
                     }
                     NewWindowResponse::Deny
-                })
-                .build()?;
+                });
+            // essais automatiques de fabrication : port d'inspection, seulement si demandé
+            if let Ok(port) = std::env::var("ECO_TEST_PORT") {
+                fenetre = fenetre.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"));
+            }
+            let fenetre = fenetre.build()?;
+            // petit écran : la fenêtre prend toute la place au lieu de dépasser
+            if let Ok(Some(e)) = fenetre.current_monitor() {
+                let t = e.size().to_logical::<f64>(e.scale_factor());
+                if t.width < 1480.0 || t.height < 980.0 {
+                    let _ = fenetre.maximize();
+                }
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

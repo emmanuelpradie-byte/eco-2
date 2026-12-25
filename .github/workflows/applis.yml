@@ -35,7 +35,7 @@ jobs:
           Start-Process sortie/Economat-Pro-Windows.exe -ArgumentList '/S' -Wait
           $f = 'sortie/windows.txt'
           $exe = (Get-ChildItem "$env:LOCALAPPDATA" -Filter "economat-pro.exe" -Recurse -Depth 2 -ErrorAction SilentlyContinue)[0].FullName
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          $env:ECO_TEST_PORT = '9222'
           Start-Process $exe
           node natif/tests/cdp.mjs 9222 $f
           "exe: $exe" | Out-File -Append -Encoding utf8 $f
@@ -62,7 +62,7 @@ jobs:
           mkdir sortie; cp natif/mac/sortie/Economat-Pro-Mac.dmg sortie/
           hdiutil attach -nobrowse sortie/Economat-Pro-Mac.dmg; cp -R "/Volumes/Économat Pro/Économat Pro.app" /Applications/
           EXE="/Applications/Économat Pro.app/Contents/MacOS/economat"
-          (ECO_TEST=$PWD/sortie "$EXE" 2>sortie/mac-erreurs.txt & P=$!; sleep 24; screencapture -x sortie/mac-ecran.png || true; sleep 26; kill $P 2>/dev/null || true)
+          (ECO_TEST=$PWD/sortie "$EXE" 2>sortie/mac-erreurs.txt & P=$!; sleep 24; screencapture -x sortie/mac-ecran.png || true; sleep 45; kill $P 2>/dev/null || true)
           mv sortie/resultat.txt sortie/mac.txt || echo "PAS DE RESULTAT" > sortie/mac.txt
           { codesign -dv "/Applications/Économat Pro.app" 2>&1 | head -5; lipo -info "$EXE"; ls -l ~/Downloads; cat ~/Downloads/essai-economat.txt; echo; ls -l ~/Library/Application\ Support/Economat\ Pro; } >> sortie/mac.txt 2>&1 || true
           cat sortie/mac.txt

@@ -144,6 +144,20 @@ final class Appli: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         NSApp.windowsMenu = f
     }
 
+    // même chemin que sans connexion : la copie gardée sur le Mac, avec les données du site
+    func essaiHorsLigne(_ dossier: String) {
+        self.vue.evaluateJavaScript("localStorage.setItem('essai','42')") { _, _ in
+            guard let h = try? String(contentsOf: self.copie, encoding: .utf8) else { NSApp.terminate(nil); return }
+            self.vue.loadSimulatedRequest(URLRequest(url: SITE), responseHTML: h)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+                self.vue.evaluateJavaScript("JSON.stringify({horsligne:true,url:location.href,connexion:!!document.getElementById('g-go'),donnees:localStorage.getItem('essai'),natif:NAT})") { r, e in
+                    if let f = FileHandle(forWritingAtPath: dossier + "/resultat.txt") { f.seekToEndOfFile(); f.write("\n\(r ?? "nul") \(e.map { "\($0)" } ?? "")\n".data(using: .utf8)!) }
+                    NSApp.terminate(nil)
+                }
+            }
+        }
+    }
+
     // essai automatique (fabrication) : ouvre l'appli, enregistre un fichier, prend une image
     func essai(_ dossier: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
@@ -153,7 +167,7 @@ final class Appli: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                     self.vue.takeSnapshot(with: nil) { i, _ in
                         if let t = i?.tiffRepresentation, let b = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { try? b.write(to: URL(fileURLWithPath: dossier + "/mac.png")) }
-                        NSApp.terminate(nil)
+                        self.essaiHorsLigne(dossier)
                     }
                 }
             }
