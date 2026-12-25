@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F3">
+<meta name="description" content="Télécharger Économat Pro pour Windows, Mac et Android">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Installer Économat Pro</title>
+<style>
+__FONTS__
+*{box-sizing:border-box}
+:root{--bg:#FBF8F3;--p:#fff;--i:#231F20;--i3:#6b6460;--bd:#e6dfd3;--beige:#F2DCBA}
+@media(prefers-color-scheme:dark){:root{--bg:#191716;--p:#242120;--i:#f4efe8;--i3:#b0a79f;--bd:#3a3533}}
+body{margin:0;background:var(--bg);color:var(--i);font:400 15px/1.55 Poppins,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 48px}
+main{max-width:620px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;margin:12px 0 26px}
+header img{width:64px;height:64px;border-radius:15px;flex:none}
+h1{font-size:25px;line-height:1.2;margin:0}
+header p{margin:3px 0 0;color:var(--i3);font-size:14px}
+section{background:var(--p);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 4px}
+.sys{color:var(--i3);font-size:13.5px;margin:0 0 16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--i);background:var(--i);color:var(--bg);font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;padding:0 16px;text-align:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.alt{background:none;color:var(--i);border-color:var(--bd);font-size:15px}
+.btn:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--beige);outline-offset:2px}
+h3{font-size:14px;margin:18px 0 6px}
+ol{margin:0;padding-left:20px} li{margin:5px 0}
+.ou{border-top:1px solid var(--bd);margin-top:20px;padding-top:18px}
+.ou p{margin:0 0 12px;font-size:14px;color:var(--i3)}
+.ou b{color:var(--i)}
+details{background:var(--p);border:1px solid var(--bd);border-radius:18px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:17px 20px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:9px;height:9px;border:solid var(--i3);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}
+details[open] summary::after{transform:rotate(-135deg);margin-top:5px}
+details section{border:0;margin:0;padding:0 20px 20px;background:none} details h2{display:none}
+.autres{font-size:13px;font-weight:700;color:var(--i3);margin:26px 0 10px}
+.fin{display:block;text-align:center;margin-top:26px;color:var(--i);font-weight:700}
+.ok{padding:14px 16px;border-radius:12px;background:var(--beige);color:#231F20;font-weight:700;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icons/icon-192.png" alt=""><div><h1>Installer Économat Pro</h1><p>Tu te connectes avec ton compte habituel. Tes recettes et tes bons suivent.</p></div></header>
+<div id="principal"></div>
+<div class="autres" id="autres-t">Un autre appareil ?</div>
+<div id="autres"></div>
+<a class="fin" href="./index.html">Continuer dans le navigateur</a>
+</main>
+
+<template id="t-windows"><section>
+<h2>Windows</h2><p class="sys">Windows 10 ou 11</p>
+<a class="btn" href="https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/Economat-Pro-Windows.exe">__DL__ Télécharger pour Windows</a>
+<h3>Pour l’installer</h3>
+<ol><li>Ouvre le fichier <b>Economat-Pro-Windows.exe</b>, puis suis les étapes.</li>
+<li>Si un message bleu « Windows a protégé votre ordinateur » s’affiche : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li></ol>
+<div class="ou"><p><b>Sans fichier, avec les notifications.</b> Edge ou Chrome peut installer l’appli directement, sans message d’alerte.</p>
+<button type="button" class="btn alt pwa" hidden>Installer avec ce navigateur</button>
+<a class="btn alt edge" href="microsoft-edge:https://emmanuelpradie-byte.github.io/eco-2/installer.html" hidden>Ouvrir cette page dans Edge</a>
+<p class="main-pwa" hidden style="margin:0">Dans Edge : menu <b>…</b> → <b>Applications</b> (ou <b>Plus d’outils</b>) → <b>Installer ce site en tant qu’application</b>. Dans Chrome : l’icône d’installation à droite de l’adresse.</p></div>
+</section></template>
+
+<template id="t-mac"><section>
+<h2>Mac</h2><p class="sys">macOS 12 ou plus récent, puces Apple et Intel</p>
+<a class="btn" href="https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/Economat-Pro-Mac.dmg">__DL__ Télécharger pour Mac</a>
+<h3>Pour l’installer</h3>
+<ol><li>Ouvre <b>Economat-Pro-Mac.dmg</b> et glisse Économat Pro dans <b>Applications</b>.</li>
+<li>Ouvre l’appli une première fois. Le Mac la bloque : ferme le message.</li>
+<li>Va dans <b>Réglages Système → Confidentialité et sécurité</b>, descends, puis clique <b>Ouvrir quand même</b>. C’est à faire une seule fois.</li></ol>
+<div class="ou"><p><b>Sans fichier, avec les notifications.</b> C’est aussi le plus simple sur Mac, sans message d’alerte.</p>
+<button type="button" class="btn alt pwa" hidden>Installer avec ce navigateur</button>
+<p class="main-pwa" hidden style="margin:0">Dans Safari (macOS 14 ou plus) : ouvre l’appli, puis menu <b>Fichier → Ajouter au Dock</b>. Dans Chrome ou Edge : l’icône d’installation à droite de l’adresse.</p></div>
+</section></template>
+
+<template id="t-android"><section>
+<h2>Android</h2><p class="sys">Android 7 ou plus récent</p>
+<a class="btn" href="telecharger/Economat-Pro-Android.apk" download>__DL__ Télécharger pour Android</a>
+<h3>Pour l’installer</h3>
+<ol><li>Ouvre le fichier <b>Economat-Pro-Android.apk</b> depuis les téléchargements.</li>
+<li>Si le téléphone le demande, autorise ton navigateur à installer des applis, puis reviens en arrière.</li>
+<li>Touche <b>Installer</b>. Si Play Protect s’affiche : <b>Plus de détails</b>, puis <b>Installer quand même</b>.</li></ol>
+<div class="ou"><p><b>Sans fichier, avec les notifications.</b> Chrome peut installer l’appli directement, sans message d’alerte.</p>
+<button type="button" class="btn alt pwa" hidden>Installer avec ce navigateur</button>
+<a class="btn alt chrome" href="intent://emmanuelpradie-byte.github.io/eco-2/installer.html#Intent;scheme=https;package=com.android.chrome;end" hidden>Ouvrir cette page dans Chrome</a>
+<p class="main-pwa" hidden style="margin:0">Dans Chrome : menu <b>⋮</b> → <b>Ajouter à l’écran d’accueil</b> → <b>Installer</b>.</p></div>
+</section></template>
+
+<template id="t-iphone"><section>
+<h2>iPhone et iPad</h2><p class="sys">Sans téléchargement : Apple ne permet pas d’installer un fichier</p>
+<ol><li>Ouvre l’appli dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b>.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol>
+</section></template>
+
+<script>
+(function(){
+  var ua=navigator.userAgent, ici=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iphone':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':/Mac/.test(ua)?'mac':'';
+  var noms={windows:'Windows',mac:'Mac',android:'Android',iphone:'iPhone et iPad'}, ev=null;
+  function mod(k){ return document.getElementById('t-'+k).content.cloneNode(true); }
+  if(ici) document.getElementById('principal').appendChild(mod(ici)); else document.getElementById('autres-t').textContent='Choisis ton appareil';
+  Object.keys(noms).forEach(function(k){ if(k===ici) return; var d=document.createElement('details'), s=document.createElement('summary'); s.textContent=noms[k]; d.appendChild(s); d.appendChild(mod(k)); document.getElementById('autres').appendChild(d); });
+  var chromium=/Chrome\/|Edg\//.test(ua), P=document.getElementById('principal');
+  function un(sel,box){ return (box||P).querySelector(sel); }
+  // consignes écrites partout ; bouton en un geste quand ce navigateur sait le faire
+  document.querySelectorAll('.main-pwa').forEach(function(e){ e.hidden=false; });
+  if(ici==='windows'&&!chromium) un('.edge').hidden=false;
+  if(ici==='android'&&(!chromium||/; wv\)/.test(ua))) un('.chrome').hidden=false;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ev=e; var b=un('.pwa'); if(b){ b.hidden=false; un('.main-pwa').hidden=true; } });
+  document.addEventListener('click',function(e){ var b=e.target.closest('.pwa'); if(!b||!ev) return; var x=ev; ev=null; x.prompt(); x.userChoice.then(function(r){ if(r.outcome==='accepted') fini(b); else { b.hidden=true; un('.main-pwa').hidden=false; } }); });
+  function fini(b){ var d=document.createElement('div'); d.className='ok'; d.textContent='Installée. Ouvre-la avec son icône.'; b.replaceWith(d); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

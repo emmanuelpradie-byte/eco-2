@@ -1,0 +1,126 @@
+# Fabrique les applis Windows (.exe) et Mac (.dmg), les essaie, puis les publie dans « Releases ».
+# L'appli Android (.apk) est déjà signée dans telecharger/ : elle est seulement essayée ici.
+# Se lance quand le dossier natif change, ou à la main (onglet Actions → Run workflow).
+name: Applis à télécharger
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['natif/**', 'telecharger/**', '.github/workflows/applis.yml']
+
+permissions:
+  contents: write
+
+concurrency: applis
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: natif/windows }
+      - name: Construire
+        working-directory: natif/windows
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Installer et essayer
+        shell: pwsh
+        run: |
+          mkdir sortie | Out-Null
+          Copy-Item (Get-ChildItem natif/windows/target/release/bundle/nsis/*.exe)[0] sortie/Economat-Pro-Windows.exe
+          Start-Process sortie/Economat-Pro-Windows.exe -ArgumentList '/S' -Wait
+          $f = 'sortie/windows.txt'
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA" -Filter "economat-pro.exe" -Recurse -Depth 2 -ErrorAction SilentlyContinue)[0].FullName
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          Start-Process $exe
+          node natif/tests/cdp.mjs 9222 $f
+          "exe: $exe" | Out-File -Append -Encoding utf8 $f
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu","$env:USERPROFILE\Desktop" -Filter "*conomat*" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName } | Out-File -Append -Encoding utf8 $f
+          Get-ChildItem "$env:USERPROFILE\Downloads" | ForEach-Object { "$($_.Name) $($_.Length)" } | Out-File -Append -Encoding utf8 $f
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $i = New-Object System.Drawing.Bitmap $b.Width,$b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
+          $i.Save("$pwd\sortie\windows.png")
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: sortie }
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire
+        run: bash natif/mac/construire.sh
+      - name: Installer et essayer
+        run: |
+          mkdir sortie; cp natif/mac/sortie/Economat-Pro-Mac.dmg sortie/
+          hdiutil attach -nobrowse sortie/Economat-Pro-Mac.dmg; cp -R "/Volumes/Économat Pro/Économat Pro.app" /Applications/
+          EXE="/Applications/Économat Pro.app/Contents/MacOS/economat"
+          (ECO_TEST=$PWD/sortie "$EXE" 2>sortie/mac-erreurs.txt & P=$!; sleep 24; screencapture -x sortie/mac-ecran.png || true; sleep 26; kill $P 2>/dev/null || true)
+          mv sortie/resultat.txt sortie/mac.txt || echo "PAS DE RESULTAT" > sortie/mac.txt
+          { codesign -dv "/Applications/Économat Pro.app" 2>&1 | head -5; lipo -info "$EXE"; ls -l ~/Downloads; cat ~/Downloads/essai-economat.txt; echo; ls -l ~/Library/Application\ Support/Economat\ Pro; } >> sortie/mac.txt 2>&1 || true
+          cat sortie/mac.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: sortie }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Construire l'appli d'essai
+        run: |
+          yes 2>/dev/null | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
+          bash natif/android/construire.sh essai
+      - name: Accélération
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Essayer
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash natif/tests/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android, path: sortie }
+
+  publier:
+    needs: [windows, mac, android]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: recu }
+      - name: Garder les images d'essai (branche captures-applis)
+        run: |
+          mkdir /tmp/c; cp recu/*/*.png recu/*/*.txt /tmp/c/ 2>/dev/null || true
+          cd /tmp/c; git init -q -b captures-applis; git config user.name applis; git config user.email applis@users.noreply.github.com
+          echo "${{ github.sha }} windows=${{ needs.windows.result }} mac=${{ needs.mac.result }} android=${{ needs.android.result }}" > etat.txt
+          (cd $GITHUB_WORKSPACE/recu; ls -l */*.exe */*.dmg; sha256sum */*.exe */*.dmg) >> etat.txt || true
+          git add -A; git commit -qm "Essais ${{ github.run_number }}"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} captures-applis
+      - uses: softprops/action-gh-release@v2
+        if: needs.windows.result == 'success' && needs.mac.result == 'success'
+        with:
+          tag_name: applis-${{ github.run_number }}
+          name: Économat Pro pour Windows, Mac et Android (n° ${{ github.run_number }})
+          make_latest: true
+          body: "Page d'installation : https://emmanuelpradie-byte.github.io/eco-2/installer.html"
+          files: |
+            recu/windows/Economat-Pro-Windows.exe
+            recu/mac/Economat-Pro-Mac.dmg
+            telecharger/Economat-Pro-Android.apk

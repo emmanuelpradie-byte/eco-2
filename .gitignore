@@ -1,3 +1,7 @@
 source/uni/app.js
 source/uni/index.html
 __pycache__/
+natif/android/sortie/
+natif/mac/sortie/
+natif/windows/target/
+natif/windows/gen/

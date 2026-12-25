@@ -19,6 +19,12 @@ if keep:
     h=re.sub(r'window\.ECO_SERVER=\{[^}]*\};',lambda _:keep,h,count=1)
     open(site+'index.html','w',encoding='utf-8').write(h); print('Serveur intégré conservé')
 for f in ['index.html','sw.js','manifest.json']: shutil.copy(site+f,os.path.join(root,f))
+# page d'installation (Windows, Mac, Android), avec la police de l'appli
+h=open(os.path.join(here,'uni','installer.html'),encoding='utf-8').read()
+f=dict(re.findall(r"(\w+):'([A-Za-z0-9+/=]{5000,})'",re.search(r'var BON_FONTS=\{(.*?)\};',open(os.path.join(here,'uni','m.js'),encoding='utf-8').read(),re.S).group(1)))
+h=h.replace('__FONTS__',''.join("@font-face{font-family:Poppins;font-weight:%d;font-display:swap;src:url(data:font/ttf;base64,%s)}\n"%(w,f[k]) for w,k in((400,'regular'),(700,'bold'))))
+h=h.replace('__DL__','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>')
+open(os.path.join(root,'installer.html'),'w',encoding='utf-8').write(h)
 os.makedirs(os.path.join(root,'icons'),exist_ok=True)
 for f in os.listdir(site+'icons'): shutil.copy(site+'icons/'+f,os.path.join(root,'icons',f))
 print('Site mis à jour : index.html, sw.js, manifest.json, icons/')

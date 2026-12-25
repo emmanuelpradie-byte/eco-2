@@ -2741,3 +2741,5 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .vu-adm-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}
 .cw-t .vu-dot{margin-right:2px}
 .vu-lbl{color:#25a55a}
+.gate-inst{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;margin-top:10px}
+.gate-inst svg{width:15px;height:15px}
