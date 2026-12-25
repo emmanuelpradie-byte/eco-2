@@ -2821,19 +2821,27 @@ function parseHeaderTables(res){
       if(!unit && /\bkg\b/i.test(L[i].t)) unit='kg';
       i++;
     }
+    // fiche faite par l'appli, reconnue à sa ligne « … · Poids total … · édité le … »
+    var own=-1;
+    for(var o=h-1;o>=0 && o>=h-6 && L[o].page===L[h].page;o--) if(/(^|· )Poids total \d/.test(L[o].t)){ own=o; break; }
     var items=[], last=null;
     for(;i<L.length;i++){
       var t=L[i].t;
       if(TABLE_HEAD.test(t)) break;
       if(/^total\b/i.test(t)){ i++; break; }
+      t=t.replace(/\s*\bvoir p\. ?\d+/i,'');     // renvoi à une page du livre, pas une quantité
       var tok=t.split(' '), qi=-1;
-      for(var k=1;k<tok.length;k++) if(/^(\d+(?:[.,]\d+)?|q\.?s\.?)$/i.test(tok[k])){ qi=k; break; }
+      // un pourcentage (« Farine 100 % 3,9 kg ») n'est pas une quantité
+      for(var k=1;k<tok.length;k++) if(/^(\d+(?:[.,]\d+)?|q\.?s\.?)$/i.test(tok[k]) && tok[k+1]!=='%'){ qi=k; break; }
       if(qi>0 && /[A-Za-zÀ-ÿ]/.test(tok.slice(0,qi).join(' '))){
-        var qs=/^q/i.test(tok[qi]);
-        last={detectedName:tok.slice(0,qi).join(' '), quantity:qs?0:parseFloat(tok[qi].replace(',','.')),
-              unit:unit||'g', unitDetected:true, unitGuessedKg:!unit, confidence:95};
+        // l'unité écrite après le nombre l'emporte sur celle de l'en-tête
+        var qs=/^q/i.test(tok[qi]), ru=!qs&&tok[qi+1]&&UNIT_CELL.test(tok[qi+1])?normUnit(tok[qi+1]):'';
+        last={detectedName:tok.slice(0,qi).join(' ').replace(/\s*\(sous-recette[^)]*\)/i,''), quantity:qs?0:parseFloat(tok[qi].replace(',','.')),
+              unit:ru||unit||'g', unitDetected:true, unitGuessedKg:!ru&&!unit, confidence:95};
         items.push(last); continue;
       }
+      // Fiche de l'appli : jusqu'à TOTAL, une ligne sans quantité est la suite d'un nom trop long
+      if(own>=0 && last && L[i].page===L[h].page){ last.detectedName=(last.detectedName+' '+t).replace(/\s*\(sous-recette[^)]*\)/i,''); continue; }
       // Nom coupé sur deux lignes (« Farine de » / « tradition »)
       if(last && !/\d/.test(t) && t.split(' ').length<=3 &&
          (/^[a-zà-ÿ]/.test(t) || /\b(de|d'|d’|du|des|à|au|aux|en|et)$/i.test(last.detectedName))){
@@ -2841,6 +2849,10 @@ function parseHeaderTables(res){
       }
       break;
     }
+    // Colonne « % boulanger » : retirée des noms quand presque toutes les lignes en ont un ;
+    // un pourcentage isolé (« Beurre 82 % ») fait partie du nom
+    var PCT=/\s+\d+(?:[.,]\d+)?\s*%$/, wp=items.filter(function(x){ return PCT.test(x.detectedName); }).length;
+    if(wp>=2 && wp>=items.length*.6) items.forEach(function(x){ x.detectedName=x.detectedName.replace(PCT,''); });
     // Ligne de total mal écrite (« Tol 1848 ») : sa quantité est la somme des autres
     if(items.length>=3){
       var lastIt=items[items.length-1], sum=0;
@@ -2850,14 +2862,18 @@ function parseHeaderTables(res){
     // Colonne sans unité (« Ingrédients  X1 ») : des grammes, sauf si toutes
     // les valeurs sont petites et décimales (0,500 · 1,2) — alors des kilos
     if(!unit && items.length){
-      var vals=items.map(function(x){ return x.quantity||0; }).filter(function(v){ return v>0; });
+      var free=items.filter(function(x){ return x.unitGuessedKg; }), vals=free.map(function(x){ return x.quantity||0; }).filter(function(v){ return v>0; });
       if(vals.length && vals.every(function(v){ return v<=10; }) && vals.some(function(v){ return v%1!==0; }))
-        items.forEach(function(x){ x.unit='kg'; });
+        free.forEach(function(x){ x.unit='kg'; });
     }
     if(!items.length) return;
     // Titre : la ligne significative la plus proche au-dessus du tableau
     var title='';
-    for(var u=h-1;u>=0 && u>=h-8;u--){
+    // fiche de l'appli : son nom est juste au-dessus de cette ligne
+    if(own>0) for(var ow=own-1;ow>=0 && ow>=own-3 && L[ow].page===L[own].page && !/^(fiche technique|total)\b/i.test(L[ow].t);ow--) title=(L[ow].t+' '+title).trim();
+    // anciennes fiches : la première ligne du tableau répétait le nom et le poids total
+    if(own>0 && items.length>1 && bkslug(items[0].detectedName)===bkslug(title)) items.shift();
+    for(var u=title?-1:h-1;u>=0 && u>=h-8;u--){
       var s=L[u].t;
       if(/^total\b/i.test(s) || TABLE_HEAD.test(s)) break;
       if(GENERIC_TITLE.test(s) || STEP_MARK.test(s) || /^[a-zà-ÿ(]/.test(s) || /^\d+$/.test(s) ||

@@ -80,7 +80,7 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/imp_sub.png')
     pg.evaluate("saveRecipe()"); pg.wait_for_timeout(200)
     chk('fin : liste des recettes', pg.evaluate("CUR")=='recettes' and pg.evaluate("!localStorage.getItem('v4_ridraft')") and pg.evaluate("document.getElementById('imp-bar')")==None)
-    chk('Pain + Poolish créées et reliées', pg.evaluate("(()=>{var p=recipes.find(r=>r.name==='Pain'),s=recipes.find(r=>r.name==='Poolish');return !!(p&&s&&!s._imp&&p.items.some(i=>i.refId===s.id)&&p.items.every(i=>!i.imp))})()"))
+    chk('Pain + Poolish créées et reliées', pg.evaluate("(()=>{var p=recipes.find(r=>r.name==='Pain'),s=recipes.find(r=>r.name.indexOf('Poolish')===0);return !!(p&&s&&!s._imp&&p.items.some(i=>i.refId===s.id)&&p.items.every(i=>!i.imp))})()"))
     chk('recette Croissant enregistrée', pg.evaluate("recipes.some(r=>r.name==='Croissant')"))
     chk('plus de brouillon sur disque', pg.evaluate("!localStorage.getItem('v4_ridraft')"))
     chk('éditeur normal revenu à la normale', pg.evaluate("(openNewRec(),document.getElementById('imp-bar'))")==None and pg.evaluate("document.querySelector('#p-rec-edit button.btn-gold.btn-full').innerText.trim()")=='Enregistrer')

@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-25',date:'25 décembre 2026',items:[
+    ['file','Réimporter une fiche PDF','Quand tu importes le PDF d’une fiche faite par l’appli, les quantités et les unités sont maintenant les bonnes, même avec les % boulanger ou des noms longs.']
+  ]},
   {id:'2026-12-23',date:'23 décembre 2026',items:[
     ['list','Recettes : le total en bas seulement','Dans le tableau d’une recette, le nom et le poids ne sont plus répétés en haut : le total est en bas, dans l’appli, le PDF, Word et Excel.'],
     ['download','Word et Excel comme le PDF','Mêmes tableaux dans Word, et dans Excel le procédé passe à la ligne pour tenir sur la page.'],
