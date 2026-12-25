@@ -2722,3 +2722,22 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .ch-app ul{margin:8px 0 10px;padding-left:18px;font-size:13.5px;line-height:1.45}
 .ch-app li+li{margin-top:4px}
 .ch-ro{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-top:1px solid var(--bd);font-size:13px;color:var(--i3)}
+.vu-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--i3);flex:none}
+.vu-dot.on{background:#25a55a}
+.vu-btn{display:flex;align-items:center;gap:8px;flex:none;width:calc(100% - 24px);margin:8px 12px 4px;min-height:40px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.vu-btn span{flex:1}
+.vu-btn svg{width:15px;height:15px;opacity:.5}
+.ch-act{flex-wrap:wrap}
+.ch-act button{white-space:nowrap}
+.ch-av.vu-on{position:relative}
+.ch-av.vu-on::after{content:'';position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#25a55a;border:2px solid var(--p)}
+.vu-sec{font-size:12px;font-weight:700;color:var(--i3);margin:14px 0 4px}
+.vu-sec:first-child{margin-top:0}
+.vu-r{display:flex;align-items:center;gap:10px;padding:7px 0}
+.vu-r b{display:block;font-size:14px}
+.vu-r small{font-size:12px;color:var(--i3)}
+.vu-none,.vu-note{font-size:12.5px;color:var(--i3);margin:4px 0}
+.vu-note{margin-top:16px;line-height:1.45}
+.vu-adm-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.cw-t .vu-dot{margin-right:2px}
+.vu-lbl{color:#25a55a}

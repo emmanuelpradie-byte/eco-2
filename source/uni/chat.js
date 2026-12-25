@@ -43,6 +43,8 @@ function chLoadBase(){
     CHAT.users=r[0]||[]; CHAT.threads=r[1]||[]; CHAT.err=''; CHAT.loaded=true; chBadge();
   });
 }
+// la discussion est-elle vraiment sous les yeux ? (sur téléphone, la liste seule ne compte pas)
+function chSeeing(){ return CUR==='chat'&&!document.hidden&&(CHAT.open||!layIsMob()); }
 function chFetch(first){
   var ch=CHAT.ch;
   if(!chReady()||CHAT.busy) return Promise.resolve();
@@ -52,7 +54,7 @@ function chFetch(first){
     rows=rows||[]; var cur=CHAT.msgs[ch]||[], me=chMe(), fresh=0;
     if(first) cur=rows; else rows.forEach(function(m){ if(!cur.some(function(x){ return x.id===m.id; })){ cur.push(m); if(m.author!==me) fresh++; } });
     CHAT.msgs[ch]=cur; CHAT.err='';
-    var last=chLast(ch); if(last){ CHAT.seen[ch]=last; chSaveSeen(); }
+    var last=chLast(ch); if(last&&chSeeing()){ CHAT.seen[ch]=last; chSaveSeen(); }
     if(CUR==='chat'&&CHAT.ch===ch&&(first||rows.length)){ chRenderThread(first,fresh); }
     if(rows.length||first) return clRpc('chat_threads',{}).then(function(t){ CHAT.threads=t||[]; chBadge(); if(CUR==='chat') chRenderList(); });
   }).catch(function(e){ if(chIsGrp(ch)&&/inaccessible/i.test((e&&e.message)||'')){ chLostGroup(ch); return; } CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
@@ -101,13 +103,14 @@ function chPreview(t,me){
   var tx=t.last_body||(t.last_attach?'📎 Pièce jointe':'');
   return (t.last_author===me?'<span class="ch-tick">'+ic('check')+'</span>':'')+esc(tx);
 }
+function vuOn(ch){ if(!/^dm:/.test(ch)||!vuAdmin()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
 function chRenderList(){
   var el=document.getElementById('ch-list'); if(!el) return;
   var me=chMe(), tmap={}, q=normTxt(CHAT.lq||''); CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
   function un(ch){ var t=tmap[ch]; return !!t&&t.last_author!==me&&t.last_id>(CHAT.seen[ch]||0)&&!(CHAT.open&&ch===CHAT.ch&&CUR==='chat'); }
   function row(ch,name,general){
     var t=tmap[ch], u=un(ch);
-    return '<button type="button" class="ch-row'+(CHAT.ch===ch&&CHAT.open?' on':'')+(u?' unr':'')+'" onclick="chOpen(\''+ch+'\')">'+chAv(name,'',general)+
+    return '<button type="button" class="ch-row'+(CHAT.ch===ch&&CHAT.open?' on':'')+(u?' unr':'')+'" onclick="chOpen(\''+ch+'\')">'+chAv(name,vuOn(ch),general)+
       '<span class="ch-rt"><span class="ch-rl"><b>'+esc(name)+'</b><time>'+(t?chShort(t.last_at):'')+'</time></span>'+
       '<span class="ch-rl"><small>'+(t?chPreview(t,me):(general?(chGenRo()?'Infos de l’appli et des admins':'Tous les comptes'):'Nouvelle discussion'))+'</small>'+(u?'<i class="ch-dot" aria-label="Nouveau message"></i>':'')+'</span></span></button>';
   }
@@ -144,7 +147,7 @@ function chRenderThread(scrollEnd,fresh){
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body&&!chIsApp(m)?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
-      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
+      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+(admin?'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
   }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';

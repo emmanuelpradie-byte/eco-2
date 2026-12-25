@@ -95,7 +95,7 @@ function renderAdmin(){
       else acts=(u.status==='blocked'?'<button class="btn btn-ghost btn-sm" onclick="admSet(\''+u.id+'\',\'active\')">'+ic('check')+' Débloquer</button>':'<button class="btn btn-ghost btn-sm" onclick="admSet(\''+u.id+'\',\'blocked\')">Bloquer</button>')+
         (u.status==='active'?'<button class="btn btn-ghost btn-sm" onclick="admAdmin(\''+u.id+'\','+(u.is_admin?'false':'true')+')">'+ic('shield')+' '+(u.is_admin?'Retirer admin':'Nommer admin')+'</button>':'')+
         '<button class="icbtn" title="Supprimer le compte" onclick="admDelete(\''+u.id+'\')">'+ic('trash')+'</button>';
-      return '<div class="adm-u">'+admAvatar(u)+'<div class="adm-b"><div class="adm-n">'+esc(admName(u))+' '+admBadge(u)+'</div><div class="adm-s">'+esc(u.email||'')+' · depuis le '+admDate(u.created_at)+'</div>'+admPermsHTML(u)+'</div><div class="adm-acts">'+acts+'</div></div>';
+      return '<div class="adm-u">'+admAvatar(u)+'<div class="adm-b"><div class="adm-n">'+esc(admName(u))+' '+admBadge(u)+'</div><div class="adm-s">'+esc(u.email||'')+' · depuis le '+admDate(u.created_at)+(vuOf(u.id)?(vuOf(u.id).online?' · <b class="vu-lbl">en ligne</b>':' · '+vuAgo(vuOf(u.id).ago)):'')+'</div>'+admPermsHTML(u)+'</div><div class="adm-acts">'+acts+'</div></div>';
     }).join(''):'<div class="empty" style="padding:14px"><div class="empty-s">Aucun compte'+(q?' ne correspond':'')+'.</div></div>')+'</div>';
   h+=admSec('accts','Comptes',nAct,accts,!!q&&rest.length>0);
   // Comptes supprimés : rétablissables

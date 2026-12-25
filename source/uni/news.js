@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-25b',date:'25 décembre 2026 (après-midi)',items:[
+    ['users','Messages lus et présence','Les admins peuvent maintenant voir qui a lu un message dans leurs discussions et qui est en ligne. Ils ne voient pas les conversations privées des autres.']
+  ]},
   {id:'2026-12-25',date:'25 décembre 2026',items:[
     ['file','Réimporter une fiche PDF','Quand tu importes le PDF d’une fiche faite par l’appli, les quantités et les unités sont maintenant les bonnes, même avec les % boulanger ou des noms longs.']
   ]},

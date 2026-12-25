@@ -2735,6 +2735,25 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .ch-app ul{margin:8px 0 10px;padding-left:18px;font-size:13.5px;line-height:1.45}
 .ch-app li+li{margin-top:4px}
 .ch-ro{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-top:1px solid var(--bd);font-size:13px;color:var(--i3)}
+.vu-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--i3);flex:none}
+.vu-dot.on{background:#25a55a}
+.vu-btn{display:flex;align-items:center;gap:8px;flex:none;width:calc(100% - 24px);margin:8px 12px 4px;min-height:40px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.vu-btn span{flex:1}
+.vu-btn svg{width:15px;height:15px;opacity:.5}
+.ch-act{flex-wrap:wrap}
+.ch-act button{white-space:nowrap}
+.ch-av.vu-on{position:relative}
+.ch-av.vu-on::after{content:'';position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#25a55a;border:2px solid var(--p)}
+.vu-sec{font-size:12px;font-weight:700;color:var(--i3);margin:14px 0 4px}
+.vu-sec:first-child{margin-top:0}
+.vu-r{display:flex;align-items:center;gap:10px;padding:7px 0}
+.vu-r b{display:block;font-size:14px}
+.vu-r small{font-size:12px;color:var(--i3)}
+.vu-none,.vu-note{font-size:12.5px;color:var(--i3);margin:4px 0}
+.vu-note{margin-top:16px;line-height:1.45}
+.vu-adm-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.cw-t .vu-dot{margin-right:2px}
+.vu-lbl{color:#25a55a}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2776,7 +2795,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="98182ff81a";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="66becc185f";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -8095,7 +8114,7 @@ function renderAdmin(){
       else acts=(u.status==='blocked'?'<button class="btn btn-ghost btn-sm" onclick="admSet(\''+u.id+'\',\'active\')">'+ic('check')+' Débloquer</button>':'<button class="btn btn-ghost btn-sm" onclick="admSet(\''+u.id+'\',\'blocked\')">Bloquer</button>')+
         (u.status==='active'?'<button class="btn btn-ghost btn-sm" onclick="admAdmin(\''+u.id+'\','+(u.is_admin?'false':'true')+')">'+ic('shield')+' '+(u.is_admin?'Retirer admin':'Nommer admin')+'</button>':'')+
         '<button class="icbtn" title="Supprimer le compte" onclick="admDelete(\''+u.id+'\')">'+ic('trash')+'</button>';
-      return '<div class="adm-u">'+admAvatar(u)+'<div class="adm-b"><div class="adm-n">'+esc(admName(u))+' '+admBadge(u)+'</div><div class="adm-s">'+esc(u.email||'')+' · depuis le '+admDate(u.created_at)+'</div>'+admPermsHTML(u)+'</div><div class="adm-acts">'+acts+'</div></div>';
+      return '<div class="adm-u">'+admAvatar(u)+'<div class="adm-b"><div class="adm-n">'+esc(admName(u))+' '+admBadge(u)+'</div><div class="adm-s">'+esc(u.email||'')+' · depuis le '+admDate(u.created_at)+(vuOf(u.id)?(vuOf(u.id).online?' · <b class="vu-lbl">en ligne</b>':' · '+vuAgo(vuOf(u.id).ago)):'')+'</div>'+admPermsHTML(u)+'</div><div class="adm-acts">'+acts+'</div></div>';
     }).join(''):'<div class="empty" style="padding:14px"><div class="empty-s">Aucun compte'+(q?' ne correspond':'')+'.</div></div>')+'</div>';
   h+=admSec('accts','Comptes',nAct,accts,!!q&&rest.length>0);
   // Comptes supprimés : rétablissables
@@ -11511,6 +11530,8 @@ function chLoadBase(){
     CHAT.users=r[0]||[]; CHAT.threads=r[1]||[]; CHAT.err=''; CHAT.loaded=true; chBadge();
   });
 }
+// la discussion est-elle vraiment sous les yeux ? (sur téléphone, la liste seule ne compte pas)
+function chSeeing(){ return CUR==='chat'&&!document.hidden&&(CHAT.open||!layIsMob()); }
 function chFetch(first){
   var ch=CHAT.ch;
   if(!chReady()||CHAT.busy) return Promise.resolve();
@@ -11520,7 +11541,7 @@ function chFetch(first){
     rows=rows||[]; var cur=CHAT.msgs[ch]||[], me=chMe(), fresh=0;
     if(first) cur=rows; else rows.forEach(function(m){ if(!cur.some(function(x){ return x.id===m.id; })){ cur.push(m); if(m.author!==me) fresh++; } });
     CHAT.msgs[ch]=cur; CHAT.err='';
-    var last=chLast(ch); if(last){ CHAT.seen[ch]=last; chSaveSeen(); }
+    var last=chLast(ch); if(last&&chSeeing()){ CHAT.seen[ch]=last; chSaveSeen(); }
     if(CUR==='chat'&&CHAT.ch===ch&&(first||rows.length)){ chRenderThread(first,fresh); }
     if(rows.length||first) return clRpc('chat_threads',{}).then(function(t){ CHAT.threads=t||[]; chBadge(); if(CUR==='chat') chRenderList(); });
   }).catch(function(e){ if(chIsGrp(ch)&&/inaccessible/i.test((e&&e.message)||'')){ chLostGroup(ch); return; } CHAT.err=chErr(e); if(CUR==='chat') chRender(); }).then(function(){ CHAT.busy=false; });
@@ -11569,13 +11590,14 @@ function chPreview(t,me){
   var tx=t.last_body||(t.last_attach?'📎 Pièce jointe':'');
   return (t.last_author===me?'<span class="ch-tick">'+ic('check')+'</span>':'')+esc(tx);
 }
+function vuOn(ch){ if(!/^dm:/.test(ch)||!vuAdmin()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
 function chRenderList(){
   var el=document.getElementById('ch-list'); if(!el) return;
   var me=chMe(), tmap={}, q=normTxt(CHAT.lq||''); CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
   function un(ch){ var t=tmap[ch]; return !!t&&t.last_author!==me&&t.last_id>(CHAT.seen[ch]||0)&&!(CHAT.open&&ch===CHAT.ch&&CUR==='chat'); }
   function row(ch,name,general){
     var t=tmap[ch], u=un(ch);
-    return '<button type="button" class="ch-row'+(CHAT.ch===ch&&CHAT.open?' on':'')+(u?' unr':'')+'" onclick="chOpen(\''+ch+'\')">'+chAv(name,'',general)+
+    return '<button type="button" class="ch-row'+(CHAT.ch===ch&&CHAT.open?' on':'')+(u?' unr':'')+'" onclick="chOpen(\''+ch+'\')">'+chAv(name,vuOn(ch),general)+
       '<span class="ch-rt"><span class="ch-rl"><b>'+esc(name)+'</b><time>'+(t?chShort(t.last_at):'')+'</time></span>'+
       '<span class="ch-rl"><small>'+(t?chPreview(t,me):(general?(chGenRo()?'Infos de l’appli et des admins':'Tous les comptes'):'Nouvelle discussion'))+'</small>'+(u?'<i class="ch-dot" aria-label="Nouveau message"></i>':'')+'</span></span></button>';
   }
@@ -11612,7 +11634,7 @@ function chRenderThread(scrollEnd,fresh){
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body&&!chIsApp(m)?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
-      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
+      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+(admin?'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
   }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';
@@ -13322,6 +13344,9 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-25b',date:'25 décembre 2026 (après-midi)',items:[
+    ['users','Messages lus et présence','Les admins peuvent maintenant voir qui a lu un message dans leurs discussions et qui est en ligne. Ils ne voient pas les conversations privées des autres.']
+  ]},
   {id:'2026-12-25',date:'25 décembre 2026',items:[
     ['file','Réimporter une fiche PDF','Quand tu importes le PDF d’une fiche faite par l’appli, les quantités et les unités sont maintenant les bonnes, même avec les % boulanger ou des noms longs.']
   ]},
@@ -16255,6 +16280,99 @@ function chAppHTML(a){
     done=true;
     return NEWS.slice(0,5).reverse().reduce(function(p,n){ return p.then(function(){ return clRpc('chat_news',{p_id:n.id,p_date:n.date,p_items:n.items}); }); },Promise.resolve()).catch(function(e){ console.warn('Annonce non publiée',e); }).then(function(){ return _b.apply(self,args); });
   };
+})();
+
+// ══ LECTURE DES MESSAGES ET PRÉSENCE ══════════════════════════════════
+// Chaque appli signale au serveur qu'elle est ouverte (toutes les minutes,
+// seulement si elle est affichée) et jusqu'où une discussion a été lue.
+// Seuls les admins peuvent consulter : « Vu par » sur un message, et la
+// liste des personnes en ligne (Messages et Administration).
+var VU={sent:{},ping:0,list:null,at:0,mode:'',mid:0};
+function vuAdmin(){ return chReady()&&typeof clIsAdmin==='function'&&clIsAdmin(); }
+function vuAgo(s){
+  if(s==null) return 'pas encore vu';
+  if(s<3600) return 'vu il y a '+Math.max(1,Math.round(s/60))+' min';
+  if(s<86400) return 'vu il y a '+Math.round(s/3600)+' h';
+  var j=Math.round(s/86400); return 'vu il y a '+j+' jour'+(j>1?'s':'');
+}
+function vuOf(id){ return (VU.list||[]).find(function(x){ return x.id===id; }); }
+function vuCount(){ return (VU.list||[]).filter(function(x){ return x.online; }).length; }
+function vuRead(ch){
+  var last=chLast(ch); if(!last||!chSeeing()||CHAT.ch!==ch||(VU.sent[ch]||0)>=last) return;
+  VU.sent[ch]=last; clRpc('chat_read',{p_channel:ch,p_id:last}).catch(function(){ VU.sent[ch]=0; });
+}
+function vuLoad(){
+  if(!vuAdmin()) return Promise.resolve();
+  VU.at=Date.now();
+  return clRpc('admin_online',{}).then(function(r){ VU.list=Array.isArray(r)?r:[]; vuPaint(); }).catch(function(){});
+}
+function vuPaint(){
+  if(!vuAdmin()||!VU.list) return;
+  if(CUR==='chat'){ chRenderList(); vuHead(); }
+  if(CUR==='admin') vuAdmCard();
+  if(VU.mode==='on') vuBody();
+}
+// ligne « En ligne » au-dessus des discussions, pastille sur la conversation ouverte
+function vuHead(){
+  if(!vuAdmin()) return;
+  var h=document.getElementById('ch-list'), n=vuCount(); if(!h) return;
+  var b=document.getElementById('vu-btn');
+  if(!b){ b=document.createElement('button'); b.type='button'; b.id='vu-btn'; b.className='vu-btn'; b.onclick=vuOnline; b.setAttribute('aria-label','Voir qui est en ligne'); h.parentNode.insertBefore(b,h); }
+  b.innerHTML='<i class="vu-dot on"></i><span>En ligne'+(VU.list?' · '+n:'')+'</span>'+ic('chev-right');
+  var s=document.querySelector('#chat-wrap .ch-rt2 small'), u=/^dm:/.test(CHAT.ch)&&vuOf(chOther(CHAT.ch));
+  if(s&&u) s.textContent=u.online?'En ligne':'Conversation privée · '+vuAgo(u.ago);
+}
+function vuWin(title){
+  var m=document.getElementById('m-vu');
+  if(!m){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="ov" id="m-vu"><div class="modal" style="max-width:440px"><div class="m-grip"></div><div class="m-hdr"><h3 id="vu-title"></h3><button type="button" class="m-x" onclick="vuClose()" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="vu-body"></div></div></div>';
+    m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) vuClose(); });
+  }
+  document.getElementById('vu-title').textContent=title;
+  document.getElementById('vu-body').innerHTML='<div class="empty"><div class="inv-spin"></div></div>'; m.classList.add('show');
+}
+function vuClose(){ VU.mode=''; var m=document.getElementById('m-vu'); if(m) m.classList.remove('show'); }
+function vuSec(t,list,sub,on){
+  var me=chMe();
+  return '<div class="vu-sec">'+t+' · '+list.length+'</div>'+(list.length?list.map(function(x){
+    return '<div class="vu-r">'+chAv(x.name,'sm'+(on?' vu-on':''))+'<div><b>'+esc(x.name)+(x.id===me?' (toi)':'')+'</b>'+(sub?'<small>'+esc(sub(x))+'</small>':'')+'</div></div>'; }).join(''):'<div class="vu-none">Personne</div>');
+}
+function vuOnline(){ VU.mode='on'; vuWin('Qui est en ligne'); if(VU.list) vuBody(); vuLoad(); }
+function vuBody(){
+  var el=document.getElementById('vu-body'); if(!el) return; var L=VU.list||[];
+  el.innerHTML=vuSec('En ligne',L.filter(function(x){ return x.online; }),null,true)+vuSec('Hors ligne',L.filter(function(x){ return !x.online; }),function(x){ return vuAgo(x.ago); })+
+    '<p class="vu-note">En ligne : l’appli est affichée à l’écran en ce moment. Suivi commencé le 25 décembre 2026.</p>';
+}
+function chWho(id){
+  if(!vuAdmin()) return; VU.mode='msg'; VU.mid=id; vuWin('Vu par');
+  clRpc('chat_readers',{p_id:id}).then(function(L){
+    if(VU.mode!=='msg'||VU.mid!==id) return; L=L||[];
+    document.getElementById('vu-body').innerHTML=vuSec('Lu',L.filter(function(x){ return x.read; }))+vuSec('Pas encore lu',L.filter(function(x){ return !x.read; }))+
+      '<p class="vu-note">Suivi commencé le 25 décembre 2026 : une lecture plus ancienne n’est pas comptée tant que la personne n’a pas rouvert la discussion.</p>';
+  }).catch(function(e){ if(VU.mode==='msg'&&VU.mid===id) document.getElementById('vu-body').innerHTML='<div class="empty"><div class="empty-s">'+esc(chErr(e))+'</div></div>'; });
+}
+function vuAdmCard(){
+  var w=document.getElementById('adm-wrap'); if(!w||!vuAdmin()||!VU.list) return;
+  var c=document.getElementById('vu-adm'), on=VU.list.filter(function(x){ return x.online; });
+  if(!c){ c=document.createElement('div'); c.id='vu-adm'; c.className='cw'; w.insertBefore(c,w.firstChild); }
+  c.innerHTML='<div class="cw-t"><i class="vu-dot on"></i> En ligne · '+on.length+'</div><div class="vu-adm-r"><span>'+(on.length?esc(on.map(function(x){ return x.name; }).join(', ')):'Personne en ce moment')+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="vuOnline()">Voir tout le monde</button></div>';
+}
+(function(){
+  var _r=chRender; chRender=function(){ var r=_r.apply(this,arguments); if(chReady()&&!CHAT.err) vuHead(); return r; };
+  var _i=chInit; chInit=function(){ var r=_i.apply(this,arguments); vuLoad(); return r; };
+  var _f=chFetch; chFetch=function(){ var p=_f.apply(this,arguments), ch=CHAT.ch; return p.then(function(r){ vuRead(ch); return r; }); };
+  var _a=renderAdmin; renderAdmin=function(){ var r=_a.apply(this,arguments); vuAdmCard(); return r; };
+  var _g=goPage; goPage=function(p){ var r=_g.apply(this,arguments); vuClose(); if(p==='admin') vuLoad(); return r; };
+  function beat(){
+    try{
+      if(document.hidden||!chReady()) return; var t=Date.now();
+      if(t-VU.ping>60000){ VU.ping=t; clRpc('presence_ping',{}).catch(function(){}); }
+      if(vuAdmin()&&t-VU.at>30000&&(CUR==='chat'||CUR==='admin'||VU.mode==='on')) vuLoad();
+    }catch(e){}
+  }
+  setInterval(beat,5000);
+  document.addEventListener('visibilitychange',beat);
 })();
 
 // ── BOOT ──────────────────────────────────────────────────────
