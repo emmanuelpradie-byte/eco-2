@@ -26,11 +26,14 @@ Paramètres → Pages → branche principale, dossier racine.
 
 ## 2. Installer
 
-- **iPhone / iPad** : ouvrir l'adresse dans **Safari** → bouton Partager →
-  « Sur l'écran d'accueil » → Ajouter.
-- **Android** : ouvrir l'adresse dans Chrome → menu ⋮ → « Installer l'application ».
-- **Ordinateur (Chrome / Edge)** : icône d'installation à droite de la barre
-  d'adresse → Installer.
+Tout est sur la page **https://emmanuelpradie-byte.github.io/eco-2/installer.html** :
+
+- **Windows** : `Economat-Pro-Windows.exe`
+- **Mac** : `Economat-Pro-Mac.dmg`
+- **Android** : `Economat-Pro-Android.apk`
+- **Sans fichier** : Chrome, Edge ou Safari peuvent aussi installer l'appli
+  directement. C'est la seule façon de recevoir les notifications appli fermée.
+- **iPhone / iPad** : Safari → bouton Partager → « Sur l'écran d'accueil » → Ajouter.
 
 L'application s'ouvre ensuite en plein écran et fonctionne **hors connexion**
 une fois ouverte au moins une fois en ligne. Les modules PDF, lecture de PDF et

@@ -2797,7 +2797,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="c01884ec25";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="e2682292d1";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -13346,6 +13346,9 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-25d',date:'25 décembre 2026 (nuit)',items:[
+    ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : Réglages, puis « Télécharger l’appli ».']
+  ]},
   {id:'2026-12-25c',date:'25 décembre 2026 (soir)',items:[
     ['users','Vu par et En ligne, pour tout le monde','Dans Messages, touche un message puis « Vu par » pour savoir qui l’a lu, et ouvre « En ligne » pour voir qui est là. Les conversations privées restent visibles seulement par les deux personnes.']
   ]},
@@ -16419,7 +16422,7 @@ function natBack(){
   }catch(e){}
   return false;
 }
-function instStandalone(){ return true||!!NAT||pushStandalone(); }
+function instStandalone(){ return !!NAT||pushStandalone(); }
 function instGo(){
   if(!INST.ev){ location.href='installer.html'; return; }
   var e=INST.ev; INST.ev=null; e.prompt(); if(e.userChoice) e.userChoice.then(function(r){ if(r&&r.outcome==='accepted') toast('Appli installée','ok'); });

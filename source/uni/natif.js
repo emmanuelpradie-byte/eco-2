@@ -38,7 +38,7 @@ function natBack(){
   }catch(e){}
   return false;
 }
-function instStandalone(){ return true||!!NAT||pushStandalone(); }
+function instStandalone(){ return !!NAT||pushStandalone(); }
 function instGo(){
   if(!INST.ev){ location.href='installer.html'; return; }
   var e=INST.ev; INST.ev=null; e.prompt(); if(e.userChoice) e.userChoice.then(function(r){ if(r&&r.outcome==='accepted') toast('Appli installée','ok'); });
