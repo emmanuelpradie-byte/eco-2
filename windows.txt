@@ -1,0 +1,6 @@
+{"natif":"win","build":"e2682292d1","titre":"Économat Pro","connexion":true,"horsligne":true,"push":false,"retour":false,"lien":false,"largeur":1024}
+toast: 
+exe: C:\Users\runneradmin\AppData\Local\Économat Pro\economat-pro.exe
+C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Économat Pro.lnk
+C:\Users\runneradmin\Desktop\Économat Pro.lnk
+essai-économat.pdf 1500000

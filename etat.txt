@@ -1,0 +1,3 @@
+33e42411138bb4b4dbafe58cde3211595bc89568 windows=success mac=abandoned android=success
+-rw-r--r-- 1 runner runner 3427016 Dec 25 20:25 windows/Economat-Pro-Windows.exe
+cfca9a02a07289a1d53c84a9e88f6f8b393a64cfce96c3c0c572867e06de1652  windows/Economat-Pro-Windows.exe
