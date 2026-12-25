@@ -1,10 +1,9 @@
 // ══ LECTURE DES MESSAGES ET PRÉSENCE ══════════════════════════════════
 // Chaque appli signale au serveur qu'elle est ouverte (toutes les minutes,
 // seulement si elle est affichée) et jusqu'où une discussion a été lue.
-// Seuls les admins peuvent consulter : « Vu par » sur un message, et la
-// liste des personnes en ligne (Messages et Administration).
+// Tous les comptes actifs peuvent consulter : « Vu par » sur un message de
+// leurs discussions, et la liste des personnes en ligne.
 var VU={sent:{},ping:0,list:null,at:0,mode:'',mid:0};
-function vuAdmin(){ return chReady()&&typeof clIsAdmin==='function'&&clIsAdmin(); }
 function vuAgo(s){
   if(s==null) return 'pas encore vu';
   if(s<3600) return 'vu il y a '+Math.max(1,Math.round(s/60))+' min';
@@ -18,19 +17,19 @@ function vuRead(ch){
   VU.sent[ch]=last; clRpc('chat_read',{p_channel:ch,p_id:last}).catch(function(){ VU.sent[ch]=0; });
 }
 function vuLoad(){
-  if(!vuAdmin()) return Promise.resolve();
+  if(!chReady()) return Promise.resolve();
   VU.at=Date.now();
   return clRpc('admin_online',{}).then(function(r){ VU.list=Array.isArray(r)?r:[]; vuPaint(); }).catch(function(){});
 }
 function vuPaint(){
-  if(!vuAdmin()||!VU.list) return;
+  if(!chReady()||!VU.list) return;
   if(CUR==='chat'){ chRenderList(); vuHead(); }
   if(CUR==='admin') vuAdmCard();
   if(VU.mode==='on') vuBody();
 }
 // ligne « En ligne » au-dessus des discussions, pastille sur la conversation ouverte
 function vuHead(){
-  if(!vuAdmin()) return;
+  if(!chReady()) return;
   var h=document.getElementById('ch-list'), n=vuCount(); if(!h) return;
   var b=document.getElementById('vu-btn');
   if(!b){ b=document.createElement('button'); b.type='button'; b.id='vu-btn'; b.className='vu-btn'; b.onclick=vuOnline; b.setAttribute('aria-label','Voir qui est en ligne'); h.parentNode.insertBefore(b,h); }
@@ -61,7 +60,7 @@ function vuBody(){
     '<p class="vu-note">En ligne : l’appli est affichée à l’écran en ce moment. Suivi commencé le 25 décembre 2026.</p>';
 }
 function chWho(id){
-  if(!vuAdmin()) return; VU.mode='msg'; VU.mid=id; vuWin('Vu par');
+  if(!chReady()) return; VU.mode='msg'; VU.mid=id; vuWin('Vu par');
   clRpc('chat_readers',{p_id:id}).then(function(L){
     if(VU.mode!=='msg'||VU.mid!==id) return; L=L||[];
     document.getElementById('vu-body').innerHTML=vuSec('Lu',L.filter(function(x){ return x.read; }))+vuSec('Pas encore lu',L.filter(function(x){ return !x.read; }))+
@@ -69,7 +68,7 @@ function chWho(id){
   }).catch(function(e){ if(VU.mode==='msg'&&VU.mid===id) document.getElementById('vu-body').innerHTML='<div class="empty"><div class="empty-s">'+esc(chErr(e))+'</div></div>'; });
 }
 function vuAdmCard(){
-  var w=document.getElementById('adm-wrap'); if(!w||!vuAdmin()||!VU.list) return;
+  var w=document.getElementById('adm-wrap'); if(!w||!chReady()||!VU.list) return;
   var c=document.getElementById('vu-adm'), on=VU.list.filter(function(x){ return x.online; });
   if(!c){ c=document.createElement('div'); c.id='vu-adm'; c.className='cw'; w.insertBefore(c,w.firstChild); }
   c.innerHTML='<div class="cw-t"><i class="vu-dot on"></i> En ligne · '+on.length+'</div><div class="vu-adm-r"><span>'+(on.length?esc(on.map(function(x){ return x.name; }).join(', ')):'Personne en ce moment')+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="vuOnline()">Voir tout le monde</button></div>';
@@ -84,7 +83,7 @@ function vuAdmCard(){
     try{
       if(document.hidden||!chReady()) return; var t=Date.now();
       if(t-VU.ping>60000){ VU.ping=t; clRpc('presence_ping',{}).catch(function(){}); }
-      if(vuAdmin()&&t-VU.at>30000&&(CUR==='chat'||CUR==='admin'||VU.mode==='on')) vuLoad();
+      if(chReady()&&t-VU.at>30000&&(CUR==='chat'||CUR==='admin'||VU.mode==='on')) vuLoad();
     }catch(e){}
   }
   setInterval(beat,5000);

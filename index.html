@@ -2795,7 +2795,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="66becc185f";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="03498fe939";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -11590,7 +11590,7 @@ function chPreview(t,me){
   var tx=t.last_body||(t.last_attach?'📎 Pièce jointe':'');
   return (t.last_author===me?'<span class="ch-tick">'+ic('check')+'</span>':'')+esc(tx);
 }
-function vuOn(ch){ if(!/^dm:/.test(ch)||!vuAdmin()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
+function vuOn(ch){ if(!/^dm:/.test(ch)||!chReady()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
 function chRenderList(){
   var el=document.getElementById('ch-list'); if(!el) return;
   var me=chMe(), tmap={}, q=normTxt(CHAT.lq||''); CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
@@ -11634,7 +11634,7 @@ function chRenderThread(scrollEnd,fresh){
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body&&!chIsApp(m)?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
-      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+(admin?'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
+      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>'+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
   }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';
@@ -13344,6 +13344,9 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-25c',date:'25 décembre 2026 (soir)',items:[
+    ['users','Vu par et En ligne, pour tout le monde','Dans Messages, touche un message puis « Vu par » pour savoir qui l’a lu, et ouvre « En ligne » pour voir qui est là. Les conversations privées restent visibles seulement par les deux personnes.']
+  ]},
   {id:'2026-12-25b',date:'25 décembre 2026 (après-midi)',items:[
     ['users','Messages lus et présence','Les admins peuvent maintenant voir qui a lu un message dans leurs discussions et qui est en ligne. Ils ne voient pas les conversations privées des autres.']
   ]},
@@ -16285,10 +16288,9 @@ function chAppHTML(a){
 // ══ LECTURE DES MESSAGES ET PRÉSENCE ══════════════════════════════════
 // Chaque appli signale au serveur qu'elle est ouverte (toutes les minutes,
 // seulement si elle est affichée) et jusqu'où une discussion a été lue.
-// Seuls les admins peuvent consulter : « Vu par » sur un message, et la
-// liste des personnes en ligne (Messages et Administration).
+// Tous les comptes actifs peuvent consulter : « Vu par » sur un message de
+// leurs discussions, et la liste des personnes en ligne.
 var VU={sent:{},ping:0,list:null,at:0,mode:'',mid:0};
-function vuAdmin(){ return chReady()&&typeof clIsAdmin==='function'&&clIsAdmin(); }
 function vuAgo(s){
   if(s==null) return 'pas encore vu';
   if(s<3600) return 'vu il y a '+Math.max(1,Math.round(s/60))+' min';
@@ -16302,19 +16304,19 @@ function vuRead(ch){
   VU.sent[ch]=last; clRpc('chat_read',{p_channel:ch,p_id:last}).catch(function(){ VU.sent[ch]=0; });
 }
 function vuLoad(){
-  if(!vuAdmin()) return Promise.resolve();
+  if(!chReady()) return Promise.resolve();
   VU.at=Date.now();
   return clRpc('admin_online',{}).then(function(r){ VU.list=Array.isArray(r)?r:[]; vuPaint(); }).catch(function(){});
 }
 function vuPaint(){
-  if(!vuAdmin()||!VU.list) return;
+  if(!chReady()||!VU.list) return;
   if(CUR==='chat'){ chRenderList(); vuHead(); }
   if(CUR==='admin') vuAdmCard();
   if(VU.mode==='on') vuBody();
 }
 // ligne « En ligne » au-dessus des discussions, pastille sur la conversation ouverte
 function vuHead(){
-  if(!vuAdmin()) return;
+  if(!chReady()) return;
   var h=document.getElementById('ch-list'), n=vuCount(); if(!h) return;
   var b=document.getElementById('vu-btn');
   if(!b){ b=document.createElement('button'); b.type='button'; b.id='vu-btn'; b.className='vu-btn'; b.onclick=vuOnline; b.setAttribute('aria-label','Voir qui est en ligne'); h.parentNode.insertBefore(b,h); }
@@ -16345,7 +16347,7 @@ function vuBody(){
     '<p class="vu-note">En ligne : l’appli est affichée à l’écran en ce moment. Suivi commencé le 25 décembre 2026.</p>';
 }
 function chWho(id){
-  if(!vuAdmin()) return; VU.mode='msg'; VU.mid=id; vuWin('Vu par');
+  if(!chReady()) return; VU.mode='msg'; VU.mid=id; vuWin('Vu par');
   clRpc('chat_readers',{p_id:id}).then(function(L){
     if(VU.mode!=='msg'||VU.mid!==id) return; L=L||[];
     document.getElementById('vu-body').innerHTML=vuSec('Lu',L.filter(function(x){ return x.read; }))+vuSec('Pas encore lu',L.filter(function(x){ return !x.read; }))+
@@ -16353,7 +16355,7 @@ function chWho(id){
   }).catch(function(e){ if(VU.mode==='msg'&&VU.mid===id) document.getElementById('vu-body').innerHTML='<div class="empty"><div class="empty-s">'+esc(chErr(e))+'</div></div>'; });
 }
 function vuAdmCard(){
-  var w=document.getElementById('adm-wrap'); if(!w||!vuAdmin()||!VU.list) return;
+  var w=document.getElementById('adm-wrap'); if(!w||!chReady()||!VU.list) return;
   var c=document.getElementById('vu-adm'), on=VU.list.filter(function(x){ return x.online; });
   if(!c){ c=document.createElement('div'); c.id='vu-adm'; c.className='cw'; w.insertBefore(c,w.firstChild); }
   c.innerHTML='<div class="cw-t"><i class="vu-dot on"></i> En ligne · '+on.length+'</div><div class="vu-adm-r"><span>'+(on.length?esc(on.map(function(x){ return x.name; }).join(', ')):'Personne en ce moment')+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="vuOnline()">Voir tout le monde</button></div>';
@@ -16368,7 +16370,7 @@ function vuAdmCard(){
     try{
       if(document.hidden||!chReady()) return; var t=Date.now();
       if(t-VU.ping>60000){ VU.ping=t; clRpc('presence_ping',{}).catch(function(){}); }
-      if(vuAdmin()&&t-VU.at>30000&&(CUR==='chat'||CUR==='admin'||VU.mode==='on')) vuLoad();
+      if(chReady()&&t-VU.at>30000&&(CUR==='chat'||CUR==='admin'||VU.mode==='on')) vuLoad();
     }catch(e){}
   }
   setInterval(beat,5000);

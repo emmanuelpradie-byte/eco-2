@@ -103,7 +103,7 @@ function chPreview(t,me){
   var tx=t.last_body||(t.last_attach?'📎 Pièce jointe':'');
   return (t.last_author===me?'<span class="ch-tick">'+ic('check')+'</span>':'')+esc(tx);
 }
-function vuOn(ch){ if(!/^dm:/.test(ch)||!vuAdmin()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
+function vuOn(ch){ if(!/^dm:/.test(ch)||!chReady()) return ''; var u=vuOf(chOther(ch)); return u&&u.online?'vu-on':''; }
 function chRenderList(){
   var el=document.getElementById('ch-list'); if(!el) return;
   var me=chMe(), tmap={}, q=normTxt(CHAT.lq||''); CHAT.threads.forEach(function(t){ tmap[t.channel]=t; });
@@ -147,7 +147,7 @@ function chRenderThread(scrollEnd,fresh){
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body&&!chIsApp(m)?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+
-      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+(admin?'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>':'')+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
+      (sel?'<div class="ch-act">'+(chCanWrite()&&!chIsApp(m)?'<button type="button" onclick="event.stopPropagation();chReply('+m.id+')">Répondre</button>':'')+(m.body?'<button type="button" onclick="event.stopPropagation();chCopy('+m.id+')">Copier</button>':'')+'<button type="button" onclick="event.stopPropagation();chWho('+m.id+')">Vu par</button>'+((mine||admin)?'<button type="button" class="del" onclick="event.stopPropagation();chDelete('+m.id+')">Supprimer</button>':'')+'</div>':'')+
       '</div>';
     return h;
   }).join(''):'<div class="ch-empty">'+ic('chat')+'<p>Aucun message pour l’instant.</p><small>Écris le premier, ou envoie un fichier, une recette, un bon ou un ingrédient avec le bouton +.</small></div>';

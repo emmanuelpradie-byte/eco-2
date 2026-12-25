@@ -1,4 +1,4 @@
-# « Vu par » et « Qui est en ligne » : réservés aux admins
+# « Vu par » et « Qui est en ligne » : pour tous les comptes actifs
 import sys, os, json
 exec(open('/tmp/claude-0/-home-claude/68738804-a68f-5f46-9b52-b8b51de84108/scratchpad/cloud/e2e_partage2.py',encoding='utf-8').read().split("PDF=D+")[0])
 RPC="([f,a])=>clRpc(f,a).then(r=>r,e=>'ERR '+e.message)"
@@ -30,10 +30,11 @@ with sync_playwright() as p:
     ok('En ligne · 2' in E.inner_text('#vu-btn'),'bouton : '+E.inner_text('#vu-btn')); E.click('#vu-btn'); E.wait_for_timeout(600)
     t=E.inner_text('#vu-body'); ok('En ligne · 2' in t and 'Hors ligne · 1' in t and 'vu il y a 3 h' in t and 'Emma (toi)' in t,'fenêtre « Qui est en ligne » : '+t.replace('\n',' | ')[:140]); E.screenshot(path=OUT+'vu_ligne.png')
     E.evaluate("goPage('admin')"); E.wait_for_timeout(1500); ok('En ligne · 2' in E.inner_text('#vu-adm') and not E.is_visible('#m-vu'),'administration : carte « En ligne »'); E.evaluate("ADM.open.accts=true;renderAdmin()"); ok('vu il y a 3 h' in E.inner_text('#adm-wrap'),'administration : dernière visite par compte')
-    # non-admins : rien, même en forçant
-    B.evaluate("goPage('chat')"); B.wait_for_timeout(1500); B.evaluate("g=>chOpen(g)",g); B.wait_for_timeout(900); B.click('#chm-%d'%m1); B.wait_for_timeout(200)
-    ok('Vu par' not in B.inner_text('#chat-wrap') and B.locator('#vu-btn').count()==0,'Ben (membre) : ni « Vu par » ni « En ligne »')
-    ok('Réservé' in str(B.evaluate(RPC,['chat_readers',{'p_id':m1}])) and 'Réservé' in str(B.evaluate(RPC,['admin_online',{}])),'serveur : refusé à un membre')
+    # un simple membre a les mêmes options, pas la page Administration
+    B.evaluate("goPage('chat')"); B.wait_for_timeout(1500); ok(B.is_visible('#vu-btn') and not B.evaluate("clIsAdmin()"),'Ben (membre) : ligne « En ligne »'); B.click('#vu-btn'); B.wait_for_timeout(600); ok('Emma' in B.inner_text('#vu-body') and 'vu il y a 3 h' in B.inner_text('#vu-body'),'Ben : liste des personnes en ligne'); B.screenshot(path=OUT+'vu_390d.png'); B.evaluate("vuClose()")
+    B.evaluate("g=>chOpen(g)",g); B.wait_for_timeout(900); B.click('#chm-%d'%m1); B.wait_for_timeout(200); ok('Supprimer' not in B.inner_text('#chat-wrap'),'Ben : pas de Supprimer sur le message d’Emma'); B.click('.ch-act button:has-text("Vu par")'); B.wait_for_timeout(700); ok('Lu · 2' in B.inner_text('#vu-body'),'Ben : « Vu par » sur le message d’Emma'); B.evaluate("vuClose()")
+    ok(B.locator('#vu-adm').count()==0,'Ben : rien de la page Administration')
+    db("update profiles set status='blocked' where id='%s'"%U['Chloe']); ok('ERR' in str(C.evaluate(RPC,['admin_online',{}])) and 'ERR' in str(C.evaluate(RPC,['chat_readers',{'p_id':m1}])),'serveur : compte bloqué refusé'); db("update profiles set status='active' where id='%s'"%U['Chloe'])
     r=B.evaluate("clAuthed(()=>clFetch('/rest/v1/chat_reads?select=*')).then(r=>JSON.stringify(r),e=>'ERR')"); ok(r in('ERR','[]'),'serveur : tables illisibles directement '+r)
     dm=B.evaluate(RPC,['chat_send',{'p_channel':B.evaluate("u=>chDm(u)",U['Chloe']),'p_body':'privé'}])['id']; ok('inaccessible' in str(E.evaluate(RPC,['chat_readers',{'p_id':dm}])),'admin : pas d’accès aux conversations privées des autres')
     B.evaluate(RPC,['chat_read',{'p_channel':g,'p_id':999999}]); m4=E.evaluate(RPC,['chat_send',{'p_channel':g,'p_body':'suite'}])['id']; ok(not {x['name']:x['read'] for x in E.evaluate(RPC,['chat_readers',{'p_id':m4}])}['Chloe'],'pas de lecture déclarée d’avance')
