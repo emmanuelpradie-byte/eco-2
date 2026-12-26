@@ -9,7 +9,7 @@ function navMore(){
   L.push(['backup','settings','Réglages',typeof backupDue==='function'&&backupDue()?'!':'']);
   var m=document.getElementById('m-more');
   if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-more"><div class="modal" style="max-width:480px"><div class="m-grip"></div><div class="m-hdr"><h3>Plus</h3><button type="button" class="m-x" onclick="closeMod(\'m-more\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="more-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) closeMod('m-more'); }); }
-  document.getElementById('more-b').innerHTML='<div class="mo-g">'+L.map(function(x){ return '<button type="button" class="mo-b'+(CUR===x[0]?' on':'')+'" onclick="closeMod(\'m-more\');goPage(\''+x[0]+'\')"><span class="mo-i">'+ic(x[1])+(x[3]?'<i>'+x[3]+'</i>':'')+'</span>'+x[2]+'</button>'; }).join('')+'</div>'+
+  document.getElementById('more-b').innerHTML='<div class="mo-g">'+L.map(function(x){ return '<button type="button" class="mo-b'+(CUR===x[0]?' on':'')+'" onclick="closeMod(\'m-more\');goPage(\''+x[0]+'\')"><span class="mo-i">'+ic(x[1])+(x[3]?'<i>'+x[3]+'</i>':'')+'</span>'+x[2]+'</button>'; }).join('')+'<button type="button" class="mo-b" onclick="closeMod(\'m-more\');instPage()"><span class="mo-i">'+ic('download')+'</span>Télécharger l’appli</button></div>'+
     '<div class="mo-l"><button type="button" class="lnk" onclick="closeMod(\'m-more\');newsOpen(true)">'+ic('star')+' Quoi de neuf</button><button type="button" class="lnk" onclick="closeMod(\'m-more\');onbOpen()">'+ic('info')+' Présentation de l’appli</button></div>';
   m.classList.add('show');
 }

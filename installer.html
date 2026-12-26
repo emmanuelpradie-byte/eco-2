@@ -43,16 +43,19 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
 .autres{font-size:13px;font-weight:700;color:var(--i3);margin:26px 0 10px}
 .fin{display:block;text-align:center;margin-top:26px;color:var(--i);font-weight:700}
 .ok{padding:14px 16px;border-radius:12px;background:var(--beige);color:#231F20;font-weight:700;text-align:center}
+.deja{margin-bottom:12px}.lien{margin-bottom:12px;background:var(--p)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <header><img src="icons/icon-192.png" alt=""><div><h1>Installer Économat Pro</h1><p>Tu te connectes avec ton compte habituel. Tes recettes et tes bons suivent.</p></div></header>
+<div class="ok deja" id="deja" hidden>Déjà installée sur cet appareil</div>
+<button type="button" class="btn alt lien" id="lien">Envoyer le lien vers un autre appareil</button>
 <div id="principal"></div>
 <div class="autres" id="autres-t">Un autre appareil ?</div>
 <div id="autres"></div>
-<a class="fin" href="./index.html">Continuer dans le navigateur</a>
+<a class="fin" id="fin" href="./index.html">Continuer dans le navigateur</a>
 </main>
 
 <template id="t-windows"><section>
@@ -113,6 +116,15 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ev=e; var b=un('.pwa'); if(b){ b.hidden=false; un('.main-pwa').hidden=true; } });
   document.addEventListener('click',function(e){ var b=e.target.closest('.pwa'); if(!b||!ev) return; var x=ev; ev=null; x.prompt(); x.userChoice.then(function(r){ if(r.outcome==='accepted') fini(b); else { b.hidden=true; un('.main-pwa').hidden=false; } }); });
   function fini(b){ var d=document.createElement('div'); d.className='ok'; d.textContent='Installée. Ouvre-la avec son icône.'; b.replaceWith(d); }
+  var natif=window.EcoPont||window.ECO_NATIF||(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.eco), inst=natif||navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(inst){ document.getElementById('deja').hidden=false; document.getElementById('fin').textContent='Revenir à l’appli'; }
+  // depuis une appli téléchargée, le fichier Android passe par le navigateur
+  if(natif) document.querySelectorAll('a[href$=".apk"]').forEach(function(a){ a.removeAttribute('download'); a.href='https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/Economat-Pro-Android.apk'; });
+  document.getElementById('lien').onclick=function(){
+    var b=this, u='https://emmanuelpradie-byte.github.io/eco-2/installer.html';
+    if(navigator.share){ navigator.share({title:'Économat Pro',url:u}).catch(function(){}); return; }
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ b.textContent='Lien copié'; },function(){ b.textContent=u.replace('https://',''); });
+  };
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
 })();
 </script>

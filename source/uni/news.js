@@ -5,7 +5,7 @@
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
   {id:'2026-12-25d',date:'25 décembre 2026 (nuit)',items:[
-    ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : Réglages, puis « Télécharger l’appli ».']
+    ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : bouton « Télécharger l’appli » en haut de l’écran sur ordinateur, dans « Plus » sur téléphone.']
   ]},
   {id:'2026-12-25c',date:'25 décembre 2026 (soir)',items:[
     ['users','Vu par et En ligne, pour tout le monde','Dans Messages, touche un message puis « Vu par » pour savoir qui l’a lu, et ouvre « En ligne » pour voir qui est là. Les conversations privées restent visibles seulement par les deux personnes.']

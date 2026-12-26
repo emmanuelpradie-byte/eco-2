@@ -2743,3 +2743,9 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .vu-lbl{color:#25a55a}
 .gate-inst{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;margin-top:10px}
 .gate-inst svg{width:15px;height:15px}
+
+.tb-inst{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--card);color:var(--i);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.tb-inst svg{width:16px;height:16px}
+@media(max-width:1180px){.tb-inst{width:36px;padding:0;justify-content:center}.tb-inst span{display:none}}
+html.lay-mob .tb-inst{display:none}
+@media(max-width:768px){.tb-inst{display:none}}

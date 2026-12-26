@@ -2757,6 +2757,12 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 .gate-inst{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;margin-top:10px}
 .gate-inst svg{width:15px;height:15px}
 
+.tb-inst{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--card);color:var(--i);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.tb-inst svg{width:16px;height:16px}
+@media(max-width:1180px){.tb-inst{width:36px;padding:0;justify-content:center}.tb-inst span{display:none}}
+html.lay-mob .tb-inst{display:none}
+@media(max-width:768px){.tb-inst{display:none}}
+
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
 html.lay-mob .re-side{width:256px;}html.lay-mob .re-fold.l{left:243px;}html.lay-mob .re-fold.r{right:243px;}html.lay-mob .re-mid{padding:22px 24px 110px;}
@@ -2797,7 +2803,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="e2682292d1";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="59ee7a40f5";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -3028,6 +3034,7 @@ html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inl
     <div id="tb-title"></div>
     <div id="tb-act"></div>
     <button class="tb-cloud" id="tb-cloud" style="display:none" onclick="goPage('backup');setTimeout(function(){var c=document.getElementById('cl-card');if(c)c.scrollIntoView({block:'start'});},60)" aria-label="Équipe"></button>
+    <button type="button" class="tb-inst" id="tb-inst" onclick="instPage()" title="Télécharger l’appli" aria-label="Télécharger l’appli"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19.5h16"/></svg><span>Télécharger l’appli</span></button>
     <button class="tb-srch tb-lay" id="tb-lay" onclick="toggleLayout()" title="Passer en affichage mobile" aria-label="Changer d’affichage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
     <button class="tb-srch tb-bell" id="tb-bell" onclick="openNotifs()" title="Notifications" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class="tb-dot" id="tb-bell-n"></i></button>
     <button class="tb-srch" id="tb-srch" onclick="openSearch()" title="Rechercher (Ctrl+K)" aria-label="Rechercher"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -13347,7 +13354,7 @@ clPushAtt=function(){
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
   {id:'2026-12-25d',date:'25 décembre 2026 (nuit)',items:[
-    ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : Réglages, puis « Télécharger l’appli ».']
+    ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : bouton « Télécharger l’appli » en haut de l’écran sur ordinateur, dans « Plus » sur téléphone.']
   ]},
   {id:'2026-12-25c',date:'25 décembre 2026 (soir)',items:[
     ['users','Vu par et En ligne, pour tout le monde','Dans Messages, touche un message puis « Vu par » pour savoir qui l’a lu, et ouvre « En ligne » pour voir qui est là. Les conversations privées restent visibles seulement par les deux personnes.']
@@ -15336,7 +15343,7 @@ function u20TodayHTML(){
 var U20_PAGES=[
   ['Catalogue des ingrédients','catalogue','box'],['Fournisseurs','fournisseurs','truck'],['Recettes','recettes','book'],['Bons','bons','bon'],
   ['Livres de recettes','livre','book'],['Messagerie','chat','chat'],['Partage','partage','users'],
-  ['Réglages · apparence et thème','backup','settings'],['Réglages · compte en ligne','backup','user'],['Sauvegarde et restauration','backup','shield']
+  ['Réglages · apparence et thème','backup','settings'],['Réglages · compte en ligne','backup','user'],['Sauvegarde et restauration','backup','shield'],['Télécharger l’appli · Windows, Mac, Android','backup','download']
 ];
 (function(){
   var _gr=gsRender;
@@ -15837,7 +15844,7 @@ function navMore(){
   L.push(['backup','settings','Réglages',typeof backupDue==='function'&&backupDue()?'!':'']);
   var m=document.getElementById('m-more');
   if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-more"><div class="modal" style="max-width:480px"><div class="m-grip"></div><div class="m-hdr"><h3>Plus</h3><button type="button" class="m-x" onclick="closeMod(\'m-more\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="more-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) closeMod('m-more'); }); }
-  document.getElementById('more-b').innerHTML='<div class="mo-g">'+L.map(function(x){ return '<button type="button" class="mo-b'+(CUR===x[0]?' on':'')+'" onclick="closeMod(\'m-more\');goPage(\''+x[0]+'\')"><span class="mo-i">'+ic(x[1])+(x[3]?'<i>'+x[3]+'</i>':'')+'</span>'+x[2]+'</button>'; }).join('')+'</div>'+
+  document.getElementById('more-b').innerHTML='<div class="mo-g">'+L.map(function(x){ return '<button type="button" class="mo-b'+(CUR===x[0]?' on':'')+'" onclick="closeMod(\'m-more\');goPage(\''+x[0]+'\')"><span class="mo-i">'+ic(x[1])+(x[3]?'<i>'+x[3]+'</i>':'')+'</span>'+x[2]+'</button>'; }).join('')+'<button type="button" class="mo-b" onclick="closeMod(\'m-more\');instPage()"><span class="mo-i">'+ic('download')+'</span>Télécharger l’appli</button></div>'+
     '<div class="mo-l"><button type="button" class="lnk" onclick="closeMod(\'m-more\');newsOpen(true)">'+ic('star')+' Quoi de neuf</button><button type="button" class="lnk" onclick="closeMod(\'m-more\');onbOpen()">'+ic('info')+' Présentation de l’appli</button></div>';
   m.classList.add('show');
 }
@@ -16423,6 +16430,7 @@ function natBack(){
   return false;
 }
 function instStandalone(){ return !!NAT||pushStandalone(); }
+function instPage(){ location.href='installer.html'; }
 function instGo(){
   if(!INST.ev){ location.href='installer.html'; return; }
   var e=INST.ev; INST.ev=null; e.prompt(); if(e.userChoice) e.userChoice.then(function(r){ if(r&&r.outcome==='accepted') toast('Appli installée','ok'); });
@@ -16444,10 +16452,10 @@ function instGo(){
     var m=document.querySelector('meta[name=theme-color]'), col=function(){ try{ natMsg({a:'couleur',c:m.content}); }catch(e){} };
     if(m){ col(); new MutationObserver(col).observe(m,{attributes:true}); }
   }
-  // Réglages : carte « Installer l'appli » (sauf si elle l'est déjà)
+  // Réglages : carte « Télécharger l'appli », toujours visible (utile pour ses autres appareils)
   var _rb=renderBackup; renderBackup=function(){
     var r=_rb.apply(this,arguments), box=document.getElementById('bk-body');
-    if(box&&!instStandalone()) box.insertAdjacentHTML('afterbegin','<div class="cw" id="inst-card"><div class="cw-t">'+ic('download')+' Installer l’appli</div><div class="cl-p" style="margin:0 0 10px">Pour Windows, Mac et Android, avec son icône et sa propre fenêtre. Sur iPhone, la page explique comment l’ajouter.</div><button type="button" class="btn btn-gold btn-sm" onclick="location.href=\'installer.html\'">'+ic('download')+' Télécharger l’appli</button></div>');
+    if(box) box.insertAdjacentHTML('afterbegin','<div class="cw" id="inst-card"><div class="cw-t">'+ic('download')+' Télécharger l’appli</div><div class="cl-p" style="margin:0 0 10px">'+(instStandalone()?'Elle est déjà installée ici. Tu peux aussi la mettre sur un PC Windows, un Mac ou un téléphone Android.':'Pour Windows, Mac et Android, avec son icône et sa propre fenêtre. Sur iPhone, la page explique comment l’ajouter.')+'</div><button type="button" class="btn btn-gold btn-sm" onclick="instPage()">'+ic('download')+' Télécharger l’appli</button></div>');
     return r;
   };
   // écran de connexion : lien discret

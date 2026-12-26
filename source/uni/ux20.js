@@ -48,7 +48,7 @@ function u20TodayHTML(){
 var U20_PAGES=[
   ['Catalogue des ingrédients','catalogue','box'],['Fournisseurs','fournisseurs','truck'],['Recettes','recettes','book'],['Bons','bons','bon'],
   ['Livres de recettes','livre','book'],['Messagerie','chat','chat'],['Partage','partage','users'],
-  ['Réglages · apparence et thème','backup','settings'],['Réglages · compte en ligne','backup','user'],['Sauvegarde et restauration','backup','shield']
+  ['Réglages · apparence et thème','backup','settings'],['Réglages · compte en ligne','backup','user'],['Sauvegarde et restauration','backup','shield'],['Télécharger l’appli · Windows, Mac, Android','backup','download']
 ];
 (function(){
   var _gr=gsRender;

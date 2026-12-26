@@ -39,6 +39,7 @@ function natBack(){
   return false;
 }
 function instStandalone(){ return !!NAT||pushStandalone(); }
+function instPage(){ location.href='installer.html'; }
 function instGo(){
   if(!INST.ev){ location.href='installer.html'; return; }
   var e=INST.ev; INST.ev=null; e.prompt(); if(e.userChoice) e.userChoice.then(function(r){ if(r&&r.outcome==='accepted') toast('Appli installée','ok'); });
@@ -60,10 +61,10 @@ function instGo(){
     var m=document.querySelector('meta[name=theme-color]'), col=function(){ try{ natMsg({a:'couleur',c:m.content}); }catch(e){} };
     if(m){ col(); new MutationObserver(col).observe(m,{attributes:true}); }
   }
-  // Réglages : carte « Installer l'appli » (sauf si elle l'est déjà)
+  // Réglages : carte « Télécharger l'appli », toujours visible (utile pour ses autres appareils)
   var _rb=renderBackup; renderBackup=function(){
     var r=_rb.apply(this,arguments), box=document.getElementById('bk-body');
-    if(box&&!instStandalone()) box.insertAdjacentHTML('afterbegin','<div class="cw" id="inst-card"><div class="cw-t">'+ic('download')+' Installer l’appli</div><div class="cl-p" style="margin:0 0 10px">Pour Windows, Mac et Android, avec son icône et sa propre fenêtre. Sur iPhone, la page explique comment l’ajouter.</div><button type="button" class="btn btn-gold btn-sm" onclick="location.href=\'installer.html\'">'+ic('download')+' Télécharger l’appli</button></div>');
+    if(box) box.insertAdjacentHTML('afterbegin','<div class="cw" id="inst-card"><div class="cw-t">'+ic('download')+' Télécharger l’appli</div><div class="cl-p" style="margin:0 0 10px">'+(instStandalone()?'Elle est déjà installée ici. Tu peux aussi la mettre sur un PC Windows, un Mac ou un téléphone Android.':'Pour Windows, Mac et Android, avec son icône et sa propre fenêtre. Sur iPhone, la page explique comment l’ajouter.')+'</div><button type="button" class="btn btn-gold btn-sm" onclick="instPage()">'+ic('download')+' Télécharger l’appli</button></div>');
     return r;
   };
   // écran de connexion : lien discret
