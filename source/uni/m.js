@@ -2215,7 +2215,11 @@ function proposeFix(raw){
     var d=editDist(s,i.name,2);
     if(d<bd){ bd=d; best=i; }
   });
-  if(best && bd<=2 && cslug(best.name)!==key)
+  // Un mot court à deux lettres près est un autre produit (« Sel » / « Miel ») :
+  // la tolérance dépend de la longueur, et un nom déjà connu n'est jamais corrigé.
+  var tol=key.length<=4?0:key.length<=8?1:2;
+  if(ingredients.some(function(i){ return (' '+cslug(i.name)+' ').indexOf(' '+key+' ')>=0; })||synIndex()[rslug(s)]) tol=0;
+  if(best && bd<=tol && cslug(best.name)!==key)
     return {normalized:best.name, corrected:true, source:'catalogue'};
 
   // Aucune correction « au jugé » sur le vocabulaire : le risque de
@@ -2293,6 +2297,7 @@ function synIndex(){
   });
   return _synIndex;
 }
+var ING_NEUTRAL={}; 'de du des la le les l d au aux a en et ou bio fin fine fines frais fraiche fraiches entier entiers entiere entieres m s xl label rouge plein air aop aoc francais francaise kg g extra pur pure nature maison boulanger boulangerie'.split(' ').forEach(function(w){ ING_NEUTRAL[w]=1; });
 // Forme canonique d'un nom, ou le nom nettoyé s'il est inconnu
 function canonIng(name){
   var k=rslug(name);
@@ -2302,7 +2307,11 @@ function canonIng(name){
   var best=null;
   Object.keys(idx).forEach(function(a){
     if(a.length<4) return;
-    if(k.indexOf(a)>=0 && (!best||a.length>best.length)) best=a;
+    if((' '+k+' ').indexOf(' '+a+' ')<0 || (best&&a.length<=best.length)) return;
+    // Un seul mot en commun ne suffit pas (« Poudre de lait » n'est pas du lait,
+    // « Farine blanche » n'est pas du blanc d'œuf) : le reste doit être neutre.
+    if(a.indexOf(' ')<0 && !(' '+k+' ').replace(' '+a+' ',' ').trim().split(' ').every(function(w){ return !w||ING_NEUTRAL[w]||/^\d+$/.test(w); })) return;
+    best=a;
   });
   return best?idx[best]:k;
 }
@@ -2312,6 +2321,23 @@ function sameFamily(a,b){
   return ca && cb && ca===cb;
 }
 
+// Garde-fous : deux noms proches par les lettres mais pas le même produit.
+// « Farine de pois chiche » / « Empois de pois chiche », « Béchamel » / « Béchamel poivrons ».
+var ING_KIND={}, ING_FORM={};
+'farine pate empois huile graine poudre jus puree sirop extrait zeste vinaigre compote confiture beurre creme lait fromage sucre levain levure souche detrempe insert eau'.split(' ').forEach(function(w){ ING_KIND[w]=1; });
+'rape rapee des tranche tranches botte bottes type poudre semoule cristal hache hachee hachees sel doux demi uht liquide'.split(' ').forEach(function(w){ ING_FORM[w]=1; });
+function ingGuard(q,c,s){
+  if(!q||!c||q===c||s<0.6) return s;
+  var sg=function(k){ return k.split(' ').map(function(w){ return w.length>3?w.replace(/s$/,''):w; }); }, a=sg(q), b=sg(c), fam=canonIng(q)===canonIng(c), ka=ING_KIND[a[0]], kb=ING_KIND[b[0]];
+  if((ka&&kb&&a[0]!==b[0]) || (!fam&&((ka&&b.indexOf(a[0])<0)||(kb&&a.indexOf(b[0])<0)))) return Math.min(s,0.6);
+  // même famille, autre produit (« Farine de riz » / « Farine de gruau »)
+  if(!fam&&ka&&kb){ var ra=a.slice(1).filter(function(w){ return !ING_NEUTRAL[w]; }), rb=b.slice(1).filter(function(w){ return !ING_NEUTRAL[w]; });
+    if(ra.length&&rb.length&&!ra.some(function(w){ return rb.some(function(v){ return v===w||(w.length>5&&editDist(v,w,2)<=2); }); })) return Math.min(s,0.6); }
+  // le catalogue précise une autre variété : proposé, jamais choisi d'office
+  if(!fam && b.length>a.length && a.every(function(w){ return b.indexOf(w)>=0; }) && b.some(function(w){ return a.indexOf(w)<0&&!ING_NEUTRAL[w]&&!ING_FORM[w]&&!/\d/.test(w); })) return Math.min(s,0.66);
+  // à égalité, le nom qui partage le plus de mots
+  var cm=a.filter(function(w){ return b.indexOf(w)>=0; }).length; return Math.min(0.995,s+0.04*cm/Math.max(a.length,b.length));
+}
 function findMatches(nm){
   var q=rslug(nm);
   var scored=ingredients.map(function(i){
@@ -2325,7 +2351,7 @@ function findMatches(nm){
       var shorter=Math.min(q.length,c.length), longer=Math.max(q.length,c.length);
       if(shorter>=3) s=Math.max(s, 0.62+0.25*(shorter/longer));
     }
-    return {ing:i, score:Math.min(1,s)};
+    return {ing:i, score:Math.min(1,ingGuard(q,c,s))};
   }).sort(function(a,b){ return b.score-a.score; });
   return scored.slice(0,5);
 }
@@ -2832,7 +2858,7 @@ function parseHeaderTables(res){
       t=t.replace(/\s*\bvoir p\. ?\d+/i,'');     // renvoi à une page du livre, pas une quantité
       var tok=t.split(' '), qi=-1;
       // un pourcentage (« Farine 100 % 3,9 kg ») n'est pas une quantité
-      for(var k=1;k<tok.length;k++) if(/^(\d+(?:[.,]\d+)?|q\.?s\.?)$/i.test(tok[k]) && tok[k+1]!=='%'){ qi=k; break; }
+      for(var k=1;k<tok.length;k++) if(/^(\d+(?:[.,]\d+)?|q\.?s\.?)$/i.test(tok[k]) && !/^(%|°|mm$|cm$|min$)/i.test(tok[k+1]||'')){ qi=k; break; }
       if(qi>0 && /[A-Za-zÀ-ÿ]/.test(tok.slice(0,qi).join(' '))){
         // l'unité écrite après le nombre l'emporte sur celle de l'en-tête
         var qs=/^q/i.test(tok[qi]), ru=!qs&&tok[qi+1]&&UNIT_CELL.test(tok[qi+1])?normUnit(tok[qi+1]):'';
@@ -2895,7 +2921,7 @@ function parseHeaderTables(res){
         else proc[proc.length-1]+=' '+s2;            // suite de la consigne
       }
     }
-    docs.push({ page:L[h].page, head:h, title:title, name:title||('Recette page '+L[h].page), direct:true, count:items.length, implicit:!!virt[h],
+    docs.push({ page:L[h].page, own:own>=0, head:h, title:title, name:title||('Recette page '+L[h].page), direct:true, count:items.length, implicit:!!virt[h],
       parsed:{ recipeName:title, main:items, subRecipes:[],
                process:proc.filter(Boolean).map(function(x){ return {type:'process_step', text:x, confidence:0.9, section:''}; }) } });
   });
@@ -2967,6 +2993,12 @@ function localDocsFor(r){
 // coupure unique, lignes brutes) : on garde celle qui retrouve le plus
 // d'ingrédients — à égalité, la première, la plus fidèle.
 function bestLocalDocs(res){
+  if(res.lpText&&typeof lpTextDocs==='function'){ var td=lpTextDocs(res.lpText); if(td.length) return lpLinks(td); }
+  var old=bestLocalDocs0(res);
+  if(!res.pageWords||typeof lpDocs!=='function') return typeof lpLinks==='function'?lpLinks(old):old;
+  try{ return lpDocs(res,old); }catch(e){ console.warn('Lecture par position',e); return old; }
+}
+function bestLocalDocs0(res){
   function score(ds){ return ds.reduce(function(a,d){ return a+(d.count||0); },0); }
   var best=localDocsFor(res), bs=score(best);
   if(res.directDocs&&res.directDocs.length)
@@ -3113,9 +3145,10 @@ function runImport(files){
         if(doc.name) p.recipeName=p.recipeName||doc.name;
         var d=buildDraft(p,res,files);
         d.aiWarning=aiCrossWarn;
-        d.queueDone=false;
+        d.queueDone=false; d.check=doc.check||null; d.lot=true;
         return d;
       });
+      if(typeof impQueueLinks==='function') draftQueue=impQueueLinks(draftQueue);
       draftQueueIdx=0;
       draft=draftQueue[0];
       clearTimeout(watchdog);
@@ -3138,7 +3171,7 @@ function runImport(files){
     if(parsed.subRecipes.length) logLine('✓ '+parsed.subRecipes.length+' sous-recette(s) détectée(s)');
     if(parsed.process&&parsed.process.length) logLine('✓ '+parsed.process.length+' étape(s) de fabrication écartée(s) du catalogue');
 
-    draft=buildDraft(parsed,res,files);
+    draft=buildDraft(parsed,res,files); draft.check=docs.length===1&&docs[0].check||null;
     draft.aiWarning=aiCrossWarn;
     var found=draft.lines.filter(function(l){return l.matchId;}).length;
     var check=draft.lines.filter(function(l){return !l.matchId||l.confidence<70;}).length;
@@ -3287,7 +3320,7 @@ function pdfItemsToWords(items, H){
     var x=t[4], base=H-t[5], w=it.width||s.length*h*0.5;
     var cw=w/Math.max(1,s.length), re=/\S+/g, m;
     while((m=re.exec(s))){
-      out.push({text:m[0], x0:x+m.index*cw, x1:x+(m.index+m[0].length)*cw, y0:base-h, y1:base});
+      out.push({text:m[0], x0:x+m.index*cw, x1:x+(m.index+m[0].length)*cw, y0:base-h, y1:base, rot:Math.abs(t[1])>Math.abs(t[0])});
     }
   });
   return out;
@@ -3303,18 +3336,18 @@ function pdfPagesNative(file, range){
   }).then(function(pdf){
     var a=Math.max(1, Math.min(pdf.numPages, (range&&range.from)||1));
     var b=Math.min(pdf.numPages, (range&&range.to)||pdf.numPages);
-    var pages=[], chain=Promise.resolve();
+    var pages=[], wpages=[], chain=Promise.resolve();
     for(var i=a;i<=b;i++)(function(no){
       chain=chain.then(function(){ return pdf.getPage(no); }).then(function(page){
         var vp=page.getViewport({scale:1});
         return page.getTextContent().then(function(tc){
           var words=pdfItemsToWords(tc.items||[], vp.height);
-          pages.push(words.length ? pageLinesFromWords(words) : []);
+          pages.push(words.length ? pageLinesFromWords(words) : []); wpages.push(words);
           if((no-a)%20===0 || no===b) logLine('  page '+no+'/'+b);
         });
       });
     })(i);
-    return chain.then(function(){ return {pages:pages, total:pdf.numPages, from:a, to:b}; });
+    return chain.then(function(){ return {pages:pages, words:wpages, total:pdf.numPages, from:a, to:b}; });
   });
 }
 
@@ -3650,6 +3683,8 @@ function readSpreadsheet(file){
 }
 
 function ocrFiles(files){
+  if(files.length===1 && files[0].lpRes) return Promise.resolve(files[0].lpRes);
+  if(files.length===1 && typeof isWordDoc==='function' && isWordDoc(files[0])) return readWord(files[0]);
   if(files.length===1 && isSpreadsheet(files[0])) return readSpreadsheet(files[0]);
   // Un PDF qui contient déjà son texte (livre, fiche exportée) est lu
   // directement : exact, en quelques secondes, et sans limite de pages. Les
@@ -3669,7 +3704,7 @@ function ocrFiles(files){
       if(chars>150 && withText>=Math.max(1, Math.ceil(r.pages.length*0.15))){
         var pageTexts=r.pages.map(function(p){ return p.join('\n'); });
         return { text:pageTexts.join('\n'), pageTexts:pageTexts, rawText:pageTexts.join('\n'),
-                 blocks:[], confs:[], pages:r.pages.length, thumb:null, native:true,
+                 blocks:[], confs:[], pages:r.pages.length, thumb:null, native:true, pageWords:r.words,
                  pageOffset:r.from-1, fileName:f.name };
       }
       logLine('  pas de texte intégré (PDF scanné) — lecture optique');
@@ -3994,14 +4029,14 @@ function ocrFilesLocal(files){
         return Promise.all(workers.map(function(w){ return w.terminate(); }));
       })
       .then(function(){
-        var texts=[],confs=[],blocks=[],pageTexts=[],geoPages=0,altLegacy=[],altPlain=[];
+        var texts=[],confs=[],blocks=[],pageTexts=[],geoPages=0,altLegacy=[],altPlain=[],pageWords=[];
         results.forEach(function(r,pi){
           if(!r) return;
           texts.push(r.data.text);
 
           // Reconstruction à partir de la position des mots — prioritaire,
           // car elle seule sépare correctement deux tableaux côte à côte.
-          var words=wordsFromResult(r);
+          var words=wordsFromResult(r); pageWords.push(words);
           var geo = words.length>=6 ? pageLinesFromWords(words) : [];
           pageTexts.push(geo.length ? geo.join('\n') : (r.data.text||''));
           var lg = words.length>=6 ? pageLinesLegacy(words) : [];
@@ -4025,7 +4060,7 @@ function ocrFilesLocal(files){
                 pageTexts: pageTexts.length?pageTexts:texts,
                 rawText: texts.join('\n'), blocks:blocks,
                 confs:confs, pages:canvases.length, thumb:srcThumb, warn:pdfWarn, pageOffset:pdfOffset,
-                alts:[altLegacy, altPlain],
+                alts:[altLegacy, altPlain], pageWords:pageWords, ocr:true,
                 fileName:files.map(function(f){return f.name;}).join(', ')};
       });
   });
@@ -4069,14 +4104,14 @@ function mkLine(it,subName){
 }
 function buildDraft(parsed,res,files){
   var d={ name:parsed.recipeName||'', cat:(parsed.category?addCatIfNew('rec',parsed.category):'')||'Boulangerie', emoji:'📖',
-    lines:[], subs:[], process:parsed.process||[], blocks:parsed.blocks||[],
+    lines:[], subs:[], pcs:parsed.pcs||0, process:parsed.process||[], blocks:parsed.blocks||[],
     src:{thumb:res.thumb, fileName:res.fileName, ts:now()}, raw:res.text };
-  parsed.main.forEach(function(it){ d.lines.push(mkLine(it,'')); });
+  parsed.main.forEach(function(it){ var l=mkLine(it,''); if(it.link!=null) l.link=it.link; d.lines.push(l); });
   parsed.subRecipes.forEach(function(s){
     // Toute partie titrée devient une sous-recette, FINITION comprise :
     // elle est rattachée à la recette (« Finition – Brioche royale »).
     d.subs.push({ name:s.name, create:true, id:uid() });
-    s.items.forEach(function(it){ d.lines.push(mkLine(it,s.name)); });
+    s.items.forEach(function(it){ var l=mkLine(it,s.name); if(it.link!=null) l.link=it.link; d.lines.push(l); });
   });
   // La recette principale cite souvent la sous-recette comme un ingrédient
   // (« Rafraîchi 2800 G ») : on la rattache au lieu de créer un faux
@@ -4613,7 +4648,7 @@ function renderFixesList(){
 }
 
 // point d'accès pour les tests automatiques de l'import
-window.__impT={pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs};
+window.__impT={state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs};
 window.RIMP={
   retry:function(){ draft=null; goPage('rec-import'); },
   saveKey:function(){

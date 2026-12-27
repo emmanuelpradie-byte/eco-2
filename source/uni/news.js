@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-27a',date:'27 décembre 2026',items:[
+    ['download','Import de recettes amélioré','Un livre entier est mieux découpé recette par recette. Tu vois la liste de ce qui a été trouvé, tu coches et tu enregistres tout d’un coup. L’appli compare la somme des ingrédients au total écrit sur le document et te signale les écarts.'],
+    ['link','Recettes reliées toutes seules','Quand une recette du document en utilise une autre (béchamel, mayonnaise, pâte de tradition), elle est reliée comme sous-recette, avec le bon poids.'],
+    ['file','Word et texte collé','Tu peux maintenant importer un fichier Word (.docx) ou coller une recette copiée d’un message ou d’un site.']
+  ]},
   {id:'2026-12-25d',date:'25 décembre 2026 (nuit)',items:[
     ['download','L’appli à télécharger','Économat Pro s’installe maintenant sur Windows, Mac et Android, avec son icône et sa propre fenêtre : bouton « Télécharger l’appli » en haut de l’écran sur ordinateur, dans « Plus » sur téléphone.']
   ]},

@@ -96,6 +96,7 @@ function impBuildItems(d){
 function impSnap(d){
   if(!d||!IMPQ.active) return;
   var g=function(id){ var e=document.getElementById(id); return e?e.value:''; };
+  if(typeof REC_ED!=='undefined'&&REC_ED) d.pcs=REC_ED.pcs||0;
   d.edited=JSON.parse(JSON.stringify({name:g('r-name'),cat:g('r-cat'),sub:g('r-sub'),img:g('r-img'),notes:g('r-notes'),
     items:recItems,tmpIng:ingredients.filter(function(x){ return x._imp; }),tmpRec:recipes.filter(function(x){ return x._imp; })}));
 }
@@ -122,6 +123,7 @@ function impOpen(){
   recItems=f.items;
   var tg=impBookTag();
   if(tg&&typeof REC_ED!=='undefined'&&!(REC_ED.tags||[]).length){ REC_ED.tags=[tg]; if(typeof renderReTags==='function') renderReTags(); }
+  if(typeof reSetPcs==='function'&&document.getElementById('re-pcs')){ document.getElementById('re-pcs').value=d.pcs||''; reSetPcs(d.pcs||0); }
   renderRItems(); calcRecTots();
   impBar(); persistDraft();
   var sc=document.getElementById('scroll'); if(sc) sc.scrollTop=0;
@@ -129,7 +131,7 @@ function impOpen(){
 
 function impNextIdx(){
   if(!draftQueue) return -1;
-  for(var k=1;k<=draftQueue.length;k++){ var j=(draftQueueIdx+k)%draftQueue.length; if(!draftQueue[j].queueDone) return j; }
+  for(var k=1;k<=draftQueue.length;k++){ var j=(draftQueueIdx+k)%draftQueue.length; if(!draftQueue[j].queueDone&&!(draftQueue[j].lot&&draftQueue[j].pick===false)) return j; }
   return -1;
 }
 function impBar(){
@@ -144,6 +146,9 @@ function impBar(){
   if(nNew) msg.push('<b>'+nNew+'</b> ingrédient'+(nNew>1?'s':'')+' absent'+(nNew>1?'s':'')+' du catalogue '+(nNew>1?'seront ajoutés':'sera ajouté')+' à l’enregistrement (repérés « Nouveau »).');
   if(nChk) msg.push('<b>'+nChk+'</b> ligne'+(nChk>1?'s':'')+' à vérifier.');
   if(nIgn) msg.push(nIgn+' ligne'+(nIgn>1?'s':'')+' peu fiable'+(nIgn>1?'s':'')+' ignorée'+(nIgn>1?'s':'')+' — <a href="#" onclick="RIMP.addIgnored();return false">les ajouter</a>.');
+  if(d.check) msg.push((d.check.ok?'✓ ':'')+esc(impCheckTxt(d.check)));
+  var dup=typeof impDup==='function'&&impDup(d); if(dup) msg.push('Une recette « '+esc(dup.name)+' » existe déjà.');
+  var miss=q?impMissing(d):[]; if(miss.length) msg.push('Elle utilise '+esc(miss.map(function(x){ return '« '+impPretty(x.name)+' »'; }).join(', '))+', du même document : <a href="#" onclick="RIMP.lotNeeds();return false">l’enregistrer d’abord et la relier</a>.');
   var done=q?q.filter(function(x){ return x.queueDone; }).length:0;
   box.className='cw imp-bar';
   box.innerHTML=
@@ -159,7 +164,7 @@ function impBar(){
     '<div class="imp-acts">'+
       (q&&n>1?'<button class="btn btn-ghost btn-sm"'+(i<=0?' disabled':'')+' onclick="RIMP.queuePrev()">← Précédente</button>'+
               '<button class="btn btn-ghost btn-sm"'+(i>=n-1?' disabled':'')+' onclick="RIMP.queueNext()">Suivante →</button>'+
-              '<button class="btn btn-ghost btn-sm" onclick="RIMP.queueSkip()">Passer</button>':'')+
+              '<button class="btn btn-ghost btn-sm" onclick="RIMP.queueSkip()">Passer</button>'+(d.lot?'<button class="btn btn-ghost btn-sm" onclick="RIMP.lotShow()">Voir la liste</button>':''):'')+
       '<button class="btn btn-ghost btn-sm" onclick="RIMP.pause()">Mettre de côté</button>'+
       '<button class="btn btn-ghost btn-sm" onclick="RIMP.abandon()">Abandonner</button></div>';
   // bouton principal du bas
@@ -309,7 +314,8 @@ function impAbandon(){
       rec.source={fileName:d.src.fileName,thumb:d.src.thumb,importedAt:d.src.ts};
       persist();
     }
-    d.queueDone=true; delete d.edited;
+    d.queueDone=true; delete d.edited; if(rec) d.savedId=rec.id;
+    if(IMPQ.batch){ IMPQ.cur=null; return; }
     var msg='✓ « '+name+' » enregistrée'+(made.ing?' · '+made.ing+' ingrédient'+(made.ing>1?'s':'')+' ajouté'+(made.ing>1?'s':'')+' au catalogue':'')+(made.sub?' · '+made.sub+' sous-recette'+(made.sub>1?'s':''):'');
     IMPQ.cur=null;
     var nx=impNextIdx();

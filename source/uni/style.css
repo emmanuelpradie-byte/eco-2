@@ -2749,3 +2749,25 @@ html.th-anim,html.th-anim *{transition:background-color .3s ease,border-color .3
 @media(max-width:1180px){.tb-inst{width:36px;padding:0;justify-content:center}.tb-inst span{display:none}}
 html.lay-mob .tb-inst{display:none}
 @media(max-width:768px){.tb-inst{display:none}}
+
+/* import : liste des recettes trouvées */
+.lot-top{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.lot-top>b{font-size:17px}.lot-top>span{font-size:12px;color:var(--i3);overflow-wrap:anywhere}
+.lot-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:10px}
+.lot-all{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.lot-cat{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--i3)}.lot-cat select{width:auto;max-width:240px;padding-right:32px}
+.lot-l{background:var(--card);border:1px solid var(--bd2);border-radius:14px;overflow:hidden}
+.lot-r{display:flex;align-items:center;gap:4px;padding-right:12px;border-top:1px solid var(--bd2)}.lot-r:first-child{border-top:0}
+.lot-r>.ic{width:15px;height:15px;font-size:15px;color:var(--i3);flex:none}
+.lot-ck{padding:14px 6px 14px 14px;cursor:pointer;display:flex;align-self:stretch;align-items:center}
+.lot-ck input,.lot-all input{width:18px;height:18px;accent-color:var(--i);margin:0;cursor:pointer}
+.lot-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;background:none;border:0;padding:11px 8px;font:inherit;color:inherit;cursor:pointer}
+.lot-b:disabled{cursor:default}.lot-r.done{opacity:.62}
+.lot-n{font-size:14px;font-weight:600;overflow-wrap:anywhere}.lot-s{font-size:12px;color:var(--i3);line-height:1.45}
+.lot-g{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.lot-h{font-size:12px;color:var(--i3);line-height:1.5;margin:10px 2px}
+.lot-f{position:sticky;bottom:0;padding:10px 0 12px;background:linear-gradient(to top,var(--p) 80%,transparent)}
+.lot-f2{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.lot-wait{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(20,18,15,.35)}
+.lot-wait .cw{padding:22px 28px;text-align:center}
+#paste-t{width:100%;resize:vertical;line-height:1.5;font-family:inherit}
