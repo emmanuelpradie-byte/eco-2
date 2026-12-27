@@ -2755,7 +2755,7 @@ html.lay-mob .tb-inst{display:none}
 .lot-top>b{font-size:17px}.lot-top>span{font-size:12px;color:var(--i3);overflow-wrap:anywhere}
 .lot-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:10px}
 .lot-all{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
-.lot-cat{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--i3)}.lot-cat select{width:auto;max-width:240px;padding-right:32px}
+.lot-cat{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--i3)}.lot-cat select.fi.sm{width:auto;min-width:150px;max-width:240px;padding-right:36px}
 .lot-l{background:var(--card);border:1px solid var(--bd2);border-radius:14px;overflow:hidden}
 .lot-r{display:flex;align-items:center;gap:4px;padding-right:12px;border-top:1px solid var(--bd2)}.lot-r:first-child{border-top:0}
 .lot-r>.ic{width:15px;height:15px;font-size:15px;color:var(--i3);flex:none}
