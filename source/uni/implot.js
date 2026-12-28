@@ -195,9 +195,9 @@ function lotDraw(){
   var q=draftQueue, sel=q.filter(lotSel), left=q.filter(function(d){ return !d.queueDone; }), ok=q.filter(function(d){ return d.check&&d.check.ok; }).length, nw={};
   sel.forEach(function(d){ d.lines.forEach(function(l){ if(l.sel&&!l.matchId&&!l.useRecipeId&&!l.link&&!d.subs.some(function(s){ return rslug(s.name)===rslug(l.name); })) nw[rslug(l.name)]=1; }); });
   var n=Object.keys(nw).length, cats=loadCats('rec'), all=left.length&&left.every(function(d){ return lotSel(d); });
-  box.innerHTML='<div class="cw lot-top"><b>'+q.length+' recettes trouvées</b><span>'+esc(q[0].src.fileName||'')+(ok?' · '+ok+' total'+(ok>1?'s vérifiés':' vérifié'):'')+'</span>'+
+  box.innerHTML='<div class="cw lot-top"><b>'+q.length+' recettes trouvées</b><span>'+esc(q[0].src.fileName||'')+(q[0].ai?' · lu par l’IA':'')+(ok?' · '+ok+' total'+(ok>1?'s vérifiés':' vérifié'):'')+'</span>'+
       '<div class="lot-bar"><label class="lot-all"><input type="checkbox" '+(all?'checked ':'')+'onchange="RIMP.lotAll(this.checked)"> Tout cocher</label>'+
-      '<label class="lot-cat">Catégorie <select class="fi sm" onchange="RIMP.lotCat(this.value)"><option value="">Automatique</option>'+cats.map(function(c){ return '<option'+(LOT.cat===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label></div></div>'+
+      '<label class="lot-cat">Catégorie <select class="fi sm" onchange="RIMP.lotCat(this.value)"><option value="">Automatique</option>'+cats.map(function(c){ return '<option'+(LOT.cat===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label></div>'+aiLotBar(q)+'</div>'+
     '<div class="lot-l">'+q.map(function(d,i){
       var li=d.lines.filter(function(l){ return l.sel; }), main=li.filter(function(l){ return !l.subName; }), kg=main.reduce(function(a,l){ var ig=l.ingQty!=null; return a+toKg(ig?l.ingQty:l.qty,ig?l.ingUnit:l.unit,{unit:ig?l.ingUnit:l.unit}); },0);
       d.subs.forEach(function(s){ if(s.mult!=null){ var b=0; li.forEach(function(l){ if(l.subName===s.name) b+=toKg(l.qty,l.unit,{unit:l.unit}); }); kg+=b*s.mult; } });
@@ -206,6 +206,7 @@ function lotDraw(){
       if(d.queueDone) b+='<span class="ri-badge b-ok2">✓ Enregistrée</span>'; else {
         if(dup) b+='<span class="ri-badge b-warn">Existe déjà</span>';
         if(d.check) b+='<span class="ri-badge '+(d.check.ok?'b-ok2':'b-warn')+'">'+esc(impCheckTxt(d.check,true))+'</span>';
+        if(d.ia) b+='<span class="ri-badge '+(d.ia===2?'b-ok2">Relu par l’IA':'b-new">Relu, sans changement')+'</span>';
         if(ig) b+='<span class="ri-badge b-warn">'+ig+' ligne'+(ig>1?'s':'')+' à vérifier</span>'; }
       return '<div class="lot-r'+(d.queueDone?' done':'')+'"><label class="lot-ck"><input type="checkbox" aria-label="Choisir '+esc(d.name||'')+'" '+(d.queueDone?'disabled ':'')+(lotSel(d)||d.queueDone?'checked ':'')+'onchange="RIMP.lotPick('+i+',this.checked)"></label>'+
         '<button type="button" class="lot-b"'+(d.queueDone?' disabled':'')+' onclick="RIMP.lotOpen('+i+')"><span class="lot-n">'+esc(impPretty(d.name)||'Recette sans nom')+'</span>'+

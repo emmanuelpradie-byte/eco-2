@@ -147,6 +147,7 @@ function impBar(){
   if(nChk) msg.push('<b>'+nChk+'</b> ligne'+(nChk>1?'s':'')+' à vérifier.');
   if(nIgn) msg.push(nIgn+' ligne'+(nIgn>1?'s':'')+' peu fiable'+(nIgn>1?'s':'')+' ignorée'+(nIgn>1?'s':'')+' — <a href="#" onclick="RIMP.addIgnored();return false">les ajouter</a>.');
   if(d.check) msg.push((d.check.ok?'✓ ':'')+esc(impCheckTxt(d.check)));
+  if(!q&&d.ai) msg.push('Lue par l’IA : comparez les quantités avec le document.'); else if(!q&&d.ocr&&!aiKey()) msg.push('Photo mal lue ? <a href="#" onclick="RIMP.aiOpen();return false">Activer la lecture par IA</a>, puis réimportez-la.');
   var dup=typeof impDup==='function'&&impDup(d); if(dup) msg.push('Une recette « '+esc(dup.name)+' » existe déjà.');
   var miss=q?impMissing(d):[]; if(miss.length) msg.push('Elle utilise '+esc(miss.map(function(x){ return '« '+impPretty(x.name)+' »'; }).join(', '))+', du même document : <a href="#" onclick="RIMP.lotNeeds();return false">l’enregistrer d’abord et la relier</a>.');
   var done=q?q.filter(function(x){ return x.queueDone; }).length:0;

@@ -386,7 +386,7 @@ function clHasLocalData(){
 // déconnexion, elles sont mises de côté sous « acct:<id>: » et l'appareil se
 // vide ; elles reviennent quand ce compte se reconnecte. Les données sans
 // compte (avant toute connexion) sont rangées sous « acct:_appareil: ».
-var ACCT_KEYS=['v4_ing','v4_rec','v4_ord','v4_suppliers','v4_ingcats','v4_reccats','v4_ingsubs','v4_recsubs','v4_profile','v4_ridraft','v4_ocrfix','v4_safety','v4_lastbackup','v4_bksnooze','v4_cloud_state','v4_shared_cache','v4_aikey','v4_cloud_me','v4_cloud_inv','v4_shdocs'];
+var ACCT_KEYS=['v4_ing','v4_rec','v4_ord','v4_suppliers','v4_ingcats','v4_reccats','v4_ingsubs','v4_recsubs','v4_profile','v4_ridraft','v4_ocrfix','v4_safety','v4_lastbackup','v4_bksnooze','v4_cloud_state','v4_shared_cache','v4_aikey','v4_aiopt','v4_cloud_me','v4_cloud_inv','v4_shdocs'];
 function acctIsData(k){ return ACCT_KEYS.indexOf(k)>=0||k.indexOf('v4_att:')===0; }
 function acctOwner(){ return LS.getItem('v4_owner')||''; }
 function acctPfx(id){ return 'acct:'+id+':'; }

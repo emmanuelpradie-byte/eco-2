@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28b',date:'28 décembre 2026',items:[
+    ['sparkle','Lecture par IA des photos et des livres scannés','Avec une clé Google (gratuite) ou Claude, l’IA regarde directement la page au lieu d’un texte mal déchiffré. À activer dans Importer une recette ou dans Réglages, avec les étapes et un bouton pour vérifier la clé.'],
+    ['refresh','Relire les recettes douteuses','Dans la liste des recettes trouvées, un bouton fait relire par l’IA seulement celles dont le total ne tombe pas juste.']
+  ]},
   {id:'2026-12-28a',date:'28 décembre 2026',items:[
     ['download','L’import comprend beaucoup plus de documents','Livrets de concours, livres scannés, cours en Word, cahier Excel : l’appli lit « 500 g de farine » comme « Farine : 500 g », ignore les pourcentages du boulanger, comprend « 50 à 80 g » et suit une recette sur plusieurs pages.'],
     ['layers','Les préparations restent séparées','Crème, dorure, pâte, glaçage : chaque préparation titrée devient une sous-recette de la bonne recette, avec sa méthode.']

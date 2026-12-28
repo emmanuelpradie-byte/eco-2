@@ -2420,23 +2420,7 @@ function buildUI(){
     '<input type="file" id="ri-f-cam" accept="image/*" capture="environment" style="display:none">'+
     '<input type="file" id="ri-f-img" accept="image/*,.pdf,application/pdf" style="display:none">'+
     '<input type="file" id="ri-f-multi" accept="image/*,.pdf,application/pdf" multiple style="display:none">'+
-    // Analyse par IA : facultative, clé fournie par l'utilisateur
-    '<div class="cw" style="margin-top:14px">'+
-      '<div class="cw-t">🧠 Analyse par IA <span style="font-size:11px;font-weight:400;color:var(--i4)">facultatif</span></div>'+
-      '<div style="font-size:12px;color:var(--i4);line-height:1.5;margin-bottom:8px">'+
-        'Sans clé, l\'application analyse le document toute seule, hors ligne. '+
-        'Avec une clé, la lecture des fiches complexes est nettement meilleure. '+
-        'Clé Google Gemini (gratuite) ou Anthropic (sk-ant…, payante). '+
-        'La clé reste sur cet appareil et n\'est envoyée qu\'à Anthropic.</div>'+
-      '<div class="field" style="margin-bottom:6px">'+
-        '<input class="fi sm" type="password" id="ri-aikey" placeholder="sk-ant-... (laisser vide pour rester hors ligne)">'+
-      '</div>'+
-      '<div class="inv-bar">'+
-        '<button class="btn btn-ghost btn-sm" onclick="RIMP.saveKey()">Enregistrer la clé</button>'+
-        '<button class="btn btn-ghost btn-sm" onclick="RIMP.clearKey()">Retirer</button>'+
-        '<span id="ri-aistate" style="font-size:11px;color:var(--i4);align-self:center"></span>'+
-      '</div>'+
-    '</div>'+
+    '<div class="cw" id="ri-ai" style="margin-top:14px"></div>'+
     '<button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="RIMP.openFixes()">🧠 Corrections apprises</button>';
   var resumeBox=el('div'); resumeBox.id='ri-resume';
   p1.insertBefore(resumeBox, p1.firstChild);
@@ -2491,7 +2475,6 @@ function buildUI(){
   document.getElementById('ri-pdf').onclick=function(){document.getElementById('ri-f-pdf').click();};
   document.getElementById('ri-cam').onclick=function(){document.getElementById('ri-f-cam').click();};
   document.getElementById('ri-img').onclick=function(){document.getElementById('ri-f-img').click();};
-  refreshAiState();
   document.getElementById('ri-multi').onclick=function(){document.getElementById('ri-f-multi').click();};
   document.getElementById('ri-xls').onclick=function(){document.getElementById('ri-f-xls').click();};
   document.getElementById('ri-f-xls').onchange=function(){ if(this.files[0]) runImport([this.files[0]]); this.value=''; };
@@ -2518,185 +2501,7 @@ function buildUI(){
 
 
 
-// ── ANALYSE PAR IA (optionnelle, clé fournie par l'utilisateur) ──
-// L'analyse locale reste la référence : l'IA ne fait que proposer une
-// lecture plus fine du document. En cas d'échec, de clé absente ou de
-// réponse inexploitable, on retombe systématiquement sur l'analyse locale.
-// La clé est saisie par l'utilisateur et rangée sur son appareil ; elle
-// n'est jamais incluse dans le fichier de l'application.
-function aiKey(){ try{ return (localStorage.getItem('v4_aikey')||'').trim(); }catch(e){ return ''; } }
-function setAiKey(k){ try{ localStorage.setItem('v4_aikey',String(k||'').trim()); }catch(e){} }
-var AI_MODEL='claude-haiku-4-5-20251001';
-var AI_MODEL_GEMINI='gemini-2.5-flash';
-
-// Le fournisseur se devine à la forme de la clé : inutile de le demander.
-// Anthropic : sk-ant-…  ·  Google Gemini (offre gratuite) : AIza…
-function aiProvider(k){
-  k=String(k||aiKey()).trim();
-  if(!k) return '';
-  // Anthropic est la seule à imposer un préfixe stable (« sk-ant… »).
-  // Google a changé de format en 2026 (clés d'autorisation) : tout ce qui
-  // n'est pas une clé Anthropic est donc traité comme une clé Google.
-  if(k.indexOf('sk-')===0) return 'anthropic';
-  return 'gemini';
-}
-
-function aiPrompt(text, catalogue){
-  return 'Tu analyses une fiche technique de boulangerie-pâtisserie lue par OCR.\n'+
-  'Sépare STRICTEMENT trois natures : ingrédients, quantités/unités, procédé.\n\n'+
-  'RÈGLES ABSOLUES\n'+
-  '- Une étape de fabrication (pétrir, pointer, façonner, cuire, détente, apprêt…) '+
-  'n\'est JAMAIS un ingrédient.\n'+
-  '- Une température, une durée, un rendement ne sont JAMAIS des ingrédients.\n'+
-  '- Une ligne « TOTAL » est un total, pas un ingrédient.\n'+
-  '- Sur ces fiches, une quantité écrite sans unité est en KILOGRAMMES '+
-  '(« Farine 0,390 » = 0.39 kg).\n'+
-  '- Une préparation intermédiaire (empois, tangzhong, crème, appareil, craquelin, '+
-  'confit, frangipane…) est une sous-recette avec ses propres ingrédients.\n'+
-  '- Un document peut contenir plusieurs recettes : rends-les toutes.\n'+
-  '- N\'invente jamais un ingrédient absent du texte. En cas de doute, baisse la confiance.\n'+
-  '- Si un même ingrédient apparaît plusieurs fois (ex. eau puis eau de bassinage), rends CHAQUE ligne '+
-  'séparément avec sa propre quantité : ne les additionne jamais, ne les fusionne jamais.\n'+
-  '- « QS » ou « Q.S. » (quantité suffisante) : quantity = 0.\n'+
-  '- « Ingrédients du pétrissage », « Fin de pétrissage », « Pétrissage final », « Tourage » et '+
-  '« Ingrédients de la préparation » forment la recette principale (ingredients). « Pâte à brioche » '+
-  'écrit sous ces titres n\'est qu\'une précision.\n'+
-  '- Toute autre partie titrée du tableau (Finition, Macaronade, Sirop, Rafraîchi, Levain levure, '+
-  'Garniture, Mélange de graines, Pâte sucrée, Glaçage, Glace, Appareil, Raisins macérés…) est une '+
-  'sous-recette : FINITION comprise, même si ses ingrédients sont en QS.\n'+
-  '- Si la recette principale contient une ligne qui porte le nom d\'une de ces parties '+
-  '(« Rafraîchi 2800 g », « Sirop 450 g »), c\'est l\'utilisation de la sous-recette : '+
-  'garde-la dans ingredients avec ce nom et ce poids, ne recopie pas ses ingrédients.\n'+
-  '- Lis les tableaux colonne par colonne : la colonne de gauche est souvent le pétrissage, celle '+
-  'de droite les autres parties.\n\n'+
-  (catalogue.length?('CATALOGUE EXISTANT (rapproche si c\'est le même produit) :\n'+
-    catalogue.slice(0,120).join(', ')+'\n\n'):'')+
-  'Réponds UNIQUEMENT par du JSON valide, sans texte autour, sans balises markdown :\n'+
-  '{"recipes":[{"name":"","category":"","ingredients":[{"name":"","quantity":0,'+
-  '"unit":"kg","confidence":95,"catalog_match":""}],'+
-  '"sub_recipes":[{"name":"","ingredients":[{"name":"","quantity":0,"unit":"kg",'+
-  '"confidence":95,"catalog_match":""}]}],"procedure":["étape"]}]}\n\n'+
-  'unit doit valoir kg, g, L, ml, cl, piece ou unite.\n'+
-  'catalog_match : nom EXACT du catalogue si c\'est le même produit, sinon "".\n\n'+
-  'TEXTE DE LA FICHE :\n'+text.slice(0,14000);
-}
-
-function aiAnalyze(text, allowEmpty){
-  var key=aiKey();
-  if(!key) return Promise.resolve(null);
-  var cat=ingredients.map(function(i){ return i.name; });
-  var prov=aiProvider(key);
-  step('analyse par IA');
-  logLine('🧠 analyse par IA en cours ('+(prov==='gemini'?'Gemini':'Claude')+')…');
-  var req;
-  if(prov==='gemini'){
-    req=fetch('https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL_GEMINI+':generateContent',{
-      method:'POST',
-      headers:{'content-type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({
-        contents:[{parts:[{text:aiPrompt(text,cat)}]}],
-        generationConfig:{temperature:0, maxOutputTokens:4000}
-      })
-    });
-  } else {
-    req=fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{
-        'content-type':'application/json',
-        'x-api-key':key,
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body:JSON.stringify({
-        model:AI_MODEL, max_tokens:4000,
-        messages:[{role:'user',content:aiPrompt(text,cat)}]
-      })
-    });
-  }
-  return req.then(function(r){
-    if(!r.ok) return r.text().then(function(t){ throw new Error('HTTP '+r.status+' '+t.slice(0,120)); });
-    return r.json();
-  }).then(function(d){
-    var txt;
-    if(prov==='gemini'){
-      txt=(((d.candidates||[])[0]||{}).content||{}).parts||[];
-      txt=txt.map(function(p){ return p.text||''; }).join('').trim();
-    } else {
-      txt=(d.content||[]).map(function(b){ return b.type==='text'?b.text:''; }).join('').trim();
-    }
-    txt=txt.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
-    var obj=JSON.parse(txt);
-    if(!obj||!Array.isArray(obj.recipes)||(!obj.recipes.length&&!allowEmpty)) throw new Error('réponse vide');
-    return obj;
-  }).catch(function(e){
-    logLine('⚠️ IA indisponible ('+(e&&e.message||'erreur')+') — analyse locale utilisée');
-    return null;
-  });
-}
-
-// Un livre entier dépasse ce que l'IA lit en une fois : on l'envoie par
-// paquets de pages et on réunit les recettes. Si une partie échoue, toute
-// l'analyse repasse en local pour ne rien perdre.
-function aiAnalyzeDoc(res){
-  if(!aiKey()) return Promise.resolve(null);
-  var pages=(res.pageTexts&&res.pageTexts.length)?res.pageTexts:[res.text||''];
-  var chunks=[], cur='';
-  pages.forEach(function(p){
-    if(!p||!p.trim()) return;
-    if(cur && cur.length+p.length>12000){ chunks.push(cur); cur=''; }
-    cur+=(cur?'\n':'')+p;
-  });
-  if(cur) chunks.push(cur);
-  // Pas de quantité, pas de recette : inutile d'interroger l'IA
-  chunks=chunks.filter(function(t){ return /\d\s*(g|kg|l|ml|cl)\b|\bqs\b/i.test(t); });
-  if(!chunks.length) return Promise.resolve(null);
-  if(chunks.length===1) return aiAnalyze(chunks[0]);
-  logLine('🧠 document long : analyse IA en '+chunks.length+' parties');
-  var all=[], k=0;
-  function next(){
-    if(k>=chunks.length) return Promise.resolve(all.length?{recipes:all}:null);
-    var i=k++;
-    logLine('  IA : partie '+(i+1)+'/'+chunks.length);
-    return aiAnalyze(chunks[i], true).then(function(o){
-      if(!o) return null;
-      all=all.concat(o.recipes||[]);
-      return next();
-    });
-  }
-  return next();
-}
-
-// Transforme la réponse IA en la même structure que l'analyse locale,
-// pour que tout le reste de l'application soit inchangé.
-function aiToDocs(obj){
-  var UOK={kg:'kg',g:'g',l:'L',L:'L',ml:'ml',cl:'cl',piece:'pièce','pièce':'pièce',unite:'unité','unité':'unité'};
-  function conv(list){
-    return (list||[]).filter(function(x){ return x&&x.name&&String(x.name).trim().length>1; })
-      .map(function(x){
-        var u=UOK[String(x.unit||'kg')]||'kg';
-        return { detectedName:String(x.name).trim(),
-                 quantity:(parseFloat(x.quantity)||0),
-                 unit:u, unitDetected:true,
-                 confidence:Math.max(40,Math.min(99,parseInt(x.confidence,10)||85)),
-                 aiMatch:(x.catalog_match||'').trim() };
-      });
-  }
-  var docs=[];
-  obj.recipes.forEach(function(r,i){
-    var main=conv(r.ingredients);
-    var subs=(r.sub_recipes||[]).map(function(s){
-      return {name:String(s.name||'').trim()||'Préparation', items:conv(s.ingredients)};
-    }).filter(function(s){ return s.items.length; });
-    var count=main.length+subs.reduce(function(a,s){return a+s.items.length;},0);
-    if(count<1) return;
-    docs.push({ page:i+1, name:String(r.name||'').trim()||('Recette '+(i+1)),
-      parsed:{ recipeName:String(r.name||'').trim(), main:main, subRecipes:subs,
-               process:(r.procedure||[]).map(function(t){ return {text:String(t)}; }) },
-      count:count, viaAI:true });
-  });
-  return docs;
-}
-
+// (la lecture par IA est dans impia.js)
 
 // ── RECETTES RÉPARTIES SUR PLUSIEURS PAGES ────────────────────
 // Une fiche déborde souvent sur la page suivante : celle-ci ne porte alors
@@ -3060,13 +2865,6 @@ function showImportError(msg){
 }
 
 
-function refreshAiState(){
-  var el=document.getElementById('ri-aistate');
-  if(!el) return;
-  el.textContent = aiKey() ? ('✓ '+(aiProvider()==='gemini'?'Gemini (gratuit)':'Claude')) : 'hors ligne';
-  el.style.color = aiKey() ? 'var(--g)' : 'var(--i4)';
-}
-
 function runImport(files){
   goPage('rec-valid');
   var load=document.getElementById('ri-loading');
@@ -3096,48 +2894,19 @@ function runImport(files){
   }
   IMPORT_ARM=arm; arm();
 
+  AI.files=files;
   ocrFiles(files).then(function(res){
-    if(res.excel){
+    if(res.ai){ /* déjà lu */ } else if(res.excel){
       logLine('✓ Classeur lu ('+res.pages+' feuille'+(res.pages>1?'s':'')+')');
     } else {
       logLine('✓ Texte lu ('+res.pages+' page'+(res.pages>1?'s':'')+')');
       if(res.native) logLine('✓ lecture exacte (texte du PDF, sans OCR)');
     }
-    // Analyse par IA si une clé est renseignée ; sinon, et en cas d'échec,
-    // l'analyse locale prend le relais sans que rien ne change pour la suite.
-    return aiAnalyzeDoc(res).then(function(ai){
-      var aidocs=null;
-      if(ai){
-        try{ aidocs=aiToDocs(ai); }catch(e){ aidocs=null; }
-        if(aidocs&&aidocs.length) logLine('🧠 analyse IA retenue — '+aidocs.length+' recette(s)');
-        else logLine('⚠️ réponse IA inexploitable — analyse locale utilisée');
-      }
-      return {res:res, aidocs:(aidocs&&aidocs.length)?aidocs:null};
-    });
-  }).then(function(bundle){
-    var res=bundle.res;
+    return aiPick(res);
+  }).then(function(res){
     finished=true; IMPORT_ARM=null;
     clearTimeout(watchdog);
-    // On calcule toujours l'analyse locale, même quand l'IA a répondu :
-    // elle sert de garde-fou pour repérer une éventuelle hallucination
-    // (ingrédient inventé, recette manquante…) sans jamais rien corriger
-    // toute seule — l'écart est seulement signalé à l'utilisateur.
-    var localDocs = bestLocalDocs(res);
-    // Un tableau Excel se lit exactement : ses recettes ne passent pas par l'IA
-    var docs = bundle.aidocs ? bundle.aidocs.concat(res.directDocs||[]) : localDocs;
-    if(res.directDocs && res.directDocs.length) localDocs=localDocs.filter(function(d){ return !d.direct; });
-    var aiCrossWarn = res.warn ? '⚠️ '+res.warn : '';
-    if(bundle.aidocs){
-      var aiCnt=bundle.aidocs.length, locCnt=localDocs.length;
-      var aiIng=bundle.aidocs.reduce(function(a,d){return a+(d.count||0);},0);
-      var locIng=localDocs.reduce(function(a,d){return a+(d.count||0);},0);
-      var diffRatio = Math.max(aiIng,locIng)>0 ? Math.abs(aiIng-locIng)/Math.max(aiIng,locIng) : 0;
-      if(aiCnt!==locCnt || (Math.abs(aiIng-locIng)>=3 && diffRatio>=0.25)){
-        aiCrossWarn=(aiCrossWarn?aiCrossWarn+' — ':'')+'⚠️ Écart entre l\'IA et l\'analyse locale : IA = '+aiCnt+' recette(s) / '+aiIng+
-          ' ingrédient(s), analyse locale = '+locCnt+' / '+locIng+' — vérifiez attentivement avant d\'enregistrer.';
-        logLine(aiCrossWarn);
-      }
-    }
+    var docs=res.docs, aiCrossWarn=res.warn||'';
     if(docs.length>1){
       logLine('✓ '+docs.length+' recettes détectées dans le document');
       draftQueue=docs.map(function(doc){
@@ -3145,7 +2914,7 @@ function runImport(files){
         if(doc.name) p.recipeName=p.recipeName||doc.name;
         var d=buildDraft(p,res,files);
         d.aiWarning=aiCrossWarn;
-        d.queueDone=false; d.check=doc.check||null; d.lot=true;
+        d.queueDone=false; d.check=doc.check||null; d.lot=true; d.page=doc.page||0; d.last=doc.last||0; d.ai=!!res.ai; d.ocr=!!res.ocr;
         return d;
       });
       if(typeof impQueueLinks==='function') draftQueue=impQueueLinks(draftQueue);
@@ -3171,7 +2940,7 @@ function runImport(files){
     if(parsed.subRecipes.length) logLine('✓ '+parsed.subRecipes.length+' sous-recette(s) détectée(s)');
     if(parsed.process&&parsed.process.length) logLine('✓ '+parsed.process.length+' étape(s) de fabrication écartée(s) du catalogue');
 
-    draft=buildDraft(parsed,res,files); draft.check=docs.length===1&&docs[0].check||null;
+    draft=buildDraft(parsed,res,files); draft.check=docs.length===1&&docs[0].check||null; draft.ai=!!res.ai; draft.ocr=!!res.ocr;
     draft.aiWarning=aiCrossWarn;
     var found=draft.lines.filter(function(l){return l.matchId;}).length;
     var check=draft.lines.filter(function(l){return !l.matchId||l.confidence<70;}).length;
@@ -3350,7 +3119,7 @@ function pdfPagesNative(file, range){
         });
       });
     })(i);
-    return chain.then(function(){ return {pages:pages, words:wpages, total:pdf.numPages, from:a, to:b}; });
+    return chain.then(function(){ return aiOn()?pdfIsScan(pdf,a,b):false; }).then(function(sc){ return {pages:pages, words:wpages, total:pdf.numPages, from:a, to:b, scan:sc}; });
   });
 }
 
@@ -3694,15 +3463,16 @@ function ocrFiles(files){
   // directement : exact, en quelques secondes, et sans limite de pages. Les
   // tableaux côte à côte sont séparés avec la même méthode que la lecture
   // optique. Celle-ci ne sert plus qu'aux photos et aux PDF scannés.
-  if(files.length!==1) return ocrFilesLocal(files);
+  if(files.length!==1) return aiOrLocal(files);
   var f=files[0];
   return sniffType(f).then(function(kind){
-    if(kind!=='pdf') return ocrFilesLocal(files);
+    if(kind!=='pdf') return aiOrLocal(files);
     step('lecture du texte du PDF');
     logLine('  '+esc(f.name)+' : PDF — recherche du texte intégré…');
     return pdfPagesNative(f, importRange()).then(function(r){
       var withText=r.pages.filter(function(p){ return p.join('').replace(/\s/g,'').length>40; }).length;
       var chars=r.pages.reduce(function(a,p){ return a+p.join('').length; },0);
+      if(r.scan){ logLine('  livre photographié : les pages sont montrées à l\'IA'); return aiOrLocal(files); }
       // Les pages-photos d'un livre n'ont pas de texte : on n'exige donc
       // qu'une partie des pages lisibles.
       if(chars>150 && withText>=Math.max(1, Math.ceil(r.pages.length*0.15))){
@@ -3712,10 +3482,10 @@ function ocrFiles(files){
                  pageOffset:r.from-1, fileName:f.name };
       }
       logLine('  pas de texte intégré (PDF scanné) — lecture optique');
-      return ocrFilesLocal(files);
+      return aiOrLocal(files);
     }, function(){
       logLine('  lecture directe impossible — lecture optique');
-      return ocrFilesLocal(files);
+      return aiOrLocal(files);
     });
   });
 }
@@ -4653,26 +4423,9 @@ function renderFixesList(){
 }
 
 // point d'accès pour les tests automatiques de l'import
-window.__impT={wdWords:function(x,s){ return wdWords(x,s); },state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs};
+window.__impT={wdWords:function(x,s){ return wdWords(x,s); },state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs,pdfIsScan:function(){ return pdfIsScan.apply(null,arguments); }};
 window.RIMP={
   retry:function(){ draft=null; goPage('rec-import'); },
-  saveKey:function(){
-    var v=(document.getElementById('ri-aikey').value||'').trim();
-    // Aucun contrôle de forme : les formats de clés changent souvent.
-    // Seule la longueur écarte une saisie manifestement incomplète.
-    if(v && v.length<20){ toast('Cette clé semble incomplète — recopiez-la en entier','err'); return; }
-    setAiKey(v);
-    document.getElementById('ri-aikey').value='';
-    refreshAiState();
-    toast(v?'✓ Analyse par IA activée':'Analyse par IA désactivée','ok');
-  },
-  clearKey:function(){
-    setAiKey('');
-    document.getElementById('ri-aikey').value='';
-    refreshAiState();
-    toast('Clé retirée — analyse hors ligne','ok');
-  },
-
   selRec:function(i,v){
     draft.recipes[i].sel=v;
     draft.lines.forEach(function(l){ if(l.recipeIdx===i) l.sel=v && l.confidence>=CONF_MIN; });

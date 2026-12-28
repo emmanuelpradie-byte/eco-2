@@ -599,7 +599,7 @@ function renderBackup(){
   renderBackupBase();
   var box=document.getElementById('bk-body'); if(!box) return;
   var p=loadProfile(), t=lastBackupTs();
-  box.insertAdjacentHTML('afterbegin', themeCardHTML()+clCardHTML()+
+  box.insertAdjacentHTML('afterbegin', themeCardHTML()+clCardHTML()+(window.aiSettingsCard?aiSettingsCard():'')+
     '<div class="cw"><div class="cw-t">'+ic('user')+' Profil</div><div class="frow"><div class="field"><div class="fl">Prénom</div><input class="fi" id="pf-name" value="'+esc(p.name||'')+'" placeholder="Votre prénom"></div>'+
     '<div class="field"><div class="fl">Établissement</div><input class="fi" id="pf-shop" value="'+esc(p.shop||'')+'" placeholder="Nom de la boulangerie"></div></div>'+
     '<button class="btn btn-gold btn-sm" onclick="saveProfileUI()">'+ic('check')+' Enregistrer</button></div>'+
