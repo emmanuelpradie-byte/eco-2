@@ -267,8 +267,8 @@ function aiDraw(){
       '<li><span>Copiez la clé, revenez ici et collez-la.</span><div class="ai-in"><input class="fi" type="password" id="ai-k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+S.ph+'" aria-label="Clé API" value="'+esc(AIW.k||'')+'" oninput="RIMP.aiTyped(this.value)"><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiPaste()">Coller</button></div></li></ol>'+
       (AIW.err?'<div class="ai-err">'+esc(AIW.err)+'</div>':'')+
       '<div class="lot-h">Les pages importées sont envoyées à '+S.who+' pour être lues. '+(S.note?S.note+' ':'')+'La clé reste sur cet appareil : ne la donnez à personne.</div>';
-  ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body">'+b+'</div><div class="m-foot">'+
-    (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="button" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+' onclick="RIMP.aiSave()">'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div></div>';
+  ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div>'+(AIW.edit?'<form class="ai-form" onsubmit="RIMP.aiSave();return false">':'')+'<div class="m-body">'+b+'</div><div class="m-foot">'+
+    (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="submit" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+'>'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div>'+(AIW.edit?'</form>':'')+'</div>';
 }
 // vrai essai : la clé est acceptée ET un modèle répond
 function aiCheck(key){

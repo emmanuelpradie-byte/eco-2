@@ -2798,6 +2798,7 @@ html.lay-mob .tb-inst{display:none}
 .ai-err{font-size:12.5px;line-height:1.5;color:#B42318;background:rgba(180,35,24,.08);border-radius:10px;padding:9px 12px;margin:0 0 10px}
 .ai-prog{max-width:320px;margin:14px auto;display:flex;flex-direction:column;gap:10px;align-items:center;font-size:13px}.ai-bar{width:100%;height:6px;border-radius:9px;background:var(--bd2);overflow:hidden}.ai-bar i{display:block;height:100%;background:var(--i);transition:width .4s}
 .ai-lot{margin-top:8px}.ai-lot .lnk{text-align:left}
+.ai-form{display:flex;flex-direction:column;min-height:0;flex:1;margin:0}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2839,7 +2840,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="7b2f893f42";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="60c28a8b2d";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -21502,8 +21503,8 @@ function aiDraw(){
       '<li><span>Copiez la clé, revenez ici et collez-la.</span><div class="ai-in"><input class="fi" type="password" id="ai-k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+S.ph+'" aria-label="Clé API" value="'+esc(AIW.k||'')+'" oninput="RIMP.aiTyped(this.value)"><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiPaste()">Coller</button></div></li></ol>'+
       (AIW.err?'<div class="ai-err">'+esc(AIW.err)+'</div>':'')+
       '<div class="lot-h">Les pages importées sont envoyées à '+S.who+' pour être lues. '+(S.note?S.note+' ':'')+'La clé reste sur cet appareil : ne la donnez à personne.</div>';
-  ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body">'+b+'</div><div class="m-foot">'+
-    (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="button" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+' onclick="RIMP.aiSave()">'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div></div>';
+  ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div>'+(AIW.edit?'<form class="ai-form" onsubmit="RIMP.aiSave();return false">':'')+'<div class="m-body">'+b+'</div><div class="m-foot">'+
+    (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="submit" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+'>'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div>'+(AIW.edit?'</form>':'')+'</div>';
 }
 // vrai essai : la clé est acceptée ET un modèle répond
 function aiCheck(key){
