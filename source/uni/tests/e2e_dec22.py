@@ -81,7 +81,7 @@ with sync_playwright() as p:
         E="(n)=>{var r=recipes.find(x=>x.id==='pain'); rhPush(r,'x'); r.name=n; r.updatedAt=now(); persist();}"
         pg.evaluate(E,'A1'); p2.evaluate(E,'B1'); pg.wait_for_timeout(600)
         for z in (pg,p2,pg): z.evaluate("clSync()"); z.wait_for_timeout(2500)
-        a,c=pg.evaluate("rhList('pain').map(v=>v.id)"),p2.evaluate("rhList('pain').map(v=>v.id)"); ok(len(a)==3 and a==c,'deux appareils en même temps : aucune version perdue %d/%d'%(len(a),len(c)))
+        a,c=pg.evaluate("rhList('pain').map(v=>v.id)"),p2.evaluate("rhList('pain').map(v=>v.id)"); ok(len(a)==4 and a==c,'deux appareils en même temps : aucune version perdue %d/%d'%(len(a),len(c)))
         pg.evaluate("for(var i=0;i<12;i++){var r=recipes.find(x=>x.id==='pain');rhPush(r,'x');r.name='N'+i;} persist()"); pg.wait_for_timeout(500); pg.evaluate("clSync()"); pg.wait_for_timeout(2500); ok(len(pg.evaluate("rhList('pain')"))==10 and db(q%(mail,'rh')).strip()=='10','10 versions au maximum, serveur compris')
         ok(p2.evaluate("(()=>{openEditRec('pain');return 1})()")==1 and p2.is_visible('#rh-card'),'carte Historique sur l’autre appareil'); ok(not p2.errs,'pas d’erreur JS (2e appareil) '+str(p2.errs[:2])); p2.ctx.close()
         d=pg.evaluate("collectData()"); ok('v4_bontpl' in d['extra'] and 'v4_home' in d['extra'],'sauvegarde complète : bons types et accueil')

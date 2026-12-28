@@ -627,7 +627,7 @@ function bkPdf(b,items,opt){
     if(CV.shop){ var shop=''; try{ shop=(loadProfile().shop||'').trim(); }catch(e){} if(shop){ y+=34; doc.setFont(F,'bold'); doc.setFontSize(14); rgb('setTextColor',CC); doc.text(shop,cx,y,{align:'center'}); } }
     var who=''; try{ who=(loadProfile().name||'').trim(); }catch(e){}
     doc.setFont(F,'normal'); doc.setFontSize(10); rgb('setTextColor',GREY);
-    doc.text(nRec+' recette'+(nRec>1?'s':'')+(who?' · '+who:'')+' · '+fDate(new Date().toISOString().slice(0,10)),cx,PH-70,{align:'center'});
+    doc.text(nRec+' recette'+(nRec>1?'s':'')+(who?' · '+who:'')+' · '+fDate(today()),cx,PH-70,{align:'center'});
   }
   // sommaire : lignes dans l'ordre des fiches du livre
   var lines=[], lastCat=null, EXT=typeof bk2Ext==='function'?bk2Ext(b,lay,items):{};

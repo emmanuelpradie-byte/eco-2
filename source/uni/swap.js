@@ -7,7 +7,7 @@ function swpUses(rid,target,seen){
   var r=recipes.find(function(x){ return x.id===rid; }); if(!r) return false;
   return (r.items||[]).some(function(it){ return it.type==='recipe'&&swpUses(it.refId,target,seen); });
 }
-function swpRecOk(r){ return !r._imp&&!(editRecId&&swpUses(r.id,editRecId)); }
+function swpRecOk(r){ if(SWP.o&&SWP.o.recOk) return !r._imp&&SWP.o.recOk(r); return !r._imp&&!(editRecId&&swpUses(r.id,editRecId)); }
 // o = {cur:{type,id}, name:'nom lu', allowNew:bool, onPick:function(val)}  val = 'ing:ID' | 'rec:ID' | ''
 function swapOpen(o){
   SWP.o=o; SWP.q='';

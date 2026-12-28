@@ -16,7 +16,9 @@ function persist(){
 }
 function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);}
 function now(){return new Date().toISOString();}
-function today(){return new Date().toISOString().split('T')[0];}
+function today(){var d=new Date(),z=function(n){return(n<10?'0':'')+n;};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+// prix d'une ligne de bon : celui du catalogue, sauf bon validé (il garde le prix du jour de la validation)
+function bonIng(o,it,g){ if(!g||!o||o.status!=='validated'||!(it.qty>0)||it.cost==null) return g; var p=it.cost/it.qty; return Math.abs(it.cost-rnd(it.qty*(g.price||0)))<0.0002?g:Object.assign({},g,{price:p,buyPrice:null}); }
 function rnd(n){return Math.round(n*10000)/10000;}
 
 // ── UNITÉS → tout en kg ──────────────────────────────────────
@@ -114,7 +116,7 @@ function flatten(recId,mult,vis){
   rec.items.forEach(function(item){
     if(item.type==='ingredient'){var _ing=ingredients.find(function(x){return x.id===item.refId;});
       out.push({ingId:item.refId,qty:rnd(toKg(item.qty,item.unit,_ing)*mult),from:rec.name});}
-    else{var sub=flatten(item.refId,item.qty*mult,Object.assign({},vis));out=out.concat(sub);}
+    else{var sub=flatten(item.refId,item.qty*mult,Object.assign({},vis)),lost=out.lost||sub.lost||!recipes.some(function(r){return r.id===item.refId;});out=out.concat(sub);if(lost)out.lost=true;}
   });
   return out;
 }
@@ -128,7 +130,7 @@ function addRecToOrder(recId,order,mult){
   flat.forEach(function(fi){
     var ing=ingredients.find(function(i){return i.id===fi.ingId;});
     var ex=order.items.find(function(oi){return oi.ingId===fi.ingId;});
-    if(ex){ex.qty=rnd(ex.qty+fi.qty);ex.cost=rnd(ex.qty*(ing?ing.price:0));bonAddUse(ex,fi.from,fi.qty);merged++;}
+    if(ex){ex.qty=rnd(ex.qty+fi.qty);ex.cost=rnd((ex.cost||0)+fi.qty*(ing?ing.price:0));bonAddUse(ex,fi.from,fi.qty);merged++;}
     else{order.items.push({id:uid(),ingId:fi.ingId,qty:fi.qty,cost:rnd(fi.qty*(ing?ing.price:0)),uses:[{n:fi.from,q:fi.qty}]});added++;}
   });
   if(rec&&order.recipesUsed.indexOf(rec.name)<0)order.recipesUsed.push(rec.name);
@@ -199,7 +201,7 @@ function renderItems(){
   });
   html+='</div>';wrap.innerHTML=html;calcTots();livePreview();
 }
-function updQ(id,val){var item=curBon.items.find(function(i){return i.id===id;});if(!item)return;var ing=ingredients.find(function(i){return i.id===item.ingId;});item.qty=rnd(parseFloat(val)||0);item.cost=rnd(item.qty*(ing?ing.price:0));addLog('Qté: '+(ing?ing.name:'?')+' → '+item.qty+' kg');calcTots();livePreview();}
+function updQ(id,val){var item=curBon.items.find(function(i){return i.id===id;});if(!item)return;var ing=bonIng(curBon,item,ingredients.find(function(i){return i.id===item.ingId;}));item.qty=rnd(parseFloat(val)||0);item.cost=rnd(item.qty*(ing?ing.price:0));addLog('Qté: '+(ing?ing.name:'?')+' → '+item.qty+' kg');calcTots();livePreview();}
 function remItem(id){var ing=ingredients.find(function(i){return i.id===(curBon.items.find(function(x){return x.id===id;})||{}).ingId;});curBon.items=curBon.items.filter(function(i){return i.id!==id;});addLog('Supprimé: '+(ing?ing.name:'?'));renderItems();}
 function calcTots(){var n=curBon.items.length,w=curBon.items.reduce(function(s,i){var g=ingredients.find(function(x){return x.id===i.ingId;});return ingNoW(g)?s:s+i.qty;},0),c=curBon.items.reduce(function(s,i){return s+i.cost;},0);document.getElementById('t-l').textContent=n;document.getElementById('t-w').textContent=fQup(w);document.getElementById('t-c').textContent=fEur(c);}
 function addLog(desc){if(!curBon)return;curBon.history.push({ts:now(),desc:desc});renderMlog();}
@@ -211,13 +213,14 @@ function dupBon(){if(!curBon)return;saveBon();var c=JSON.parse(JSON.stringify(cu
 function dupBonById(id){var o=orders.find(function(x){return x.id===id;});if(!o)return;var c=JSON.parse(JSON.stringify(o));c.id=uid();c.name='Copie — '+o.name;c.status='draft';c.createdAt=now();c.updatedAt=now();c.history=[{ts:now(),desc:'Dupliqué'}];c.items=c.items.map(function(i){return Object.assign({},i,{id:uid()});});orders.unshift(c);persist();updBadges();renderBons();renderHome();toast('⧉ Bon dupliqué','ok');}
 function exportCSV(){
   if(!curBon||!curBon.items.length){toast('Aucun article','err');return;}
-  var full=curBon.items.map(function(item){var ing=ingredients.find(function(i){return i.id===item.ingId;});return{name:ing?ing.name:'?',cat:ing?ing.cat:'',qty:item.qty,cost:item.cost,price:ing?ing.price:0,ing:ing||null,uses:item.uses||[]};});
+  var full=curBon.items.map(function(item){var ing=bonIng(curBon,item,ingredients.find(function(i){return i.id===item.ingId;}));return{name:ing?ing.name:'?',cat:ing?ing.cat:'',qty:item.qty,cost:item.cost,price:ing?ing.price:0,ing:ing||null,uses:item.uses||[]};});
+  var nf=function(v){return String(Math.round((Number(v)||0)*1000)/1000).replace('.',',');};   // virgule : Excel français y voit un nombre
   var rows=[['Désignation','Quantité','Utilisé dans','Prix unit. TTC','Coût d’util. TTC']];
   groupItemsByCat(full).forEach(function(g){
     rows.push([g.cat.toUpperCase(),'','','','']);
-    g.items.forEach(function(item){ rows.push([item.name,bonQtyLabel(item),bonUsesText(item),bonPriceLabel(item),item.qty>0?fQ(item.cost):'']); });
+    g.items.forEach(function(item){ rows.push([item.name,bonQtyLabel(item),bonUsesText(item),bonPriceLabel(item),item.qty>0?nf(item.cost):'']); });
   });
-  rows.push(['TOTAL TTC','','','',fQ(full.reduce(function(s,i){return s+i.cost;},0))]);
+  rows.push(['TOTAL TTC','','','',nf(full.reduce(function(s,i){return s+i.cost;},0))]);
   var csv=rows.map(function(r){return r.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
   var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -338,7 +341,7 @@ function buildData(){
   var name=document.getElementById('e-name').value.trim()||curBon.name;
   var date=document.getElementById('e-date').value||curBon.date;
   var notes=document.getElementById('e-notes').value.trim()||'';
-  var items=curBon.items.map(function(item){var ing=ingredients.find(function(x){return x.id===item.ingId;});return{name:ing?ing.name:'?',cat:ing?ing.cat:'',qty:item.qty,cost:item.cost,price:ing?ing.price:0,ing:ing||null,uses:item.uses||[]};});
+  var items=curBon.items.map(function(item){var ing=bonIng(curBon,item,ingredients.find(function(x){return x.id===item.ingId;}));return{name:ing?ing.name:'?',cat:ing?ing.cat:'',qty:item.qty,cost:item.cost,price:ing?ing.price:0,ing:ing||null,uses:item.uses||[]};});
   var totalCost=items.reduce(function(s,i){return s+i.cost;},0);
   var totalWeight=items.reduce(function(s,i){return s+i.qty;},0);
   return{id:curBon.id,name:name,date:date,notes:notes,status:curBon.status,recipesUsed:curBon.recipesUsed||[],image:curImg||'',items:items,totalCost:totalCost,totalWeight:totalWeight};
@@ -508,7 +511,7 @@ function printBon(){
 var selIng=null;
 function filterIng(){var s=document.getElementById('ing-s').value.toLowerCase();var f=ingredients.filter(function(i){return!s||i.name.toLowerCase().indexOf(s)>=0||i.cat.toLowerCase().indexOf(s)>=0;});var list=document.getElementById('ing-list'),emp=document.getElementById('ing-empty');if(!f.length){list.innerHTML='';emp.style.display='block';return;}emp.style.display='none';list.innerHTML=f.map(function(i){return'<div class="pi2'+(selIng&&selIng.id===i.id?' sel':'')+'" onclick="pickIng(\''+i.id+'\')"><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+i.cat+' · '+unitLabel(i)+' · '+dispPrice(i)+'</div></div><span class="badge bd-g">'+i.unit+'</span></div>';}).join('');}
 function pickIng(id){selIng=ingredients.find(function(i){return i.id===id;});filterIng();document.getElementById('ing-qty').style.display='block';var u=document.getElementById('ing-u');u.innerHTML=ALLUNITS.map(function(x){return'<option>'+x+'</option>';}).join('');for(var j=0;j<u.options.length;j++){if(u.options[j].value===selIng.unit){u.selectedIndex=j;break;}}document.getElementById('ing-q').focus();}
-function confirmIng(){if(!selIng){toast('Sélectionnez un ingrédient','err');return;}var qty=parseFloat(document.getElementById('ing-q').value)||0,unit=document.getElementById('ing-u').value;if(!qty){toast('Quantité requise','err');return;}var kgQty=toKg(qty,unit,selIng);var ex=curBon.items.find(function(oi){return oi.ingId===selIng.id;});if(ex){ex.qty=rnd(ex.qty+kgQty);ex.cost=rnd(ex.qty*selIng.price);bonAddUse(ex,'Ajout direct',kgQty);addLog('Mis à jour: '+selIng.name);}else{curBon.items.push({id:uid(),ingId:selIng.id,qty:kgQty,cost:rnd(kgQty*selIng.price),uses:[{n:'Ajout direct',q:kgQty}]});addLog('Ajouté: '+selIng.name);}closeMod('m-ing');renderItems();toast('✓ '+selIng.name+' ajouté','ok');}
+function confirmIng(){if(!selIng){toast('Sélectionnez un ingrédient','err');return;}var qty=parseFloat(document.getElementById('ing-q').value)||0,unit=document.getElementById('ing-u').value;if(!qty){toast('Quantité requise','err');return;}var kgQty=toKg(qty,unit,selIng);var ex=curBon.items.find(function(oi){return oi.ingId===selIng.id;});if(ex){ex.qty=rnd(ex.qty+kgQty);ex.cost=rnd((ex.cost||0)+kgQty*selIng.price);bonAddUse(ex,'Ajout direct',kgQty);addLog('Mis à jour: '+selIng.name);}else{curBon.items.push({id:uid(),ingId:selIng.id,qty:kgQty,cost:rnd(kgQty*selIng.price),uses:[{n:'Ajout direct',q:kgQty}]});addLog('Ajouté: '+selIng.name);}closeMod('m-ing');renderItems();toast('✓ '+selIng.name+' ajouté','ok');}
 
 // ── MODAL RECETTE (bon) ───────────────────────────────────────
 var selRec=null,curMult=1;
@@ -1082,15 +1085,11 @@ function importBackupFile(input, mode){
     var d=null;
     try{ d=JSON.parse(e.target.result); }
     catch(err){ toast('Fichier illisible','err'); return; }
-    var msg = (mode==='replace')
-      ? 'REMPLACER toutes vos données par ce fichier ?\n\n'+
-        'Actuellement : '+recipes.length+' recettes, '+ingredients.length+' ingrédients\n'+
-        'Dans le fichier : '+((d.recipes||[]).length)+' recettes, '+((d.ingredients||[]).length)+' ingrédients\n\n'+
-        'Une copie de sécurité de l\'état actuel sera conservée.'
-      : 'Ajouter le contenu de ce fichier à vos données ?\n\n'+
-        'Les doublons seront ignorés, rien ne sera écrasé.';
-    if(!confirm(msg)) return;
-    applyBackup(d, mode);
+    if(!d||d.format!=='economat-pro'){ toast('Ce fichier n\'est pas une sauvegarde Économat Pro','err'); return; }
+    var nb=function(l,m){ l=(l||[]).length; return l+' '+m+(l>1?'s':''); }, rep=mode==='replace';
+    gfAsk({title:rep?'Tout remplacer par ce fichier ?':'Ajouter ce fichier à tes données ?',
+      html:'<p>Dans le fichier : '+nb(d.recipes,'recette')+', '+nb(d.ingredients,'ingrédient')+', '+nb(d.orders,'bon')+'.</p><p>Actuellement : '+nb(recipes,'recette')+', '+nb(ingredients,'ingrédient')+', '+nb(orders,'bon')+'.</p><p>'+(rep?'Une copie de sécurité de l’état actuel sera gardée dans cette page.':'Les doublons seront ignorés, rien ne sera écrasé.')+'</p>',
+      btn:[{t:rep?'Tout remplacer':'Ajouter',c:'btn-gold',f:function(){ applyBackup(d, mode); }},{t:'Annuler'}]});
   };
   r.readAsText(f);
   input.value='';
@@ -1124,8 +1123,8 @@ function renderBackup(){
     '<div class="cw"><div class="cw-t">Restaurer</div>'+
       '<input type="file" id="bk-file" accept=".json,application/json" style="display:none">'+
       '<div class="inv-bar">'+
-        '<button class="btn btn-ghost btn-sm" onclick="bkPick(\'merge\')">Ajouter à mes données</button>'+
-        '<button class="btn btn-ghost btn-sm" onclick="bkPick(\'replace\')">Tout remplacer</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick="bkpFile(\'merge\')">Ajouter à mes données</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick="bkpFile(\'replace\')">Tout remplacer</button>'+
       '</div>'+
       '<div style="font-size:11px;color:var(--i4);margin-top:7px">Rien n\'est modifié sans confirmation.</div></div>'+
     (hist.length?
@@ -1140,7 +1139,7 @@ function renderBackup(){
           '<button class="btn btn-ghost btn-sm" onclick="restoreSafety('+idx+')">Restaurer</button></div>';
       }).join('')+'</div>':'');
 }
-function bkPick(mode){
+function bkpFile(mode){
   var f=document.getElementById('bk-file');
   f.onchange=function(){ importBackupFile(f, mode); };
   f.click();
@@ -1165,7 +1164,7 @@ var _uw2=parseFloat(document.getElementById('edit-cat-uw').value)||0;
 
 var _bp2=parseFloat(document.getElementById('edit-cat-p').value)||0;
 ing.unit=_u2; ing.unitWeight=_uw2||null; ing.buyPrice=_bp2; ing.image=curIngImg||(document.getElementById('edit-cat-img')||{value:''}).value.trim();
-ing.price=rnd(_bp2/unitFactor(_u2,{unit:_u2,unitWeight:_uw2}));orders.forEach(function(order){order.items.forEach(function(item){if(item.ingId===id)item.cost=rnd(item.qty*ing.price);});});persist();renderCat();closeMod('m-editcat');toast('✓ Ingrédient modifié','ok');}
+ing.price=rnd(_bp2/unitFactor(_u2,{unit:_u2,unitWeight:_uw2}));orders.forEach(function(order){if(order.status==='validated')return;order.items.forEach(function(item){if(item.ingId===id)item.cost=rnd(item.qty*ing.price);});});persist();renderCat();closeMod('m-editcat');toast('✓ Ingrédient modifié','ok');}
 function dupIngredient(id){var ing=ingredients.find(function(i){return i.id===id;});if(!ing)return;var c=JSON.parse(JSON.stringify(ing));c.id=uid();c.name='Copie — '+ing.name;ingredients.push(c);persist();updBadges();renderCat();toast('⧉ Ingrédient dupliqué','ok');}
 function renderCat(){var cats0=[...new Set(ingredients.map(function(i){return i.cat;}))];var chEl=document.getElementById('cat-chips');if(chEl){chEl.innerHTML='<div class="chip'+(activeIngCat===''&&!activeIngSub?' on':'')+'" onclick="filterIngCat(\'\')">Tout</div>'+cats0.map(function(c){return'<div class="chip'+(activeIngCat===c&&!activeIngSub?' on':'')+'" onclick="filterIngCat(\''+esc(c)+'\')">'+esc(c)+'</div>';}).join('');}var usedIds=Array.from(new Set(ingredients.filter(function(i){return i.sub;}).map(function(i){return i.sub;})));var sl=usedIds.map(function(id){return subById('ing',id);}).filter(Boolean).sort(function(a,b){return a.name.localeCompare(b.name,'fr');});var subChips=sl.length?sl.map(function(s){return '<div class="chip'+(activeIngSub===s.id?' on':'')+'" onclick="filterIngSub(\''+s.id+'\')">⊛ '+esc(s.name)+'</div>';}).join(''):'';var subBox=document.getElementById('cat-subchips');if(subBox){subBox.innerHTML=subChips;subBox.style.display=subChips?'':'none';}var s=(document.getElementById('cat-srch').value||'').toLowerCase();var base=activeIngSub?ingredients.filter(function(i){return i.sub===activeIngSub;}):(activeIngCat?ingredients.filter(function(i){return i.cat===activeIngCat;}):ingredients);var list=base.filter(function(i){return!s||i.name.toLowerCase().indexOf(s)>=0||i.cat.toLowerCase().indexOf(s)>=0;});var el=document.getElementById('cat-list'),emp=document.getElementById('cat-empty');emp.style.display=list.length?'none':'block';if(!list.length){el.innerHTML='';return;}var groups={};list.forEach(function(i){if(!groups[i.cat])groups[i.cat]=[];groups[i.cat].push(i);});var cats=Object.keys(groups).sort();el.innerHTML=cats.map(function(cat){var icon=CATI[cat]||'🗂';
       // Regroupement par sous-catégorie ; les éléments sans sous-catégorie
@@ -2850,7 +2849,19 @@ function describeError(e){
 var IMPORT_STEP='';
 function step(s){ IMPORT_STEP=s; }
 
-function showImportError(msg){
+// message clair selon ce qui n'a pas marché ; le détail technique reste disponible dessous
+function importFriendly(e,d){
+  var t=String(d||'')+' '+IMPORT_STEP;
+  if(/password/i.test(t)) return 'Ce PDF est protégé par un mot de passe. Enregistrez-en une copie sans protection, puis réessayez.';
+  if(/InvalidPDF|PDF structure|PDF file is empty|MissingPDF/i.test(t)) return 'Ce fichier n\'est pas un PDF lisible : il est vide ou abîmé. Ouvrez-le pour vérifier, ou prenez la page en photo.';
+  if(/image non pris|décodage de l'image/i.test(t)) return 'Ce type de fichier n\'est pas pris en charge. Utilisez un PDF, une photo, un document Word ou Excel.';
+  if(/Word/i.test(IMPORT_STEP)) return 'Ce document Word est vide ou abîmé. Ouvrez-le dans Word, enregistrez-le à nouveau en .docx, puis réessayez.';
+  if(/Excel|classeur|feuille/i.test(IMPORT_STEP)) return 'Ce fichier Excel est vide ou abîmé. Ouvrez-le dans Excel, enregistrez-le à nouveau en .xlsx, puis réessayez.';
+  if(/connexion|network|failed to fetch|charg/i.test(t)) return 'La lecture a besoin d\'internet la première fois. Vérifiez la connexion, puis réessayez.';
+  if(e&&(e.ai||/^[A-ZÀ-Ü][^\[\]{}()]{8,160}\.$/.test(e.message||''))) return e.message;
+  return 'La lecture de ce fichier n\'a pas marché. Réessayez, ou essayez avec une photo de la page.';
+}
+function showImportError(msg,tech){
   var load=document.getElementById('ri-loading');
   var res=document.getElementById('ri-result');
   if(load) load.style.display='none';
@@ -2860,7 +2871,7 @@ function showImportError(msg){
   box.style.display='block';
   box.innerHTML='<div style="background:#FEF3F2;border:1px solid #FDA29B;border-radius:10px;padding:14px">'+
     '<div style="font-size:14px;font-weight:600;color:#B42318;margin-bottom:6px">Analyse impossible</div>'+
-    '<div style="font-size:12px;color:#B42318;line-height:1.5;white-space:pre-wrap">'+esc(msg)+'</div></div>'+
+    '<div style="font-size:12px;color:#B42318;line-height:1.5;white-space:pre-wrap">'+esc(msg)+'</div>'+(tech?'<details style="font-size:11px;color:#B42318;margin-top:8px"><summary>Détail technique</summary><div style="margin-top:4px">'+esc(tech)+'</div></details>':'')+'</div>'+
     '<button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="RIMP.retry()">← Choisir un autre fichier</button>';
 }
 
@@ -2961,10 +2972,8 @@ function runImport(files){
     finished=true; IMPORT_ARM=null;
     clearTimeout(watchdog);
     console.error('Import recette — étape « '+IMPORT_STEP+' » :',e);
-    var d=describeError(e);
-    showImportError('Étape : '+(IMPORT_STEP||'inconnue')+'\n'+d+
-      '\n\nSi le problème persiste, ouvrez l\'application depuis une adresse web (version installée) '+
-      'plutôt que depuis le fichier : Safari bloque une partie des traitements sur les fichiers locaux.');
+    var d=describeError(e), f=importFriendly(e,d);
+    showImportError(f,'Étape : '+(IMPORT_STEP||'inconnue')+' · '+d);
   });
 }
 

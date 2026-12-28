@@ -119,11 +119,12 @@ function readAlgPicker(pfx,ing){
 function allergensOfFlat(flat){
   var keys=[], unk=[], auto=[];
   flat.forEach(function(fi){
-    var ing=ingredients.find(function(x){return x.id===fi.ingId;}); if(!ing) return;
+    var ing=ingredients.find(function(x){return x.id===fi.ingId;}); if(!ing){ if(unk.indexOf('un ingrédient supprimé')<0) unk.push('un ingrédient supprimé'); return; }
     if(!ing.allergensSet){ if(unk.indexOf(ing.name)<0) unk.push(ing.name); return; }
     (ing.allergens||[]).forEach(function(k){ if(keys.indexOf(k)<0) keys.push(k); });
     if(ing.allergensAuto&&auto.indexOf(ing.name)<0) auto.push(ing.name);
   });
+  if(flat.lost) unk.push('une sous-recette supprimée');
   return {keys:algSort(keys), unknown:unk, auto:auto};
 }
 function recAllergens(id){ return allergensOfFlat(flatten(id)); }
@@ -1054,7 +1055,7 @@ function confirmRec(){
   keep.forEach(function(fi){
     var ing=ingredients.find(function(i){return i.id===fi.ingId;});
     var ex=curBon.items.find(function(oi){return oi.ingId===fi.ingId;});
-    if(ex){ ex.qty=rnd(ex.qty+fi.qty); ex.cost=rnd(ex.qty*(ing?ing.price:0)); bonAddUse(ex,fi.from,fi.qty); }
+    if(ex){ ex.qty=rnd(ex.qty+fi.qty); ex.cost=rnd((ex.cost||0)+fi.qty*(ing?ing.price:0)); bonAddUse(ex,fi.from,fi.qty); }
     else curBon.items.push({id:uid(),ingId:fi.ingId,qty:fi.qty,cost:rnd(fi.qty*(ing?ing.price:0)),uses:[{n:fi.from,q:fi.qty}]});
   });
   if(!curBon.recipesUsed) curBon.recipesUsed=[];

@@ -4,6 +4,12 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28d',date:'28 décembre 2026',items:[
+    ['check','Rien ne se perd','Fermer un bon non enregistré pose la question, et un bon resté ouvert est retrouvé au retour. Une recette modifiée prévient aussi si la page est fermée ou rechargée.'],
+    ['swap','Supprimer sans casser les recettes','Un ingrédient ou une sous-recette encore utilisé peut être remplacé partout, en une fois, avant d’être supprimé.'],
+    ['refresh','Synchronisation plus sûre','Après une session expirée, elle reprend toute seule. Si une recette est modifiée sur deux appareils, la plus récente est gardée et l’autre va dans son Historique.'],
+    ['doc','Bons validés et sauvegardes','Un bon validé garde ses prix d’origine. La restauration depuis un fichier fonctionne à nouveau et l’export CSV s’ouvre bien dans Excel.']
+  ]},
   {id:'2026-12-28c',date:'28 décembre 2026',items:[
     ['sparkle','D’autres clés pour la lecture par IA','En plus de Google et Claude : NVIDIA et OpenRouter (gratuits), Mistral et OpenAI. Collez votre clé, l’appli reconnaît le service toute seule.']
   ]},

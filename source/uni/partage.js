@@ -25,7 +25,7 @@ function shDocs(){ try{ var a=JSON.parse(LS.getItem('v4_shdocs')||'[]'); return 
 function shDocsSave(a){ LS.setItem('v4_shdocs',JSON.stringify(a)); }
 function shOrderSnap(o){
   var items=(o.items||[]).map(function(it){
-    var g=ingredients.find(function(x){ return x.id===it.ingId; })||{}, q;
+    var g=bonIng(o,it,ingredients.find(function(x){ return x.id===it.ingId; }))||{}, q;
     try{ q=bonQtyLabel(Object.assign({},it,{ing:g})); }catch(e){ q=fQtyNice(it.qty); }
     return {n:g.name||it.name||'?',cat:g.cat||'',u:g.unit||'kg',price:g.price||0,buyPrice:g.buyPrice!=null?g.buyPrice:null,unitWeight:g.unitWeight||null,
       allergens:g.allergens||[],allergensSet:!!g.allergensSet,qty:it.qty,q:q,cost:it.cost||0};

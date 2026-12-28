@@ -56,7 +56,7 @@ function clDiffDirty(){
     var loc=clLocal(kind);
     Object.keys(loc).forEach(function(id){
       var key=kind+':'+id, h=clHash(JSON.stringify(loc[id]));
-      if(sh[key]!==h) q[key]={kind:kind,id:id,v:++CLOUD.st.v};
+      if(sh[key]!==h||(q[key]&&q[key].del)) q[key]={kind:kind,id:id,v:++CLOUD.st.v};   // supprimé puis remis avant l'envoi : la suppression ne doit plus partir
     });
     Object.keys(sh).forEach(function(key){
       if(key.indexOf(kind+':')!==0) return;

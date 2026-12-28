@@ -43,7 +43,7 @@ function memoClear(){ MEMO.fl={}; }
   flatten=function(id,mult,vis){
     if(mult!=null||vis!=null||typeof CUR==='undefined'||CUR!=='recettes'||String(id).indexOf('__')===0) return _fl.apply(this,arguments);
     var c=MEMO.fl[id]; if(!c) c=MEMO.fl[id]=_fl(id);
-    return c.map(function(o){ return {ingId:o.ingId,qty:o.qty,from:o.from}; });
+    var out=c.map(function(o){ return {ingId:o.ingId,qty:o.qty,from:o.from}; }); if(c.lost) out.lost=true; return out;
   };
   var _p=persist; persist=function(){ memoClear(); return _p.apply(this,arguments); };
   if(typeof clAfterRemote==='function'){ var _r=clAfterRemote; clAfterRemote=function(){ memoClear(); return _r.apply(this,arguments); }; }

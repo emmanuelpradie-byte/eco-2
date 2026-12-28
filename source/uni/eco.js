@@ -89,7 +89,7 @@ function ecoApplyFlat(order,flat){
   flat.forEach(function(fi){
     var ing=ingredients.find(function(i){ return i.id===fi.ingId; });
     var ex=order.items.find(function(oi){ return oi.ingId===fi.ingId; });
-    if(ex){ ex.qty=rnd(ex.qty+fi.qty); ex.cost=rnd(ex.qty*(ing?ing.price:0)); bonAddUse(ex,fi.from,fi.qty); }
+    if(ex){ ex.qty=rnd(ex.qty+fi.qty); ex.cost=rnd((ex.cost||0)+fi.qty*(ing?ing.price:0)); bonAddUse(ex,fi.from,fi.qty); }
     else order.items.push({id:uid(),ingId:fi.ingId,qty:fi.qty,cost:rnd(fi.qty*(ing?ing.price:0)),uses:[{n:fi.from,q:fi.qty}]});
   });
 }

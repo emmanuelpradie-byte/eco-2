@@ -168,7 +168,7 @@ function rhCardHTML(){
   var l=rhList(id);
   return '<div class="cw-t">'+ic('clock')+' Historique</div>'+
     (l.length?'<div class="rh-l">'+l.map(function(v,i){ var cur=recipes.find(function(r){ return r.id===id; })||v.r;
-      return '<div class="rh-r"><div class="rh-t"><b>'+new Date(v.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+new Date(v.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</b><small>'+esc(rhDiff(v.r,cur))+' depuis</small></div>'+
+      return '<div class="rh-r"><div class="rh-t"><b>'+new Date(v.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+new Date(v.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</b><small>'+esc(rhDiff(v.r,cur))+' depuis'+(/appareil/.test(v.why||'')?' · version d’un autre appareil':'')+'</small></div>'+
         '<button type="button" class="btn btn-ghost btn-xs" onclick="rhView('+i+')">'+ic('eye')+' Voir</button><button type="button" class="btn btn-ghost btn-xs" onclick="rhRestore('+i+')">'+ic('undo')+' Revenir</button></div>'; }).join('')+'</div>'
       :'<div class="hc-empty" style="padding:4px 0">Pas encore d’ancienne version. Chaque fois que tu enregistres une modification, la version d’avant est gardée ici (10 au maximum).</div>');
 }

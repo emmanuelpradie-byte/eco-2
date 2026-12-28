@@ -246,7 +246,7 @@ var EX_MIME={docx:'application/vnd.openxmlformats-officedocument.wordprocessingm
 
 // ── contenu : bon ──
 function exBonData(o){
-  var items=(o.items||[]).map(function(it){ var ing=ingredients.find(function(x){ return x.id===it.ingId; }); return {name:ing?ing.name:'?',cat:ing?ing.cat:'',sup:ing?supName(ing.supplierId):'',qty:Number(it.qty)||0,price:ing?Number(ing.price)||0:0,cost:Number(it.cost)||0,ing:ing||null,uses:it.uses||[]}; });
+  var items=(o.items||[]).map(function(it){ var ing=bonIng(o,it,ingredients.find(function(x){ return x.id===it.ingId; })); return {name:ing?ing.name:'?',cat:ing?ing.cat:'',sup:ing?supName(ing.supplierId):'',qty:Number(it.qty)||0,price:ing?Number(ing.price)||0:0,cost:Number(it.cost)||0,ing:ing||null,uses:it.uses||[]}; });
   items.sort(function(a,b){ return String(a.cat).localeCompare(String(b.cat),'fr')||a.name.localeCompare(b.name,'fr'); });
   return {id:o.id,name:o.name||'Bon',date:o.date,notes:o.notes||'',status:o.status,recipesUsed:o.recipesUsed||[],image:o.image||'',items:items,
     totalCost:items.reduce(function(s,i){ return s+i.cost; },0),totalWeight:items.reduce(function(s,i){ return s+i.qty; },0)};
