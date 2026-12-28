@@ -16,7 +16,7 @@ with sync_playwright() as p:
         ok(wait_sync(pg,15000),'connecté '+('390' if mob else 'bureau'))
         if not mob:
             pg.evaluate("(()=>{var p=loadProfile(); p.shop='Boulangerie Pradié'; LS.setItem('v4_profile',JSON.stringify(p));})()")
-        pg.evaluate("LS.setItem('v4_bk_ok','1')")   # code 1811 déjà saisi
+        pg.evaluate("LS.setItem('v4_bk_ok','1');BKS.off=true;(function(){var z=document.createElement('style');z.textContent='.bka-p[hidden]{display:block!important}';document.head.appendChild(z)})()")   # code 1811 déjà saisi
         pg.evaluate("(()=>{ for(var k=0;k<3;k++){ var r=JSON.parse(JSON.stringify(recipes[k%recipes.length])); r.id='rx'+k; r.name='Recette '+k; recipes.push(r);} persist(); var b=bkNew('Stage Tours',false); b.items=recipes.map(r=>({id:r.id})); bkSave(b); bkOpen(b.id); })()"); pg.wait_for_timeout(700)
         side=pg.inner_text('#bk-side'); top=pg.inner_text('.re-top')
         ok('PDF du livre' not in side and 'Aperçu' not in side,'Exporter : plus de doublons « PDF du livre » / « Aperçu »')

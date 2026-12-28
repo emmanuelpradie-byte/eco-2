@@ -850,14 +850,17 @@ function ficheDoPDF(f){
 // dessine une fiche technique (ancien format) à la suite de `doc` ; first=true : sur la page courante
 function ficheDrawPDF(doc,F,f,first){
   {
-    var PW=595.28, PH=841.89, L=40, R=513, BAND=539, BOTTOM=792;
-    var X={name:44, qtyR:318, price:330, costR:507, sep1:325, sep2:418}, NP=!!window.FICHE_NOPRICE;
-    if(NP) X.qtyR=X.costR;   // livre « atelier » : sans prix ni coûts
-    var INK=bonPal().ink, GREY=[140,140,140], LGREY=[150,150,150], BEIGE=bonPal().beige, ALT=bonPal().alt, SEP=bonPal().sep;
+    var S=BK_ST, SIDE=!S||S.band==='side', PW=595.28, PH=841.89, L=40, R=SIDE?513:555, BAND=539, BOTTOM=SIDE?792:788, D=R-513;
+    var X={name:44, qtyR:318+D, price:330+D, costR:507+D, sep1:325+D, sep2:418+D}, NP=!!window.FICHE_NOPRICE, TD=f.todo;
+    if(TD&&!NP){ X.qtyR-=66; X.todoR=X.price-7; X.price+=5; X.sep1+=5; X.sep0=X.qtyR+6; }
+    if(NP){ X.qtyR=TD?X.costR-96:X.costR; X.todoR=X.costR; }   // livre « atelier » : sans prix ni coûts
+    var HF=bonPal().hf||bonPal().ink, HT=bonPal().ht||[255,255,255], INK=bonPal().ink, GREY=[140,140,140], LGREY=[150,150,150], BEIGE=bonPal().beige, ALT=bonPal().alt, SEP=bonPal().sep;
     if(!first) doc.addPage();
     var page=doc.getNumberOfPages(), y=0;
     function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
     function chrome(){
+      if(!SIDE){ bksChrome(doc,F,L,R,'',window.FICHE_NONUM?0:page); return; }
+      if(S) bksLogo(doc,L,PH-27);
       rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
       try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}
       if(BON_CMARK) try{ doc.addImage(BON_CMARK,'PNG',BAND+(PW-BAND-36)/2,63,36,36,'bonCmark','FAST'); }catch(e){}
@@ -868,9 +871,10 @@ function ficheDrawPDF(doc,F,f,first){
       if(!window.FICHE_NONUM) doc.text(String(page), 514, 815, {align:'right'});
     }
     function header(){
-      rgb('setFillColor',INK); doc.rect(L,y,R-L,19,'F');
-      doc.setFont(F,'bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255);
-      doc.text('Ingrédients',X.name,y+12.5); doc.text('Quantité',X.qtyR,y+12.5,{align:'right'});
+      rgb('setFillColor',HF); doc.rect(L,y,R-L,19,'F');
+      doc.setFont(F,'bold'); doc.setFontSize(8.5); rgb('setTextColor',HT);
+      doc.text('Ingrédients',X.name,y+12.5); doc.text(TD?'Base':'Quantité',X.qtyR,y+12.5,{align:'right'});
+      if(TD) doc.text('À réaliser',X.todoR,y+12.5,{align:'right'});
       if(!NP){ doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'}); }
       y+=19;
     }
@@ -884,16 +888,20 @@ function ficheDrawPDF(doc,F,f,first){
       y+=20;
     }
     chrome();
-    doc.setFont(F,'bold'); doc.setFontSize(24); rgb('setTextColor',INK);
-    var tl=doc.splitTextToSize(f.name, f.image?R-L-56:R-L);
+    var BIG=S&&f.image&&f.photo==='b', BAR=S&&S.head==='bar', PWI=156, PHI=117;
+    bkTF(doc,F,'bold',f.name); doc.setFontSize(24);
+    var tl=doc.splitTextToSize(f.name, BIG?R-L-PWI-16:(f.image?R-L-56:R-L));
+    if(BAR){ rgb('setFillColor',HF); doc.rect(0,0,PW,66+(Math.min(tl.length,2)-1)*26+16,'F'); }
+    rgb('setTextColor',BAR?HT:INK);
     doc.text(tl.slice(0,2), L, 66, {lineHeightFactor:1.1});
     var ty=66+(Math.min(tl.length,2)-1)*26;
-    if(f.image){ try{ doc.addImage(f.image,/^data:image\/png/.test(f.image)?'PNG':'JPEG',R-46,30,46,46,undefined,'FAST'); }catch(e){} }
-    rgb('setDrawColor',INK); doc.setLineWidth(1.5); doc.line(L,ty+16,R,ty+16);
+    if(BIG){ bksImg(doc,f.image,R-PWI,32,PWI,PHI); }
+    else if(f.image){ try{ doc.addImage(f.image,/^data:image\/png/.test(f.image)?'PNG':'JPEG',R-46,30,46,46,undefined,'FAST'); }catch(e){} }
+    if(!BAR){ rgb('setDrawColor',INK); doc.setLineWidth(1.5); doc.line(L,ty+16,BIG?R-PWI-16:R,ty+16); }
     doc.setFont(F,'italic'); doc.setFontSize(8.5); rgb('setTextColor',GREY);
-    var sub=doc.splitTextToSize(ficheSubtitle(f), R-L);
+    var sub=doc.splitTextToSize(ficheSubtitle(f), BIG?R-L-PWI-16:R-L);
     doc.text(sub, L, ty+38, {lineHeightFactor:1.45});
-    y=ty+38+12.3*(sub.length-1)+8;
+    y=ty+38+12.3*(sub.length-1)+8; if(BIG) y=Math.max(y,32+PHI+12);
     header();
     f.sections.forEach(function(s,si){
       // la recette elle-même : pas de rappel du nom ni du poids, déjà en titre et dans TOTAL
@@ -902,17 +910,19 @@ function ficheDrawPDF(doc,F,f,first){
         doc.setFont(F,'bold'); doc.setFontSize(9.5);
         var qw=doc.getTextWidth(r.qty);
         doc.setFont(F,r.sub?'medium':'normal');
-        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,X.qtyR-qw-(r.pct?46:10)-X.name));
+        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,(NP&&r.sub&&window.FICHE_SUBREF?322:X.qtyR-qw-(r.pct?46:10))-X.name));
         var rh=Math.max(16.7,6.5+nl.length*11);
         if(ensure(rh,true)&&si>0) band('Sous-recette : '+s.title+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
         rgb('setDrawColor',SEP); doc.setLineWidth(0.6);
+        if(TD&&X.sep0) doc.line(X.sep0,y+2,X.sep0,y+rh-2);
         if(!NP){ doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2); }
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
         if(r.pct){ var lw=doc.getTextWidth(nl[nl.length-1]); doc.setFont(F,'normal'); doc.setFontSize(8); rgb('setTextColor',GREY); doc.text(r.pct, X.name+lw+6, by+(nl.length-1)*10.9); doc.setFontSize(9.5); rgb('setTextColor',INK); }
-        doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'});
+        if(TD){ doc.setFont(F,'normal'); doc.text(r.qty, X.qtyR, by, {align:'right'}); doc.setFont(F,'bold'); doc.text(r.kg>0?fQtyNice(r.kg*TD.k):(/^Q/.test(r.qty)?'Q.S.':'—'), X.todoR, by, {align:'right'}); }
+        else { doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'}); }
         var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), NP?330:X.price, by, r.id);   // livre : « voir p. N »
         if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); if(!SREF) doc.text(r.price, X.price, by);
           doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'}); }
@@ -920,8 +930,9 @@ function ficheDrawPDF(doc,F,f,first){
       });
       if(s.main){
         ensure(21,true);
-        rgb('setFillColor',INK); doc.rect(L,y,R-L,21,'F');
-        doc.setFont(F,'bold'); doc.setFontSize(9.5); doc.setTextColor(255,255,255);
+        rgb('setFillColor',HF); doc.rect(L,y,R-L,21,'F');
+        doc.setFont(F,'bold'); doc.setFontSize(9.5); rgb('setTextColor',HT);
+        if(TD) doc.text(fQtyNice(TD.kg), X.todoR, y+14, {align:'right'});
         doc.text('TOTAL', X.name, y+14); doc.text(fQtyNice(s.weight), X.qtyR, y+14, {align:'right'});
         if(!NP) doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
         y+=21;
@@ -944,10 +955,12 @@ function ficheDrawPDF(doc,F,f,first){
       ls.forEach(function(l){ ensure(13); y+=13; doc.text(l, L, y); });
     }
     var a=f.allergens;
+    if(!f.noAlg){
     heading('Allergènes');
     para(a.keys.length?a.keys.map(algLabel).join(', '):(a.unknown.length?'—':'Aucun des 14 allergènes réglementaires.'),a.keys.length?'bold':'normal');
     if(a.unknown.length) para('Non renseignés pour : '+a.unknown.join(', ')+'.','italic',GREY,8.5);
     if(a.auto.length) para('Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.','italic',GREY,8.5);
+    }
     if(f.process.length){
       heading('Procédé');
       f.process.forEach(function(pr){

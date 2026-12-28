@@ -12,7 +12,7 @@ with sync_playwright() as p:
     if 'sont-elles' in B.inner_text('#gate').lower(): B.click("text=Oui, ce sont les miennes")
     ok(wait_sync(B),'Paul connecté (téléphone)')
     # Emmanuel : une recette à lui que Paul n'a pas
-    A.evaluate("""(()=>{ LS.setItem('v4_bk_ok','1'); ingredients.push({id:'iz',name:'Farine de seigle',cat:'Farines & Céréales',unit:'kg',price:1.5}); recipes.push({id:'rz',name:'Pain de seigle Emmanuel',cat:'Boulangerie',notes:'Cuire 45 min.',items:[{id:'z1',type:'ingredient',refId:'iz',qty:1000,unit:'g'},{id:'z2',type:'ingredient',refId:'i11',qty:800,unit:'g'}],createdAt:now()}); persist();
+    A.evaluate("""(()=>{ LS.setItem('v4_bk_ok','1');BKS.off=true;(function(){var z=document.createElement('style');z.textContent='.bka-p[hidden]{display:block!important}';document.head.appendChild(z)})(); ingredients.push({id:'iz',name:'Farine de seigle',cat:'Farines & Céréales',unit:'kg',price:1.5}); recipes.push({id:'rz',name:'Pain de seigle Emmanuel',cat:'Boulangerie',notes:'Cuire 45 min.',items:[{id:'z1',type:'ingredient',refId:'iz',qty:1000,unit:'g'},{id:'z2',type:'ingredient',refId:'i11',qty:800,unit:'g'}],createdAt:now()}); persist();
       var bk=bkNew('Stage à deux',false); bk.items=[{id:'rz',m:1}]; bkSave(bk); bkOpen(bk.id); })()"""); A.wait_for_timeout(600)
     A.evaluate("document.querySelector('#bk-bs').closest('details').open=true")
     ok(A.locator('#bk-bs').count()==1 and 'Inviter' in A.inner_text('#bk-bs'),'carte « À plusieurs »')
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ok(db("select array_length(editors,1)||'|'||(data->>'title') from shared_books")=='1|Stage à deux','serveur : livre partagé avec 1 participant')
     ok('Paul' in A.inner_text('#bk-bs') and 'propriétaire' in A.inner_text('#bk-bs'),'participants affichés')
     # Paul reçoit le livre
-    B.evaluate("LS.setItem('v4_bk_ok','1'); goPage('livre')"); B.wait_for_timeout(1800)
+    B.evaluate("LS.setItem('v4_bk_ok','1');BKS.off=true;(function(){var z=document.createElement('style');z.textContent='.bka-p[hidden]{display:block!important}';document.head.appendChild(z)})(); goPage('livre')"); B.wait_for_timeout(1800)
     bp=book(B,'Stage à deux'); ok(bp is not None and bp['owner']==A.evaluate("clUid()"),'Paul : le livre arrive dans son Livre')
     ok('avec Emmanuel' in B.inner_text('#bk-wrap'),'Paul : badge « avec Emmanuel » sur la carte')
     B.evaluate("bkOpen(bkAll().find(x=>x.title==='Stage à deux').id)"); B.wait_for_timeout(700)

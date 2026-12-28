@@ -121,7 +121,7 @@ function ecoAddRecipes(order,list){
 
 // ── 3. Bon d'économat généré depuis le Livre ──
 function bkMakeBon(){
-  var b=bkGet(), list=(b.items||[]).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; });
+  var b=bkGet(), list=bkWith(b,function(){ return (b.items||[]).map(function(x){ return {id:x.id,m:bksMult(x)}; }); });
   if(!list.length){ toast('Ajoute au moins une recette au livre','err'); return null; }
   var o=mkOrder(), plan;
   o.name='Bon – '+((b.title||'').trim()||'Livre de recettes');
@@ -240,7 +240,7 @@ function ecoPrepBox(order){
 var BKM=null, BKM_OPEN=false;
 function bkmFake(skipId){
   var b=bkGet(), o={items:[],recipesUsed:[],recs:[],preps:[]};
-  var list=b.items.filter(function(x){ return x.id!==skipId; }).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; });
+  var list=b.items.filter(function(x){ return x.id!==skipId; }).map(function(x){ return {id:x.id,m:bksMult(x)}; });
   if(list.length) try{ bkWith(b,function(){ var pl=ecoPlan(list); ecoApplyFlat(o,pl.flat); ecoNoteSrc(o,list,pl,true); }); }catch(e){}
   return o;
 }
@@ -336,9 +336,10 @@ function ecoContrib(list){
   window.bkExpand=function(b,items){
     var out=_ex.apply(this,arguments);
     try{
-      var c=ecoContrib((items||[]).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; }));
+      var c=ecoContrib((items||[]).map(function(x){ return {id:x.id,m:bksMult(x)}; }));
       BK_SUMS=c.sums;
-      out=out.map(function(x){ var t=c.batches[x.id]; return t>0&&Math.abs(t-(Number(x.m)||1))>1e-9?Object.assign({},x,{m:rnd(t)}):x; });
+      out=out.map(function(x){ var t=c.batches[x.id]; if(bksPcsKg(x)>0) return Object.assign({},x,{tot:t||bksMult(x)});   // colonne « À réaliser »
+        return t>0&&Math.abs(t-(Number(x.m)||1))>1e-9?Object.assign({},x,{m:rnd(t)}):x; });
     }catch(e){ if(window.console) console.warn(e); }
     return out;
   };

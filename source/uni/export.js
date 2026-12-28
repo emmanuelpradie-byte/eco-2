@@ -347,7 +347,7 @@ function exBook(id,fmt){
   window.FICHE_NOPRICE=np;
   var plan=[];   // pages dans l'ordre du livre : intercalaires, textes, fiches
   try{ fiches=bkWith(b,function(){ var all=bkExpand(b,items), byId={}; all.forEach(function(x){ byId[x.id]=x; }); var lay=bkLayout(b,all), out=[];
-      lay.forEach(function(e){ if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(r&&it){ var f=ficheData(r,it.m,true); f.subt=ficheSubtitle(f); out.push(f); plan.push({f:f}); } }
+      lay.forEach(function(e){ if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(r&&it){ var f=bkFiche(b,r,it); f.subt=ficheSubtitle(f); out.push(f); plan.push({f:f}); } }
         else if(e.k==='chap'){ var c=(b.chapters||[]).find(function(x){ return x.id===e.id; }); if(c) plan.push({chap:c.name}); }
         else if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(t) plan.push({text:t}); }
         else if(e.k==='index'&&typeof bk2Ext==='function'){ var ix=bk2Ext(b,lay,all).index; if(ix) plan.push({index:ix.lines}); } });

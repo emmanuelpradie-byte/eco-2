@@ -1271,9 +1271,10 @@ var CDN_PDFW = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worke
 
 function loadScript(src){
   return new Promise(function(res,rej){
-    if(document.querySelector('script[data-src="'+src+'"]')) return res();
+    var old=document.querySelector('script[data-src="'+src+'"]');
+    if(old){ if(old._ok) return res(); old.addEventListener('load',function(){res();}); old.addEventListener('error',function(){rej(new Error('Téléchargement impossible — vérifiez votre connexion'));}); return; }   // déjà en cours : attendre la fin
     var s=document.createElement('script'); s.src=src; s.setAttribute('data-src',src);
-    s.onload=function(){res();}; s.onerror=function(){rej(new Error('Téléchargement impossible — vérifiez votre connexion'));};
+    s.onload=function(){s._ok=1;res();}; s.onerror=function(){s.remove();rej(new Error('Téléchargement impossible — vérifiez votre connexion'));};
     document.head.appendChild(s);
   });
 }

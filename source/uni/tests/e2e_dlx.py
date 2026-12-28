@@ -61,6 +61,7 @@ with sync_playwright() as p:
         f,n=pick(pg,'#bk-wrap .bc-btns button[aria-label="Télécharger"]','xlsx','bk.xlsx'); ok(openpyxl.load_workbook(f).sheetnames[0]=='Sommaire','Livre → Excel ('+n+')')
         pg.fill('#bkl-q',''); pg.wait_for_timeout(200)
         pg.evaluate("bkOpen(bkAll().find(b=>b.title==='Stage Tours').id)"); pg.wait_for_timeout(600)
+        pg.evaluate("bksStep('fin')"); pg.wait_for_timeout(150)
         ok(pg.locator('#bk-side .exp-ed').count()==1,'livre ouvert : « Télécharger (PDF, Word, Excel) » dans Exporter')
         f,n=pick(pg,'#bk-side .exp-ed','docx','bk_ed.docx'); ok('Stage Tours' in '\n'.join(x.text for x in docx.Document(f).paragraphs),'livre ouvert → Word')
         if mob:

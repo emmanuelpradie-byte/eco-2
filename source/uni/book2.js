@@ -201,7 +201,7 @@ function bk2DayItems(b,dayId,order){
 function bk2BonsDays(){
   var b=bkGet(), days=bkDays(b), made=[];
   days.forEach(function(d){
-    var list=bk2DayItems(b,d.id).map(function(x){ return {id:x.id,m:Number(x.m)>0?Number(x.m):1}; }); if(!list.length) return;
+    var list=bkWith(b,function(){ return bk2DayItems(b,d.id).map(function(x){ return {id:x.id,m:bksMult(x)}; }); }); if(!list.length) return;
     var o=mkOrder(); o.name='Bon – '+((b.title||'').trim()||'Livre')+' – '+d.name;
     try{ bkWith(b,function(){ return ecoAddRecipes(o,list); }); }catch(e){ if(window.console) console.error(e); return; }
     o.fromBook={id:b.id,title:(b.title||'').trim(),day:d.name};
@@ -221,7 +221,7 @@ function bk2DrawChap(X,id,lay){
   var doc=X.doc, F=X.F; X.chrome(c.name.toUpperCase().slice(0,28),0);
   var y=X.PH/2-120;
   doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',X.GREY); doc.text('PARTIE '+(i+1),X.cx,y,{align:'center',charSpace:2}); y+=40;
-  doc.setFontSize(30); X.rgb('setTextColor',X.INK); bk2Wrap(X,c.name,X.R-X.L-40).forEach(function(t){ doc.text(t,X.cx,y,{align:'center'}); y+=38; });
+  bkTF(doc,F,'bold',c.name); doc.setFontSize(30); X.rgb('setTextColor',X.INK); bk2Wrap(X,c.name,X.R-X.L-40).forEach(function(t){ doc.text(t,X.cx,y,{align:'center'}); y+=38; });
   X.rgb('setDrawColor',X.INK); doc.setLineWidth(2); doc.line(X.cx-40,y-14,X.cx+40,y-14); y+=18;
   var names=[]; lay.forEach(function(e){ if(e.k==='rec'&&bkGroupOf(b,e.id)===id){ var r=bkR(e.id); if(r) names.push(r.name); } });
   doc.setFont(F,'normal'); doc.setFontSize(11); X.rgb('setTextColor',X.INK);
@@ -232,7 +232,7 @@ function bk2DrawText(X,id){
   var t=(X.b.texts||[]).find(function(x){ return x.id===id; }); if(!t) return;
   var doc=X.doc, F=X.F, W=X.R-X.L, y=70;
   X.chrome('',0);
-  doc.setFont(F,'bold'); doc.setFontSize(20); X.rgb('setTextColor',X.INK);
+  bkTF(doc,F,'bold',t.title); doc.setFontSize(20); X.rgb('setTextColor',X.INK);
   bk2Wrap(X,t.title,W).forEach(function(s){ doc.text(s,X.L,y); y+=26; });
   X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.4); doc.line(X.L,y-12,X.R,y-12); y+=10;
   function room(h){ if(y+h>X.BOTTOM){ X.np(); X.chrome('',0); y=60; } }
@@ -247,20 +247,20 @@ function bk2DrawText(X,id){
 function bk2DrawPlan(X,items){
   var b=X.b, doc=X.doc, F=X.F, days=bkDays(b), y=60, W=X.R-X.L;
   X.chrome('PLANNING',0);
-  doc.setFont(F,'bold'); doc.setFontSize(22); X.rgb('setTextColor',X.INK); doc.text('Planning de fabrication',X.cx,y,{align:'center'}); y=100;
+  bkTF(doc,F,'bold'); doc.setFontSize(22); X.rgb('setTextColor',X.INK); doc.text('Planning de fabrication',X.cx,y,{align:'center'}); y=100;
   function room(h){ if(y+h>X.BOTTOM){ X.np(); X.chrome('PLANNING',0); y=60; } }
   var order=items.map(function(x){ return x.id; });
   var groups=days.map(function(d){ return {name:d.name,items:bk2DayItems(b,d.id,order)}; });
   var none=bk2DayItems(b,'',order); if(none.length) groups.push({name:'Sans jour',items:none});
   groups.forEach(function(g){
     if(!g.items.length) return;
-    room(60); X.rgb('setFillColor',X.INK); doc.rect(X.L,y,W,22,'F'); doc.setFont(F,'bold'); doc.setFontSize(11); doc.setTextColor(255,255,255); doc.text(g.name.toUpperCase(),X.L+10,y+15); y+=34;
+    room(60); var PH0=bonPal(); X.rgb('setFillColor',PH0.hf||X.INK); doc.rect(X.L,y,W,22,'F'); doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',PH0.ht||[255,255,255]); doc.text(g.name.toUpperCase(),X.L+10,y+15); y+=34;
     g.items.forEach(function(x,i){
-      var r=bkR(x.id); if(!r) return; var m=Number(x.m)>0?Number(x.m):1, w=(typeof recWeight==='function'?recWeight(r.id):0)*m;
+      var r=bkR(x.id); if(!r) return; var m=bksMult(x), pt=bksPcsTxt(x), w=(typeof recWeight==='function'?recWeight(r.id):0)*m;
       var subs=(r.items||[]).filter(function(it){ return it.type!=='ingredient'; }).map(function(it){ var sr=recipes.find(function(z){ return z.id===it.refId; }); if(!sr) return ''; var kg=recWeight(sr.id)*(Number(it.qty)||0)*m; return sr.name+(kg>0?' '+fQtyNice(kg):''); }).filter(Boolean);
       room(subs.length?34:20);
       doc.setFont(F,'bold'); doc.setFontSize(10.5); X.rgb('setTextColor',X.INK); doc.text((i+1)+'.  '+r.name,X.L+6,y);
-      doc.text((m!==1?'× '+fQ(m)+'   ':'')+(w>0?fQtyNice(w):''),X.R,y,{align:'right'}); y+=14;
+      doc.text((pt?pt+'   ':(m!==1?'× '+fQ(m)+'   ':''))+(w>0?fQtyNice(w):''),X.R,y,{align:'right'}); y+=14;
       if(subs.length){ doc.setFont(F,'italic'); doc.setFontSize(9); X.rgb('setTextColor',X.GREY); bk2Wrap(X,'À préparer avant : '+subs.join(' · '),W-24).forEach(function(s){ room(12); doc.text(s,X.L+22,y); y+=12; }); }
       y+=6;
     });
@@ -305,11 +305,11 @@ function bk2DrawIndex(X,data,first,pageOf,num){
   var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), P=bonPal();
   bk2IdxPages(X,data).forEach(function(ops,k){
     doc.setPage(first+k); X.chrome('INDEX',num(first+k));
-    doc.setFont(F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(k?'Index (suite)':'Index',X.L,56);
+    bkTF(doc,F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(k?'Index (suite)':'Index',X.L,56);
     X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,72,X.R,72);
     ops.forEach(function(o){
       if(o.t==='h'){ doc.setFont(F,'bold'); doc.setFontSize(10); X.rgb('setTextColor',X.GREEN); doc.text(o.v,X.L,o.y+18); }
-      else if(o.t==='th'){ X.rgb('setFillColor',X.INK); doc.rect(X.L,o.y,W,19,'F'); doc.setFont(F,'bold'); doc.setFontSize(8.5); doc.setTextColor(255,255,255); doc.text(o.v,X.L+4,o.y+12.5); doc.text('Recettes',X.L+C2,o.y+12.5); }
+      else if(o.t==='th'){ X.rgb('setFillColor',P.hf||X.INK); doc.rect(X.L,o.y,W,19,'F'); doc.setFont(F,'bold'); doc.setFontSize(8.5); X.rgb('setTextColor',P.ht||[255,255,255]); doc.text(o.v,X.L+4,o.y+12.5); doc.text('Recettes',X.L+C2,o.y+12.5); }
       else { if(o.alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,o.y,W,o.hh,'F'); }
         doc.setFont(F,'normal'); doc.setFontSize(9); X.rgb('setTextColor',X.INK); doc.text(o.a,X.L+4,o.y+11.8,{lineHeightFactor:1.244}); doc.text(o.b,X.L+C2,o.y+11.8,{lineHeightFactor:1.244}); }
     });

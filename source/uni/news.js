@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28f',date:'28 décembre 2026',items:[
+    ['book','Le livre se construit sous tes yeux','La création de livre se fait en cinq étapes : Recettes, Contenu, Style, Couverture, Finir. Les vraies pages s’affichent à côté et se mettent à jour toutes seules. Touche une page pour la modifier.'],
+    ['sparkle','8 styles de livre','Fournil, Moulin, Ardoise, Marché, Agrumes, Épure, Concours ou ton thème. Impression en couleur, claire (moins d’encre) ou en noir et blanc.'],
+    ['list','Pièces à réaliser','Indique 40 × 80 g : la fiche ajoute la colonne « À réaliser », et le planning, les sous-recettes et le bon d’économat suivent.']
+  ]},
   {id:'2026-12-28e',date:'28 décembre 2026',items:[
     ['users','Choisis qui voit un dossier','Dans Partage, chaque dossier peut être montré à tous les membres ou seulement aux personnes choisies. Les autres ne voient même pas son nom.'],
     ['box','Catalogue commun dans Partage','Il a quitté la page Catalogue : il est maintenant dans son propre onglet de la page Partage.']

@@ -1,7 +1,7 @@
 import sys, os
 exec(open('/tmp/claude-0/-home-claude/68738804-a68f-5f46-9b52-b8b51de84108/scratchpad/cloud/e2e_partage2.py',encoding='utf-8').read().split("PDF=D+")[0])
 import docx
-SETUP="""(()=>{ LS.setItem('v4_bk_ok','1');
+SETUP="""(()=>{ LS.setItem('v4_bk_ok','1');BKS.off=true;(function(){var z=document.createElement('style');z.textContent='.bka-p[hidden]{display:block!important}';document.head.appendChild(z)})();
   recipes.push({id:'r3',name:'Croissant',cat:'Viennoiseries',image:'',notes:'Façonner, pousser 2 h, cuire 180°C.',items:[{id:'y1',type:'recipe',refId:'r2',qty:0.5,unit:'u'},{id:'y2',type:'ingredient',refId:'i3',qty:50,unit:'g'}],createdAt:now()});
   recipes.push({id:'r4',name:'Brioche',cat:'Viennoiseries',image:'',notes:'',items:[{id:'y3',type:'ingredient',refId:'i1',qty:500,unit:'g'},{id:'y4',type:'ingredient',refId:'i3',qty:200,unit:'g'}],createdAt:now()});
   persist(); var b=bkNew('Stage Tours',false); b.items=[{id:'r1',m:1},{id:'r3',m:2},{id:'r4',m:1}]; bkSave(b); bkOpen(b.id); })()"""
