@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28a',date:'28 décembre 2026',items:[
+    ['download','L’import comprend beaucoup plus de documents','Livrets de concours, livres scannés, cours en Word, cahier Excel : l’appli lit « 500 g de farine » comme « Farine : 500 g », ignore les pourcentages du boulanger, comprend « 50 à 80 g » et suit une recette sur plusieurs pages.'],
+    ['layers','Les préparations restent séparées','Crème, dorure, pâte, glaçage : chaque préparation titrée devient une sous-recette de la bonne recette, avec sa méthode.']
+  ]},
   {id:'2026-12-27a',date:'27 décembre 2026',items:[
     ['download','Import de recettes amélioré','Un livre entier est mieux découpé recette par recette. Tu vois la liste de ce qui a été trouvé, tu coches et tu enregistres tout d’un coup. L’appli compare la somme des ingrédients au total écrit sur le document et te signale les écarts.'],
     ['link','Recettes reliées toutes seules','Quand une recette du document en utilise une autre (béchamel, mayonnaise, pâte de tradition), elle est reliée comme sous-recette, avec le bon poids.'],

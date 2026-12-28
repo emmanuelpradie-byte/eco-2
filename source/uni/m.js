@@ -3342,6 +3342,9 @@ function pdfPagesNative(file, range){
         var vp=page.getViewport({scale:1});
         return page.getTextContent().then(function(tc){
           var words=pdfItemsToWords(tc.items||[], vp.height);
+          if(typeof lpSpaced!=='function' || !lpSpaced(words)) return words;
+          return lpGlyphWords(page, vp.height).then(function(w){ return w.length?w:words; }).catch(function(){ return words; });
+        }).then(function(words){
           pages.push(words.length ? pageLinesFromWords(words) : []); wpages.push(words);
           if((no-a)%20===0 || no===b) logLine('  page '+no+'/'+b);
         });
@@ -3412,8 +3415,9 @@ function readXlsx(file){
       // Formats « pourcentage » (pourcentages du boulanger : inutiles à l'import)
       var pctFmt={9:true,10:true}, nf=st.getElementsByTagName('numFmt');
       for(var j=0;j<nf.length;j++) if(/%/.test(nf[j].getAttribute('formatCode')||'')) pctFmt[nf[j].getAttribute('numFmtId')]=true;
-      var xfs=[], cx=st.getElementsByTagName('cellXfs')[0];
-      if(cx){ var xl=cx.getElementsByTagName('xf'); for(var k=0;k<xl.length;k++) xfs.push(!!pctFmt[xl[k].getAttribute('numFmtId')]); }
+      var xfs=[], xfz=[], fz=[], fts=st.getElementsByTagName('fonts')[0], cx=st.getElementsByTagName('cellXfs')[0];
+      if(fts){ var fl=fts.getElementsByTagName('font'); for(var fi=0;fi<fl.length;fi++){ var fs=fl[fi].getElementsByTagName('sz')[0]; fz.push(fs?parseFloat(fs.getAttribute('val'))||11:11); } }
+      if(cx){ var xl=cx.getElementsByTagName('xf'); for(var k=0;k<xl.length;k++) xfz.push(fz[parseInt(xl[k].getAttribute('fontId')||'0',10)]||11), xfs.push(!!pctFmt[xl[k].getAttribute('numFmtId')]); }
       var target={}, rl=rels.getElementsByTagName('Relationship');
       for(var a=0;a<rl.length;a++) target[rl[a].getAttribute('Id')]=rl[a].getAttribute('Target');
       var sheets=[], sl=wb.getElementsByTagName('sheet');
@@ -3443,7 +3447,7 @@ function readXlsx(file){
             text=String(text).replace(/\s+/g,' ').trim();
             if(!text) continue;
             var sIdx=parseInt(el.getAttribute('s')||'0',10);
-            var cell={c:pos.c, text:text, num:(num!=null&&isFinite(num))?num:null, pct:(num!=null&&!!xfs[sIdx])};
+            var cell={c:pos.c, text:text, num:(num!=null&&isFinite(num))?num:null, pct:(num!=null&&!!xfs[sIdx]), sz:xfz[sIdx]||11};
             cell.end=merges[pos.r+':'+pos.c]!=null?merges[pos.r+':'+pos.c]:pos.c;
             (rows[pos.r]=rows[pos.r]||[]).push(cell);
           }
@@ -3663,10 +3667,10 @@ function readSpreadsheet(file){
     return Promise.reject(new Error('Format de classeur ancien (.xls / .ods) : dans votre tableur, « Enregistrer sous » → Classeur Excel (.xlsx), puis réimportez.'));
   var isCsv=/\.(csv|tsv)$/i.test(file.name||'') || /text\/csv/i.test(file.type||'');
   return (isCsv ? readCsv(file) : readXlsx(file)).then(function(sheets){
-    var pageTexts=[], pageNames=[], direct=[];
+    var pageTexts=[], pageNames=[], direct=[], pageWords=[];
     sheets.forEach(function(sh,i){
       var docs=sheetTableDocs(sh, i+1);
-      pageNames.push(sh.name);
+      pageNames.push(sh.name); pageWords.push(docs&&docs.length||typeof lpSheetWords!=='function'?[]:lpSheetWords(sh));
       if(docs&&docs.length){
         direct=direct.concat(docs); pageTexts.push('');
         logLine('  feuille « '+esc(sh.name)+' » : tableau — '+docs.length+' recette(s)');
@@ -3676,7 +3680,7 @@ function readSpreadsheet(file){
         if(lines.length) logLine('  feuille « '+esc(sh.name)+' » : fiche ('+lines.length+' lignes)');
       }
     });
-    return { text:pageTexts.join('\n'), pageTexts:pageTexts, pageNames:pageNames, directDocs:direct,
+    return { text:pageTexts.join('\n'), pageTexts:pageTexts, pageNames:pageNames, directDocs:direct, pageWords:pageWords,
              rawText:pageTexts.join('\n'), blocks:[], confs:[], pages:sheets.length, thumb:null,
              native:true, excel:true, fileName:file.name };
   });
@@ -4147,6 +4151,7 @@ function buildDraft(parsed,res,files){
     if(target>0 && base>0) s.mult=Math.round(target/base*10000)/10000;
     d.lines.splice(idx,1);
   });
+  if(typeof impPiece==='function') d.lines.forEach(impPiece);
   return d;
 }
 
@@ -4648,7 +4653,7 @@ function renderFixesList(){
 }
 
 // point d'accès pour les tests automatiques de l'import
-window.__impT={state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs};
+window.__impT={wdWords:function(x,s){ return wdWords(x,s); },state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs};
 window.RIMP={
   retry:function(){ draft=null; goPage('rec-import'); },
   saveKey:function(){

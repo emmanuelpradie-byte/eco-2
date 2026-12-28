@@ -103,18 +103,20 @@ function wdWords(xml,sty){
     [].forEach.call(sd.getElementsByTagName('w:style'),function(s){ ST[s.getAttribute('w:styleId')]={z:sz(kid(s,'rPr')),b:val(kid(s,'basedOn')),n:val(kid(s,'name')),d:s.getAttribute('w:default')==='1'&&s.getAttribute('w:type')==='paragraph'}; }); }
   Object.keys(ST).forEach(function(k){ if(ST[k].d&&ST[k].z) def=ST[k].z; });
   function styZ(id){ for(var n=0;id&&ST[id]&&n<12;n++){ if(ST[id].z) return ST[id].z; if(/^(title|titre)$/i.test(ST[id].n)) return def*2; if(/^heading 1$/i.test(ST[id].n)) return def*1.6; if(/^heading [23]$/i.test(ST[id].n)) return def*1.3; id=ST[id].b; } return 0; }
+  // le type d'une section dit comment ELLE commence : la coupure se lit sur la suivante
+  var SEC=[].slice.call(doc.getElementsByTagName('w:sectPr'));
   // paragraphe → morceaux {t,z} et sauts de ligne
   function par(p){
-    var pp=kid(p,'pPr'), base=styZ(val(kid(pp,'pStyle')))||def, lines=[[]], brk=!!kid(pp,'pageBreakBefore'), extra=[], sec=kid(pp,'sectPr'), cont=sec&&val(kid(sec,'type'))==='continuous';
+    var pp=kid(p,'pPr'), base=styZ(val(kid(pp,'pStyle')))||def, lines=[[]], brk=!!kid(pp,'pageBreakBefore'), extra=[], sec=kid(pp,'sectPr'), cont=sec&&SEC[SEC.indexOf(sec)+1]&&val(kid(SEC[SEC.indexOf(sec)+1],'type'))==='continuous', some=false, late=false;
     (function walk(e){ for(var c=e.firstElementChild;c;c=c.nextElementSibling){ var n=c.localName;
       if(n==='pPr'||n==='Fallback'||n==='del'||n==='instrText') continue;
       if(n==='txbxContent'){ extra.push(c); continue; }
       if(n==='r'){ var z=sz(kid(c,'rPr'))||styZ(val(kid(kid(c,'rPr'),'rStyle')))||base;
         for(var t=c.firstElementChild;t;t=t.nextElementSibling){ var k=t.localName;
           if(k==='t') lines[lines.length-1].push({t:t.textContent,z:z}); else if(k==='tab') lines[lines.length-1].push({t:'\t',z:z}); else if(k==='noBreakHyphen') lines[lines.length-1].push({t:'-',z:z});
-          else if(k==='br'||k==='cr'){ if(t.getAttribute('w:type')==='page') brk=true; else lines.push([]); } else if(k!=='rPr') walk({firstElementChild:t}); }
+          else if(k==='br'||k==='cr'){ if(t.getAttribute('w:type')==='page'){ if(lines.some(function(l){ return l.some(function(x){ return x.t.trim(); }); })) late=true; else brk=true; } else lines.push([]); } else if(k!=='rPr') walk({firstElementChild:t}); }
       } else walk(c); } })(p);
-    return {lines:lines,brk:brk,extra:extra,end:!!sec&&!cont};
+    return {lines:lines,brk:brk,extra:extra,end:late||(!!sec&&!cont)};
   }
   function blocks(e){ var o=[]; for(var c=e.firstElementChild;c;c=c.nextElementSibling){ var n=c.localName; if(n==='p'){ var p=par(c); o.push(p); p.extra.forEach(function(x){ o=o.concat(blocks(x)); }); } else if(n==='tbl') o.push({tbl:tbl(c)}); else if(n==='sdt') o=o.concat(blocks(kid(c,'sdtContent')||c)); else if(n==='ins'||n==='customXml') o=o.concat(blocks(c)); } return o; }
   function tbl(t){ return kids(t,'tr').map(function(r){ var c=0; return kids(r,'tc').concat(kids(r,'sdt').map(function(s){ return kid(kid(s,'sdtContent'),'tc'); }).filter(Boolean)).map(function(tc){ var pr=kid(tc,'tcPr'), s=parseInt(val(kid(pr,'gridSpan')),10)||1, o={c:c,s:s,b:blocks(tc)}; c+=s; return o; }); }); }
@@ -137,6 +139,16 @@ function wdWords(xml,sty){
   }
   put(blocks(kid(doc.documentElement,'body')),40,0,true);
   return pages;
+}
+
+// ── « 2 citrons », « 1 gousse de vanille » : une pièce ne pèse pas 1 kg ──
+var PIECE_W=[[/gousses? d.ail|^ail/,5],[/gousse|vanille/,3],[/feuilles? de g[ée]latine|g[ée]latine/,2],[/zeste.*(citron|orange)/,4],[/jaunes? d/,18],[/blancs? d/,32],[/(œ|oe)uf/,50],[/citrons? vert|^limes?/,70],[/citron/,110],[/orange|pamplemousse/,180],[/pomme|poire/,170],[/banane/,120],[/oignon/,100],[/[ée]chalot/,25],[/avocat/,160],[/botte/,80]];
+function impPiece(l){
+  if(!isCountable(l.unit)||l.useRecipeId) return; var n=String(l.originalName||l.name).toLowerCase(), m=PIECE_W.find(function(x){ return x[0].test(n); }), ing=l.matchId&&ingredients.find(function(i){ return i.id===l.matchId; });
+  if(!ing){ if((l.newUnit||'kg')==='kg'){ l.newUnit='pièce'; l.newUnitWeight=m?m[1]/1000:0; } return; }
+  if(isCountable(ing.unit)) return;
+  // l'ingrédient du catalogue s'achète au poids : on convertit avec un poids moyen
+  if(m){ l.qty=Math.round(l.qty*m[1]*10)/10; l.unit='g'; l.confidence=Math.min(l.confidence||80,80); } else l.confidence=Math.min(l.confidence||50,50);
 }
 
 // ── recettes du document qui s'utilisent entre elles ──
@@ -197,7 +209,7 @@ function lotDraw(){
         if(ig) b+='<span class="ri-badge b-warn">'+ig+' ligne'+(ig>1?'s':'')+' à vérifier</span>'; }
       return '<div class="lot-r'+(d.queueDone?' done':'')+'"><label class="lot-ck"><input type="checkbox" aria-label="Choisir '+esc(d.name||'')+'" '+(d.queueDone?'disabled ':'')+(lotSel(d)||d.queueDone?'checked ':'')+'onchange="RIMP.lotPick('+i+',this.checked)"></label>'+
         '<button type="button" class="lot-b"'+(d.queueDone?' disabled':'')+' onclick="RIMP.lotOpen('+i+')"><span class="lot-n">'+esc(impPretty(d.name)||'Recette sans nom')+'</span>'+
-        '<span class="lot-s">'+main.length+' ingrédient'+(main.length>1?'s':'')+(kg>0?' · '+fQtyNice(kg):'')+(d.pcs?' · '+d.pcs+' pièces':'')+(d.subs.length?' · avec '+esc(d.subs.map(function(s){ return impPretty(s.name); }).join(', ')):'')+(use.length?' · utilise '+esc(use.join(', ')):'')+'</span>'+
+        '<span class="lot-s">'+(main.length||!d.subs.length?main.length+' ingrédient'+(main.length>1?'s':''):d.subs.length+' préparation'+(d.subs.length>1?'s':''))+(kg>0?' · '+fQtyNice(kg):'')+(d.pcs?' · '+d.pcs+' pièces':'')+(d.subs.length?(main.length?' · avec ':' · ')+esc(d.subs.map(function(s){ return impPretty(s.name); }).join(', ')):'')+(use.length?' · utilise '+esc(use.join(', ')):'')+'</span>'+
         (b?'<span class="lot-g">'+b+'</span>':'')+'</button>'+(d.queueDone?'':ic('chev-right'))+'</div>'; }).join('')+'</div>'+
     (n?'<div class="lot-h">'+n+' ingrédient'+(n>1?'s':'')+' absent'+(n>1?'s':'')+' de votre catalogue '+(n>1?'seront ajoutés':'sera ajouté')+', sans prix. Touchez une recette pour la vérifier avant d’enregistrer.</div>':'<div class="lot-h">Touchez une recette pour la vérifier avant d’enregistrer.</div>')+
     '<div class="lot-f"><button type="button" class="btn btn-gold btn-full" id="lot-go"'+(sel.length?'':' disabled')+' onclick="RIMP.lotSave()">'+ic('check')+' Enregistrer '+(sel.length>1?'les '+sel.length+' recettes':sel.length?'la recette':'')+'</button>'+
