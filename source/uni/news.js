@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28c',date:'28 décembre 2026',items:[
+    ['sparkle','D’autres clés pour la lecture par IA','En plus de Google et Claude : NVIDIA et OpenRouter (gratuits), Mistral et OpenAI. Collez votre clé, l’appli reconnaît le service toute seule.']
+  ]},
   {id:'2026-12-28b',date:'28 décembre 2026',items:[
     ['sparkle','Lecture par IA des photos et des livres scannés','Avec une clé Google (gratuite) ou Claude, l’IA regarde directement la page au lieu d’un texte mal déchiffré. À activer dans Importer une recette ou dans Réglages, avec les étapes et un bouton pour vérifier la clé.'],
     ['refresh','Relire les recettes douteuses','Dans la liste des recettes trouvées, un bouton fait relire par l’IA seulement celles dont le total ne tombe pas juste.']

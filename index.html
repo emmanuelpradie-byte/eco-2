@@ -2791,7 +2791,7 @@ html.lay-mob .tb-inst{display:none}
 .ai-x{flex:1;min-width:0;font-size:14px}.ai-x>span:last-child{display:block;font-size:12px;color:var(--i3);line-height:1.45;margin-top:2px}
 .ai-st{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ai-st code{font-size:12px;color:var(--i3)}
 .ai-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ai-seg{display:flex;margin:12px 0}.ai-seg button{flex:1}
+.ai-sv{display:block;margin:12px 0 14px;font-size:12px;font-weight:600;color:var(--i3)}.ai-sv .fi{margin-top:5px;font-weight:400}
 .ai-ol{margin:0;padding-left:20px;font-size:13px;line-height:1.5}.ai-ol li{margin:0 0 14px;padding-left:4px}.ai-ol li>span{display:block;margin-bottom:7px}
 .ai-ol a.btn{display:inline-flex;text-decoration:none}
 .ai-in{display:flex;gap:8px}.ai-in .fi{flex:1;min-width:0}
@@ -2839,7 +2839,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="75bdf44828";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="7b2f893f42";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -13389,6 +13389,9 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28c',date:'28 décembre 2026',items:[
+    ['sparkle','D’autres clés pour la lecture par IA','En plus de Google et Claude : NVIDIA et OpenRouter (gratuits), Mistral et OpenAI. Collez votre clé, l’appli reconnaît le service toute seule.']
+  ]},
   {id:'2026-12-28b',date:'28 décembre 2026',items:[
     ['sparkle','Lecture par IA des photos et des livres scannés','Avec une clé Google (gratuite) ou Claude, l’IA regarde directement la page au lieu d’un texte mal déchiffré. À activer dans Importer une recette ou dans Réglages, avec les étapes et un bouton pour vérifier la clé.'],
     ['refresh','Relire les recettes douteuses','Dans la liste des recettes trouvées, un bouton fait relire par l’IA seulement celles dont le total ne tombe pas juste.']
@@ -21233,26 +21236,40 @@ RIMP.pasteOpen=impPasteOpen; RIMP.pasteGo=impPasteGo;
 // ══ LECTURE PAR IA : LES PAGES SONT MONTRÉES À L'IA (photos, livres scannés) ══
 // La clé est saisie par l'utilisateur et rangée sur son appareil, jamais dans le code.
 var AI={files:null,stop:false,run:false,until:0,
-  G:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'], C:['claude-haiku-5-5'],
-  URLG:'https://generativelanguage.googleapis.com/v1beta/', URLC:'https://api.anthropic.com/v1/messages', PER:3, SIDE:1800};
+  // per : pages par demande ; pick : modèles à garder parmi ceux que la clé propose
+  P:{
+    g:{n:'Gemini',l:'Google Gemini · gratuit (conseillé)',who:'Google',ph:'AQ.…',u:'https://aistudio.google.com/apikey',how:'Ouvrez Google AI Studio avec votre compte Google, puis « Créer une clé API ».',m:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'],per:3},
+    n:{n:'NVIDIA',l:'NVIDIA · gratuit',who:'NVIDIA',ph:'nvapi-…',u:'https://build.nvidia.com/settings/api-keys',how:'Connectez-vous à NVIDIA, puis « Generate API Key ».',note:'Offre d’essai : NVIDIA peut garder les pages envoyées pour améliorer ses services. La demande passe par votre espace en ligne, qui ne garde ni la clé ni les pages.',url:'',m:['nvidia/nemotron-3.5-super-vl-120b-a12b','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning','google/gemma-3-12b-it'],per:1,side:1600,q:.74},
+    r:{n:'OpenRouter',l:'OpenRouter · gratuit, 50 demandes par jour',who:'OpenRouter',ph:'sk-or-…',u:'https://openrouter.ai/keys',how:'Créez un compte OpenRouter, puis « Create Key ».',note:'Les modèles gratuits peuvent garder les pages envoyées.',url:'https://openrouter.ai/api/v1/',m:['nvidia/nemotron-3.5-super-vl:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'],per:3},
+    c:{n:'Claude',l:'Claude · payant',who:'Anthropic',ph:'sk-ant-…',u:'https://platform.claude.com/settings/keys',how:'Ouvrez la console Claude, ajoutez un peu de crédit, puis « Create key ».',m:['claude-haiku-5-5'],per:3},
+    o:{n:'OpenAI',l:'OpenAI (ChatGPT) · payant',who:'OpenAI',ph:'sk-…',u:'https://platform.openai.com/api-keys',how:'Ouvrez la console OpenAI, ajoutez un peu de crédit, puis « Create new secret key ». L’abonnement ChatGPT ne suffit pas.',url:'https://api.openai.com/v1/',m:['gpt-6-luna'],per:3},
+    m:{n:'Mistral',l:'Mistral (français) · payant',who:'Mistral',ph:'Votre clé Mistral',u:'https://console.mistral.ai/api-keys',how:'Ouvrez la console Mistral, activez le paiement, puis « Create new key ».',url:'https://api.mistral.ai/v1/',m:['mistral-medium-latest','mistral-small-latest'],per:3}
+  },
+  URLG:'https://generativelanguage.googleapis.com/v1beta/', URLC:'https://api.anthropic.com/v1/messages', SIDE:1800};
 function aiKey(){ try{ return (localStorage.getItem('v4_aikey')||'').trim(); }catch(e){ return ''; } }
 function setAiKey(k){ try{ if(k) localStorage.setItem('v4_aikey',k); else localStorage.removeItem('v4_aikey'); }catch(e){} }
 function aiOpt(){ try{ return JSON.parse(localStorage.getItem('v4_aiopt')||'{}')||{}; }catch(e){ return {}; } }
 function aiSet(o){ var a=aiOpt(); for(var k in o) a[k]=o[k]; try{ localStorage.setItem('v4_aiopt',JSON.stringify(a)); }catch(e){} return a; }
-function aiProv(k){ k=k==null?aiKey():k; return !k?'':/^sk-ant/.test(k)?'c':'g'; }
-function aiName(p){ return (p||aiProv())==='c'?'Claude':'Gemini'; }
+// le service se devine à la forme de la clé
+function aiProv(k){ k=k==null?aiKey():k; return !k?'':/^sk-ant/.test(k)?'c':/^sk-or-/.test(k)?'r':/^sk-/.test(k)?'o':/^nvapi-/.test(k)?'n':/^(AIza|AQ\.)/.test(k)?'g':/^[A-Za-z0-9]{32}$/.test(k)?'m':'g'; }
+function aiName(p){ return AI.P[p||aiProv()||'g'].n; }
+// NVIDIA n'accepte pas les appels d'un site : ils passent par le relais de l'espace en ligne
+function aiRelay(){ return typeof CLOUD!=='undefined'&&CLOUD.cfg&&CLOUD.cfg.url&&CLOUD.sess?CLOUD.cfg.url.replace(/\/+$/,'')+'/functions/v1/ia-relais':''; }
 function aiOn(){ return !!aiKey()&&!aiOpt().off; }
 function aiUse(p){ var d=new Date().toLocaleDateString('fr-CA'), u=aiOpt().use; if(!u||u.d!==d) u={d:d,p:0,r:0}; u.r++; u.p+=p||0; aiSet({use:u}); }
 
 function aiFail(code,msg,x){ var e=new Error(msg); e.ai=code; for(var k in x||{}) e[k]=x[k]; return e; }
 function aiHttp(prov,st,body){
-  var o=null; try{ o=JSON.parse(body); }catch(e){} var er=(o&&(o.error||(o[0]&&o[0].error)))||{}, m=String(er.message||body||''), who=aiName(prov);
-  if(/credit balance|billing/i.test(m)&&prov==='c') return aiFail('credit','Le compte Claude n’a plus de crédit : ajoutez-en sur platform.claude.com.');
+  var o=null; try{ o=JSON.parse(body); }catch(e){} var er=(o&&(o.error||(o[0]&&o[0].error)))||{}, m=String((typeof er==='string'?er:er.message)||(o&&(o.detail||o.message))||body||''), who=aiName(prov);
+  if(/relais: compte/.test(m)) return aiFail('key','Connectez-vous à votre compte Économat Pro pour utiliser une clé NVIDIA.');
+  if(prov==='n'&&st===401&&/jwt/i.test(body)) return aiFail('key','Votre connexion a expiré : reconnectez-vous, puis réessayez.');
+  if(prov!=='g'&&(st===402||/credit balance|billing|insufficient_quota|insufficient credits/i.test(body))) return aiFail('credit','Le compte '+who+' n’a pas de crédit : ajoutez-en sur le site de '+AI.P[prov].who+'.');
+  if(prov==='r'&&/data policy|privacy/i.test(m)) return aiFail('key','OpenRouter bloque les modèles gratuits : autorisez-les dans openrouter.ai, Settings, Privacy.');
   if(/location is not supported/i.test(m)) return aiFail('key','Google ne propose pas ce service dans votre pays.');
   if(st===401||st===403||/api.?key/i.test(m)&&st===400) return aiFail('key',who+' refuse cette clé. '+(prov==='g'&&/^AIza/.test(aiKey())?'Google abandonne les anciennes clés « AIza… » : créez-en une nouvelle.':'Vérifiez qu’elle est copiée en entier, ou créez-en une nouvelle.'));
-  if(st===404) return aiFail('model','Modèle indisponible');
-  if(st===429){ var w=0; (er.details||[]).forEach(function(d){ if(d.retryDelay) w=parseFloat(d.retryDelay)||0; }); var day=/PerDay|per day|limit:\s*0\b/i.test(body);
-    return aiFail(day?'quota':'rate','La limite '+(prov==='g'?'gratuite ':'')+'de '+who+' est atteinte'+(day?' pour aujourd’hui.':' pour le moment.'),{wait:w}); }
+  if(st===404||st===410||prov!=='g'&&st===400&&/model/i.test(m)&&/not (exist|found|support)|invalid model|image/i.test(m)) return aiFail('model','Aucun modèle de '+who+' ne peut lire les photos avec cette clé.');
+  if(st===429){ var w=0; (er.details||[]).forEach(function(d){ if(d.retryDelay) w=parseFloat(d.retryDelay)||0; }); var day=/PerDay|per[- ]day|limit:\s*0\b/i.test(body);
+    return aiFail(day?'quota':'rate','La limite '+(/[gnr]/.test(prov)?'gratuite ':'')+'de '+who+' est atteinte'+(day?' pour aujourd’hui.':' pour le moment.'),{wait:w}); }
   if(st>=500) return aiFail('busy',who+' est surchargé pour le moment.');
   return aiFail('bad',who+' a refusé la demande ('+st+').');
 }
@@ -21291,6 +21308,13 @@ function aiCall(key,model,parts,bare,small){
   if(prov==='c'){ url=AI.URLC; h['x-api-key']=key; h['anthropic-version']='2023-06-01'; h['anthropic-dangerous-direct-browser-access']='true';
     b={model:model,max_tokens:small?512:24000,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.j}}:{type:'text',text:p.t}; })}]};
     if(!bare) b.output_config=small?{effort:'low'}:{effort:'medium',format:{type:'json_schema',schema:AI_SCHEMA}};
+  } else if(prov!=='g'){ url=prov==='n'?aiRelay():AI.P[prov].url+'chat/completions'; if(!url) return Promise.reject(aiFail('key','Connectez-vous à votre compte Économat Pro pour utiliser une clé NVIDIA.'));
+    if(prov==='n'){ h.apikey=CLOUD.cfg.key; h.Authorization='Bearer '+CLOUD.sess.access_token; h['x-ia-key']=key; } else h.Authorization='Bearer '+key;
+    if(prov==='r') h['X-Title']='Economat Pro';
+    b={model:model,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+p.j}}:{type:'text',text:p.t}; })}]};
+    b[prov==='o'?'max_completion_tokens':'max_tokens']=small?600:prov==='n'?12000:24000;
+    if(!bare){ if(!small) b.response_format={type:'json_schema',json_schema:{name:'recettes',strict:true,schema:AI_SCHEMA}};
+      if(prov==='n') b.chat_template_kwargs={enable_thinking:false}; if(prov==='r') b.reasoning={enabled:false}; if(prov==='o') b.reasoning_effort='low'; }
   } else { url=AI.URLG+'models/'+model+':generateContent'; h['x-goog-api-key']=key;
     b={contents:[{role:'user',parts:parts.map(function(p){ return p.j?{inlineData:{mimeType:'image/jpeg',data:p.j}}:{text:p.t}; })}],generationConfig:{maxOutputTokens:small?512:32000}};
     if(!small) b.generationConfig.responseMimeType='application/json';
@@ -21299,6 +21323,7 @@ function aiCall(key,model,parts,bare,small){
     throw e&&e.name==='AbortError'?aiFail('busy',aiName(prov)+' met trop de temps à répondre.'):aiFail('net','Pas de connexion à '+aiName(prov)+'.'); }).then(function(d){
     if(small) return true; var txt, why;
     if(prov==='c'){ txt=(d.content||[]).map(function(c){ return c.type==='text'?c.text:''; }).join(''); why=d.stop_reason; }
+    else if(prov!=='g'){ if(d.error) throw aiHttp(prov,parseInt(d.error.code,10)||500,JSON.stringify(d)); var ch=(d.choices||[])[0]||{}, ct=(ch.message||{}).content; txt=(Array.isArray(ct)?ct.map(function(x){ return x.text||''; }).join(''):String(ct||'')).replace(/<think>[\s\S]*?<\/think>/g,''); why=ch.finish_reason==='length'?'max_tokens':ch.finish_reason; }
     else { var c=(d.candidates||[])[0]||{}; txt=((c.content||{}).parts||[]).map(function(p){ return p.thought?'':p.text||''; }).join(''); why=c.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason&&'SAFETY'); }
     if(why==='max_tokens'||why==='MAX_TOKENS') throw aiFail('long','Réponse trop longue');
     var a=txt.indexOf('{'), z=txt.lastIndexOf('}'), o=null; try{ o=JSON.parse(txt.slice(a,z+1)); }catch(e){}
@@ -21309,7 +21334,7 @@ function aiCall(key,model,parts,bare,small){
 function aiWait(ms){ return new Promise(function(r){ var t=Date.now()+ms; (function go(){ if(AI.stop||Date.now()>=t) return r(); setTimeout(go,Math.min(400,Math.max(20,t-Date.now()))); })(); }); }
 // un appel qui insiste : attente si la limite par minute est atteinte, modèle suivant s'il n'est pas disponible
 function aiAsk(parts,np){
-  var key=aiKey(), L=(aiProv(key)==='c'?AI.C:AI.G).slice(), pm=aiOpt().model, tries=0, bare=false; if(pm&&(aiProv(key)==='c')===/^claude/.test(pm)) L=[pm].concat(L.filter(function(m){ return m!==pm; }));
+  var key=aiKey(), pv=aiProv(key), op=aiOpt(), L=(op.prov===pv&&op.list&&op.list.length?op.list:AI.P[pv].m).slice(), pm=op.model, tries=0, bare=false, shr=false; if(pm&&(op.prov||pv)===pv&&L.indexOf(pm)>=0) L=[pm].concat(L.filter(function(m){ return m!==pm; }));
   function next(e){ L.shift(); tries=0; bare=false; if(!L.length) throw e; return go(); }
   function go(){
     if(AI.stop) return Promise.reject(aiFail('stop','Lecture arrêtée.'));
@@ -21320,15 +21345,18 @@ function aiAsk(parts,np){
       if(e.ai==='rate'||e.ai==='busy'||e.ai==='net'){ if(++tries>(e.ai==='net'?1:e.ai==='rate'?4:2)) return e.ai==='net'?Promise.reject(e):next(e);
         var s=e.ai==='rate'?Math.min(70,Math.max(5,(e.wait||20)+1)):4*tries; if(e.ai==='rate'){ AI.until=Date.now()+s*1000; logLine('  limite par minute atteinte : reprise dans '+Math.round(s)+' s'); } return aiWait(s*1000).then(go); }
       if((e.ai==='bad'||e.ai==='parse')&&!bare){ bare=true; return go(); }
+      // photo jugée trop lourde : on la réduit une fois
+      if(e.ai==='bad'&&!shr&&parts.some(function(p){ return p.j; })){ shr=true; return Promise.all(parts.map(function(p){ return p.j?aiShrink(p.j).then(function(j){ return {j:j}; }):p; })).then(function(q){ parts=q; return go(); }); }
       throw e; });
   }
   return go();
 }
 
 // ── les pages à montrer ──
-function aiJpeg(img){
-  var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, k=Math.min(1,AI.SIDE/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
-  var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(img,0,0,c.width,c.height); var s=c.toDataURL('image/jpeg',.84).split(',')[1]; c.width=c.height=0; return s;
+function aiShrink(j){ return new Promise(function(res){ var im=new Image(); im.onload=function(){ res(aiJpeg(im,1200,.6)); }; im.onerror=function(){ res(j); }; im.src='data:image/jpeg;base64,'+j; }); }
+function aiJpeg(img,side,q){ var pv=AI.P[aiProv()||'g']; side=side||pv.side||AI.SIDE; q=q||pv.q||.84;
+  var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, k=Math.min(1,side/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(img,0,0,c.width,c.height); var s=c.toDataURL('image/jpeg',q).split(',')[1]; c.width=c.height=0; return s;
 }
 function aiSource(files,only){
   var S={pages:[],thumb:null,done:[]}, ch=Promise.resolve();
@@ -21347,7 +21375,7 @@ function aiSource(files,only){
 function aiRead(files,opt){
   opt=opt||{}; AI.stop=false; AI.run=true; AI.until=0; var S, out=[], miss=[], err=null, fatal=false, done=0, beat=setInterval(function(){ if(IMPORT_ARM) IMPORT_ARM(); },20000);
   return aiSource(files,opt.only).then(function(s){
-    S=s; var P=S.pages, B=[], k=0; for(var i=0;i<P.length;i+=AI.PER) B.push(P.slice(i,i+AI.PER));
+    S=s; var P=S.pages, B=[], k=0, per=AI.P[aiProv()].per; for(var i=0;i<P.length;i+=per) B.push(P.slice(i,i+per));
     if(opt.start) opt.start(P.length);
     function ask(b){
       return Promise.all(b.map(function(p){ return p.get(); })).then(function(J){ var c=[]; b.forEach(function(p,i){ c.push({t:'PAGE '+p.no+' :'}); c.push({j:J[i]}); }); c.push({t:AI_PROMPT}); return aiAsk(c,b.length); }).then(function(o){ return aiDocs(o,b[0].no,b[b.length-1].no); },function(e){
@@ -21396,7 +21424,7 @@ function aiSpan(a){ var o=[],s=null; a.forEach(function(n,i){ if(s==null) s=n; i
 // ── branchement sur l'import ──
 function aiProg(n,t,r){ var b=document.getElementById('ri-aiprog'), l=document.getElementById('ri-log'); if(!l) return;
   if(!b){ b=document.createElement('div'); b.id='ri-aiprog'; b.className='ai-prog'; l.parentNode.insertBefore(b,l); }
-  b.innerHTML='<div class="ai-bar"><i style="width:'+Math.max(4,Math.round(n/Math.max(1,t)*100))+'%"></i></div><span>'+(t>1?n+' page'+(n>1?'s':'')+' lue'+(n>1?'s':'')+' sur '+t+(r?' · '+r+' recette'+(r>1?'s':''):''):'Lecture de la photo par '+aiName()+'…')+'</span>'+(t>AI.PER&&n?'<button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiStop()">Arrêter et garder ce qui est lu</button>':''); }
+  b.innerHTML='<div class="ai-bar"><i style="width:'+Math.max(4,Math.round(n/Math.max(1,t)*100))+'%"></i></div><span>'+(t>1?n+' page'+(n>1?'s':'')+' lue'+(n>1?'s':'')+' sur '+t+(r?' · '+r+' recette'+(r>1?'s':''):''):'Lecture de la photo par '+aiName()+'…')+'</span>'+(t>3&&n?'<button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiStop()">Arrêter et garder ce qui est lu</button>':''); }
 function aiProgOff(){ var b=document.getElementById('ri-aiprog'); if(b) b.remove(); }
 function aiOrLocal(files){
   function local(why){ return ocrFilesLocal(files).then(function(r){ if(why) r.warn=(r.warn?r.warn+' ':'')+why; return r; }); }
@@ -21455,51 +21483,57 @@ function aiReread(){
 var AIW={p:'g',err:'',busy:false,edit:false};
 function aiState(){ var k=aiKey(), o=aiOpt(); return !k?{t:'Non activée',c:''}:o.off?{t:'En pause',c:''}:o.bad?{t:'À vérifier',c:'b-warn'}:{t:'Active · '+aiName(),c:'b-ok2'}; }
 function aiCardHTML(){ var k=aiKey(), s=aiState(), u=aiOpt().use, td=u&&u.d===new Date().toLocaleDateString('fr-CA')&&u.p;
-  return '<div class="ai-card"><span class="ai-i">'+ic('sparkle')+'</span><div class="ai-x"><b>Lecture par IA</b>'+(s.c||k?' <span class="ri-badge '+(s.c||'b-new')+'">'+s.t+'</span>':'')+'<span>'+(k?(aiOpt().bad?esc(aiOpt().bad):aiOpt().off?'Les photos sont lues par l’appareil.':'Photos et livres scannés lus par '+aiName()+(td?' · '+u.p+' page'+(u.p>1?'s':'')+' aujourd’hui':'')+'.'):'Bien meilleure sur les photos et les livres scannés. Gratuite avec une clé Google.')+'</span></div><button type="button" class="btn '+(k?'btn-ghost':'btn-gold')+' btn-sm" onclick="RIMP.aiOpen()">'+(k?'Régler':'Activer')+'</button></div>'; }
+  return '<div class="ai-card"><span class="ai-i">'+ic('sparkle')+'</span><div class="ai-x"><b>Lecture par IA</b>'+(s.c||k?' <span class="ri-badge '+(s.c||'b-new')+'">'+s.t+'</span>':'')+'<span>'+(k?(aiOpt().bad?esc(aiOpt().bad):aiOpt().off?'Les photos sont lues par l’appareil.':'Photos et livres scannés lus par '+aiName()+(td?' · '+u.p+' page'+(u.p>1?'s':'')+' aujourd’hui':'')+'.'):'Bien meilleure sur les photos et les livres scannés. Gratuite avec une clé Google ou NVIDIA.')+'</span></div><button type="button" class="btn '+(k?'btn-ghost':'btn-gold')+' btn-sm" onclick="RIMP.aiOpen()">'+(k?'Régler':'Activer')+'</button></div>'; }
 function refreshAiState(){ ['ri-ai','bk-ai'].forEach(function(i){ var e=document.getElementById(i); if(e) e.innerHTML=aiCardHTML(); }); if(lotIs()&&document.getElementById('ri-lot')&&CUR==='rec-valid'&&!LOT.busy&&document.getElementById('ri-lot').style.display!=='none') lotDraw(); }
 function aiOpen(){
   var ov=document.getElementById('m-ai'); if(!ov){ ov=document.createElement('div'); ov.className='ov'; ov.id='m-ai'; document.body.appendChild(ov); }
   AIW={p:aiProv()||'g',err:'',busy:false,edit:!aiKey()}; aiDraw(); openMod('m-ai');
 }
 function aiDraw(){
-  var ov=document.getElementById('m-ai'), k=aiKey(), o=aiOpt(), g=AIW.p==='g', u=o.use, td=u&&u.d===new Date().toLocaleDateString('fr-CA')?u:{p:0,r:0}, b;
+  var ov=document.getElementById('m-ai'), k=aiKey(), o=aiOpt(), S=AI.P[AIW.p]||AI.P.g, u=o.use, td=u&&u.d===new Date().toLocaleDateString('fr-CA')?u:{p:0,r:0}, b;
   if(!AIW.edit) b='<div class="ai-st"><span class="ri-badge '+(aiState().c||'b-new')+'">'+aiState().t+'</span><code>'+esc(k.slice(0,5)+'…'+k.slice(-4))+'</code></div>'+
       (o.bad?'<div class="ai-err">'+esc(o.bad)+'</div>':'')+
       '<label class="lot-all"><input type="checkbox" '+(o.off?'':'checked ')+'onchange="RIMP.aiToggle(this.checked)"> Utiliser l’IA pour les photos et les scans</label>'+
       '<div class="lot-h">Aujourd’hui : '+td.p+' page'+(td.p>1?'s':'')+' lue'+(td.p>1?'s':'')+' sur cet appareil.<br>Les PDF avec du vrai texte, Word et Excel restent lus sans IA : c’est déjà exact, et cela économise votre clé.</div>'+
       '<div class="ai-act"><button type="button" class="btn btn-ghost btn-sm" id="ai-test"'+(AIW.busy?' disabled':'')+' onclick="RIMP.aiTest()">'+(AIW.busy?'Vérification…':'Tester la clé')+'</button><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiEdit()">Changer de clé</button><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiDel()">Retirer</button></div>';
   else b='<div class="lot-h" style="margin-top:0">L’IA regarde directement la photo de la page. Les totaux sont ensuite vérifiés par l’appli.</div>'+
-      '<div class="seg ai-seg"><button type="button" class="'+(g?'on':'')+'" onclick="RIMP.aiProv(\'g\')">Gemini · gratuit</button><button type="button" class="'+(g?'':'on')+'" onclick="RIMP.aiProv(\'c\')">Claude · payant</button></div>'+
-      '<ol class="ai-ol"><li><span>'+(g?'Ouvrez Google AI Studio avec votre compte Google, puis « Créer une clé API ».':'Ouvrez la console Claude, ajoutez un peu de crédit, puis « Create key ».')+'</span><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+(g?'https://aistudio.google.com/apikey':'https://platform.claude.com/settings/keys')+'">'+ic('link')+' Créer ma clé</a></li>'+
-      '<li><span>Copiez la clé, revenez ici et collez-la.</span><div class="ai-in"><input class="fi" type="password" id="ai-k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(g?'AQ.…':'sk-ant-…')+'" aria-label="Clé API" value="'+esc(AIW.k||'')+'" oninput="RIMP.aiTyped(this.value)"><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiPaste()">Coller</button></div></li></ol>'+
+      '<label class="ai-sv"><span>Service</span><select class="fi" id="ai-svc" onchange="RIMP.aiProv(this.value)">'+Object.keys(AI.P).map(function(x){ return '<option value="'+x+'"'+(x===AIW.p?' selected':'')+'>'+AI.P[x].l+'</option>'; }).join('')+'</select></label>'+
+      '<ol class="ai-ol"><li><span>'+S.how+'</span><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+S.u+'">'+ic('link')+' Créer ma clé</a></li>'+
+      '<li><span>Copiez la clé, revenez ici et collez-la.</span><div class="ai-in"><input class="fi" type="password" id="ai-k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+S.ph+'" aria-label="Clé API" value="'+esc(AIW.k||'')+'" oninput="RIMP.aiTyped(this.value)"><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.aiPaste()">Coller</button></div></li></ol>'+
       (AIW.err?'<div class="ai-err">'+esc(AIW.err)+'</div>':'')+
-      '<div class="lot-h">Les pages importées sont envoyées à '+(g?'Google':'Anthropic')+' pour être lues. La clé reste sur cet appareil : ne la donnez à personne.</div>';
+      '<div class="lot-h">Les pages importées sont envoyées à '+S.who+' pour être lues. '+(S.note?S.note+' ':'')+'La clé reste sur cet appareil : ne la donnez à personne.</div>';
   ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body">'+b+'</div><div class="m-foot">'+
     (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="button" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+' onclick="RIMP.aiSave()">'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div></div>';
 }
 // vrai essai : la clé est acceptée ET un modèle répond
 function aiCheck(key){
-  var prov=aiProv(key), L=prov==='c'?AI.C.slice():AI.G.slice(), last;
-  var pre=prov==='c'?Promise.resolve():fetch(AI.URLG+'models?pageSize=200',{headers:{'x-goog-api-key':key}}).then(function(r){ return r.text().then(function(t){ if(!r.ok) throw aiHttp('g',r.status,t); var h=(JSON.parse(t).models||[]).map(function(m){ return String(m.name).replace(/^models\//,''); }), k=L.filter(function(m){ return h.indexOf(m)>=0; });
-      // plus aucun modèle connu : on prend les « flash » les plus récents proposés par Google
-      if(!k.length) k=h.filter(function(m){ return /^gemini-[\d.]+-flash(-lite)?$/.test(m); }).sort(function(a,b){ return parseFloat(b.slice(7))-parseFloat(a.slice(7)); }).slice(0,3); if(k.length) L=k; }); },function(){ throw aiFail('net','Pas de connexion à Gemini.'); });
-  return pre.then(function go(){ if(!L.length) throw last; return aiCall(key,L[0],[{t:'Réponds seulement : OK'}],false,true).then(function(){ return L[0]; },function(e){ if(!/^(model|quota|bad|busy|rate)$/.test(e.ai||'')) throw e; last=last&&last.ai!=='model'?last:e; L.shift(); return go(); }); });
+  var prov=aiProv(key), L=AI.P[prov].m.slice(), last, keep=[];
+  function list(url,h,ids){ return fetch(url,{headers:h}).then(function(r){ return r.text().then(function(t){ if(!r.ok) throw aiHttp(prov,r.status,t); var a=ids(JSON.parse(t)), k=L.filter(function(m){ return a.all.indexOf(m)>=0; }); if(!k.length) k=a.alt.slice(0,3); if(k.length) L=k; }); },function(){ throw aiFail('net','Pas de connexion à '+aiName(prov)+'.'); }); }
+  var num=function(m){ return parseFloat((/\d+(\.\d+)?/.exec(m)||[0])[0]); }, last1=function(a,re){ return a.filter(function(m){ return re.test(m); }).sort(function(x,y){ return num(y)-num(x); }); }, au={Authorization:'Bearer '+key};
+  // modèles connus d'abord ; s'ils ont disparu, les plus récents du même genre
+  var pre=prov==='g'?list(AI.URLG+'models?pageSize=200',{'x-goog-api-key':key},function(o){ var a=(o.models||[]).map(function(m){ return String(m.name).replace(/^models\//,''); }); return {all:a,alt:last1(a,/^gemini-[\d.]+-flash(-lite)?$/)}; })
+    :prov==='r'?list(AI.P.r.url+'models',au,function(o){ var d=o.data||[]; return {all:d.map(function(m){ return m.id; }),alt:d.filter(function(m){ return /:free$/.test(m.id)&&((m.architecture||{}).input_modalities||[]).indexOf('image')>=0; }).map(function(m){ return m.id; })}; })
+    :prov==='o'?list(AI.P.o.url+'models',au,function(o){ var a=(o.data||[]).map(function(m){ return m.id; }); return {all:a,alt:last1(a,/^gpt-[\d.]+-(luna|mini)$/)}; })
+    :prov==='m'?list(AI.P.m.url+'models',au,function(o){ var a=(o.data||[]).filter(function(m){ return (m.capabilities||{}).vision; }).map(function(m){ return m.id; }); return {all:a,alt:a.filter(function(m){ return /latest$|flash/.test(m); }).concat(a)}; }):Promise.resolve();
+  return pre.then(function(){ keep=L.slice(); AIW.list=keep; }).then(function go(){ if(!L.length) throw last; return aiCall(key,L[0],[{t:'Réponds seulement : OK'}],false,true).then(function(){ return L[0]; },function(e){ if(!/^(model|quota|bad|busy|rate)$/.test(e.ai||'')) throw e; last=last&&last.ai!=='model'?last:e; L.shift(); return go(); }); }).then(function(m){ return {model:m,list:keep,prov:prov}; });
 }
+// clé collée : le bon service se choisit tout seul
+function aiGuess(v){ v=String(v||'').trim(); if(!/^(sk-ant|sk-or-|sk-.{20}|nvapi-|AIza|AQ\.)/.test(v)) return; var p=aiProv(v); if(p!==AIW.p){ AIW.p=p; AIW.err=''; aiDraw(); } }
 function aiSave(){
   var i=document.getElementById('ai-k'), v=String(i?i.value:'').replace(/[\s"'«»]/g,''); if(AIW.busy) return; AIW.k=v; AIW.err='';
-  if(v.length<20) AIW.err='Collez la clé en entier.'; else if(/^sk-(?!ant)/.test(v)) AIW.err='Cette clé vient d’un autre service. Il faut une clé Google Gemini ou Claude.';
+  if(v.length<20) AIW.err='Collez la clé en entier.'; else if(/^(gsk_|hf_|xai-)/.test(v)) AIW.err='Ce service n’est pas pris en charge. Choisissez-en un dans la liste.';
   if(AIW.err){ aiDraw(); return; }
   AIW.busy=true; AIW.p=aiProv(v); aiDraw();
-  aiCheck(v).then(function(m){ setAiKey(v); aiSet({model:m,bad:'',off:0}); AIW.k=''; AIW.busy=false; AIW.edit=false; aiDraw(); refreshAiState(); toast('✓ Lecture par IA activée','ok'); },function(e){
+  aiCheck(v).then(function(m){ setAiKey(v); aiSet({model:m.model,list:m.list,prov:m.prov,bad:'',off:0}); AIW.k=''; AIW.busy=false; AIW.edit=false; aiDraw(); refreshAiState(); toast('✓ Lecture par IA activée','ok'); },function(e){
     AIW.busy=false; // clé bonne mais limite du jour atteinte : on la garde
-    if(/^(quota|rate|busy)$/.test(e.ai||'')){ setAiKey(v); aiSet({model:'',bad:e.message,off:0}); AIW.k=''; AIW.edit=false; refreshAiState(); } else AIW.err=e.ai?e.message:'Vérification impossible. Réessayez.'; aiDraw(); });
+    if(/^(quota|rate|busy)$/.test(e.ai||'')){ setAiKey(v); aiSet({model:'',list:AIW.list||[],prov:aiProv(v),bad:e.message,off:0}); AIW.k=''; AIW.edit=false; refreshAiState(); } else AIW.err=e.ai?e.message:'Vérification impossible. Réessayez.'; aiDraw(); });
 }
-Object.assign(RIMP,{aiOpen:aiOpen,aiSave:aiSave,aiReread:aiReread,aiStop:function(){ AI.stop=true; },aiTyped:function(v){ AIW.k=v; },
+Object.assign(RIMP,{aiOpen:aiOpen,aiSave:aiSave,aiReread:aiReread,aiStop:function(){ AI.stop=true; },aiTyped:function(v){ AIW.k=v; aiGuess(v); },
   aiEdit:function(){ AIW.edit=true; AIW.err=''; AIW.k=''; aiDraw(); }, aiBack:function(){ if(aiKey()){ AIW.edit=false; AIW.k=''; aiDraw(); } else closeMod('m-ai'); }, aiProv:function(p){ AIW.p=p; AIW.err=''; aiDraw(); },
-  aiPaste:function(){ var i=document.getElementById('ai-k'); try{ navigator.clipboard.readText().then(function(t){ AIW.k=t.trim(); i.value=AIW.k; },function(){ i.focus(); toast('Appuyez longuement dans la case, puis « Coller »','info'); }); }catch(e){ i.focus(); } },
+  aiPaste:function(){ var i=document.getElementById('ai-k'); try{ navigator.clipboard.readText().then(function(t){ AIW.k=t.trim(); i.value=AIW.k; aiGuess(AIW.k); },function(){ i.focus(); toast('Appuyez longuement dans la case, puis « Coller »','info'); }); }catch(e){ i.focus(); } },
   aiToggle:function(v){ aiSet({off:v?0:1}); aiDraw(); refreshAiState(); },
-  aiDel:function(){ setAiKey(''); aiSet({model:'',bad:'',off:0}); AIW.edit=true; AIW.k=''; AIW.err=''; aiDraw(); refreshAiState(); toast('Clé retirée de cet appareil','ok'); },
-  aiTest:function(){ if(AIW.busy) return; AIW.busy=true; aiDraw(); aiCheck(aiKey()).then(function(m){ AIW.busy=false; aiSet({model:m,bad:''}); aiDraw(); refreshAiState(); toast('✓ La clé fonctionne','ok'); },function(e){ AIW.busy=false; aiSet({bad:e.ai?e.message:'Vérification impossible.'}); aiDraw(); refreshAiState(); }); }});
+  aiDel:function(){ setAiKey(''); aiSet({model:'',list:[],prov:'',bad:'',off:0}); AIW.edit=true; AIW.k=''; AIW.err=''; aiDraw(); refreshAiState(); toast('Clé retirée de cet appareil','ok'); },
+  aiTest:function(){ if(AIW.busy) return; AIW.busy=true; aiDraw(); aiCheck(aiKey()).then(function(m){ AIW.busy=false; aiSet({model:m.model,list:m.list,prov:m.prov,bad:''}); aiDraw(); refreshAiState(); toast('✓ La clé fonctionne','ok'); },function(e){ AIW.busy=false; aiSet({bad:e.ai?e.message:'Vérification impossible.'}); aiDraw(); refreshAiState(); }); }});
 (function init(){ if(!document.getElementById('ri-ai')||typeof ic!=='function'||typeof CUR==='undefined'){ init.n=(init.n||0)+1; if(init.n<60) setTimeout(init,init.n<3?0:120); return; } try{ refreshAiState(); }catch(e){ setTimeout(init,200); } })();
 window.aiSettingsCard=function(){ return '<div class="cw" id="bk-ai">'+aiCardHTML()+'</div>'; };
 
