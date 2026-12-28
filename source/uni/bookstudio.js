@@ -206,7 +206,7 @@ function bksStyHTML(b){
     bksGalHTML(cur);
 }
 function bksThumb(s){ var p=s.pal||bksStyle({style:s.k}).pal, c=function(a){ return 'rgb('+a.join(',')+')'; };
-  return '<span class="bka-th b-'+s.band+' h-'+s.head+(s.tf?' tf':'')+(s.photo==='b'?' ph':'')+(s.info==='row'?' ir':'')+'" style="--k:'+c(p.ink)+';--b:'+c(p.beige)+';--a:'+c(p.acc||p.ink)+';--l:'+c(p.alt)+'" aria-hidden="true"><i class="t">Brioche</i><i class="p"></i><i class="r"></i><i class="h"></i><i></i><i></i><i></i></span>'; }
+  return '<span class="bka-th b-'+s.band+' h-'+s.head+(s.tf==='times'?' tf':'')+(s.photo==='b'?' ph':'')+(s.info==='row'?' ir':'')+'" style="--k:'+c(p.ink)+';--b:'+c(p.beige)+';--a:'+c(p.acc||p.ink)+';--l:'+c(p.alt)+'" aria-hidden="true"><i class="t">Brioche</i><i class="p"></i><i class="r"></i><i class="h"></i><i></i><i></i><i></i></span>'; }
 function bksRe(b){ bkSave(b); var e=document.getElementById('bka-sty'); if(e) e.innerHTML=bksStyHTML(b); e=document.getElementById('bka-cnt'); if(e) e.innerHTML=bksCntHTML(b); }
 function bksPick(k){ var b=bkGet(); if(!b.id) return; if(k) b.style=k; else delete b.style; var m=bksMine().find(function(s){ return s.k===k; }); if(m) b.styleDef=m; else delete b.styleDef; bksRe(b); }
 function bksPrint(k){ var b=bkGet(); if(!b.id) return; if(k!=='c') b.print=k; else delete b.print; bksRe(b); }
@@ -303,5 +303,5 @@ function bksOpen(p){
   var T; window.addEventListener('resize',function(){ clearTimeout(T); T=setTimeout(function(){ if(!bksVisible()) return; if(BKS.pages) bksSize(); else bksLive(true); },200); });
   // liste des livres : petite couverture aux couleurs du livre
   var _c=bkCard; bkCard=function(b){ var h=_c.apply(this,arguments); try{ var s=bksStyle(b), cv=bkCov(b), k=bkHex(cv.color)||s.pal.ink, full=s.cover==='full'||s.cover==='panel', bg=full?k:[255,255,255], fg=full?(bksDark(k)?[255,255,255]:[30,30,30]):k;
-    h=h.replace(/<div class="bc-ico">[\s\S]*?<\/div>/,'<div class="bka-mini'+(s.tf?' tf':'')+'" aria-hidden="true" style="background:'+(cv.img?'linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.55)),url('+cv.img+') center/cover':'rgb('+bg.join(',')+')')+';color:'+(cv.img?'#fff':'rgb('+fg.join(',')+')')+';border-color:rgb('+k.join(',')+')">'+esc((b.title||'Livre').slice(0,28))+'</div>'); }catch(e){} return h; };
+    h=h.replace(/<div class="bc-ico">[\s\S]*?<\/div>/,'<div class="bka-mini'+(s.tf==='times'?' tf':'')+'" aria-hidden="true" style="background:'+(cv.img?'linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.55)),url('+cv.img+') center/cover':'rgb('+bg.join(',')+')')+';color:'+(cv.img?'#fff':'rgb('+fg.join(',')+')')+';border-color:rgb('+k.join(',')+')">'+esc((b.title||'Livre').slice(0,28))+'</div>'); }catch(e){} return h; };
 })();

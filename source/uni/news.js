@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28h',date:'28 décembre 2026',items:[
+    ['sparkle','11 nouvelles mises en page de livre','Blé clair, Nuit dorée, Odyssée, Croûte, Feuilleté, Rosace, Goûter, Stage, Livret, Gerbe et Cahier de production. Chacune a sa couverture dessinée, ses fiches, sa police de titres et ses pages intercalaires.'],
+    ['image','Choisis ton style en le voyant','Dans l’étape Style, chaque style montre sa vraie couverture et une vraie fiche. « Nouveau style » permet de partir de l’un d’eux et de tout régler.']
+  ]},
   {id:'2026-12-28g',date:'28 décembre 2026',items:[
     ['edit','Modifie directement dans l’aperçu du livre','Touche un titre, une quantité ou un procédé sur la page pour le changer. Seul ce livre est modifié, tes recettes restent intactes et tu peux revenir à l’origine.'],
     ['list','Contenu du livre plus complet','Pâte arrondie aux 10 g ou 100 g, hydratation et pourcentages du boulanger, une colonne par recette pour les préparations communes, pages intercalaires, page « Commande » au début et bon d’économat à la fin.'],

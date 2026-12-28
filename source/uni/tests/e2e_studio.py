@@ -27,7 +27,7 @@ with sync_playwright() as p:
         ok(len(t)==4 and 'Sommaire' not in f and 'Procédé' not in f and 'Allergènes' not in f,'sommaire, procédé et allergènes retirés'); pg.click("#bka-cnt label:has-text('Sommaire')"); pg.click("#bka-cnt label:has-text('Procédé')"); pg.click("#bka-cnt label:has-text('Allergènes')"); f=' '.join(pg.evaluate(TXT)); ok('Sommaire' in f and 'Procédé' in f and 'Allergènes' in f,'remis')
         pg.evaluate("(()=>{var x=bkGet();x.layout=bkWith(x,()=>bkLayout(x,bkExpand(x,bkSorted(x))));x.layoutKnown=x.layout.map(bkKey);bkSave(x)})()"); pg.evaluate("bksSet('toc',false)"); a=len(pg.evaluate(TXT)); pg.evaluate("bksSet('toc',true)"); ok(a==4 and 'Sommaire' in pg.evaluate(TXT)[1],'sommaire remis à sa place même avec des pages organisées'); pg.evaluate("(()=>{var x=bkGet();delete x.layout;bkSave(x)})()")
         # styles
-        pg.click('.bka-st [data-s=sty]'); ok(pg.locator('#bka-sty .bka-s').count()==13,'12 styles et « Nouveau style »')
+        pg.click('.bka-st [data-s=sty]'); ok(pg.locator('#bka-sty .bka-s').count()==24,'23 styles et « Nouveau style »')
         for k in pg.evaluate("BK_STYLES.map(s=>s.k)"):
             for pr in 'cln':
                 x=pg.evaluate("async([k,p])=>{var b=bkGet();b.style=k;b.print=p;bkSave(b);try{var r=await bkBuildBytes();return r.bytes.length}catch(e){return 'ERR '+e.message}}",[k,pr])

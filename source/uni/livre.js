@@ -605,7 +605,7 @@ function bkPdf(b,items,opt){
   var PW=595.28, PH=841.89, BAND=539, SIDE=!BK_ST||BK_ST.band==='side', L=42, R=SIDE?505:553, BOTTOM=786, P=bonPal(), INK=P.ink, BEIGE=P.beige, GREY=[110,110,110], GREEN=P.acc||[30,150,85];
   function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
   function chrome(label,num){
-    if(!SIDE){ bksChrome(doc,F,L,R,label,num); return; }
+    if(!SIDE||BK_ST&&BK_ST.tbl){ bksChrome(doc,F,L,R,label,num); return; }
     bksLogo(doc,L,PH-32);
     rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
     if(BON_CREST) try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}

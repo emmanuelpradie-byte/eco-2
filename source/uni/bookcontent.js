@@ -33,7 +33,7 @@ function bksInfoRow(doc,F,f,x,y,x2,np){
 }
 // ── pages intercalaires ──
 function bksSection(X,n,name,recs){
-  var doc=X.doc, F=X.F, S=BK_ST, P=S.pal, PW=595.28, W=S.band==='side'?539:PW, H=360, light=S.print==='l', C=light?[238,238,238]:P.ink, on=light||!bksDark(C)?P.ink:[255,255,255];
+  var doc=X.doc, F=X.F, S=BK_ST, P=S.pal, PW=595.28, W=S.band==='side'?(S.tbl?533:539):PW, H=360, light=S.print==='l', C=light?[238,238,238]:S.page||P[S.sec]||P.ink, on=light||!bksDark(C)||S.page?P.ink:[255,255,255];
   X.chrome('',0); doc.setFillColor.apply(doc,C); doc.rect(0,0,W,H,'F'); if(!light) bksMotif(doc,S.motif||'cercles',0,0,W,H,C,.09);
   doc.setFillColor.apply(doc,P.acc); doc.rect(0,H,W,4,'F'); var cx=W/2, y=H/2+10;
   doc.setFont(F,'bold'); doc.setFontSize(11); doc.setTextColor.apply(doc,bksMix(on,C,.25)); doc.text('PARTIE '+n,cx,y-52,{align:'center'});
@@ -177,7 +177,7 @@ function bksMinePut(a){ LS.setItem(BKS_MY,JSON.stringify(a)); }
 (function(){ CL_KEYS[BKS_MY]=['cfg']; if(CL_CFG_KEYS.indexOf(BKS_MY)<0) CL_CFG_KEYS.push(BKS_MY); if(ACCT_KEYS.indexOf(BKS_MY)<0) ACCT_KEYS.push(BKS_MY); if(BK_EXTRA_KEYS.indexOf(BKS_MY)<0) BK_EXTRA_KEYS.push(BKS_MY); })();
 function bksGalHTML(cur){
   function one(s,my){ return '<div class="bka-sw"><button type="button" class="bka-s'+(cur===s.k?' on':'')+'" aria-pressed="'+(cur===s.k)+'" onclick="bksPick(\''+s.k+'\')">'+bksThumb(s)+'<b>'+esc(s.n)+'</b><small>'+esc(s.d||'')+'</small></button>'+(my?'<button type="button" class="bka-se" onclick="bksMk(\''+s.k+'\')" aria-label="Modifier le style '+esc(s.n)+'">'+ic('edit')+'</button>':'')+'</div>'; }
-  var gs=[]; BK_STYLES.forEach(function(s){ if(gs.indexOf(s.g)<0) gs.push(s.g); });
+  var gs=BKD_GR;
   return '<h4 class="bka-h">Mes styles</h4><div class="bka-gal"><button type="button" class="bka-s bka-new" onclick="bksMk()"><span class="bka-th">'+ic('plus')+'</span><b>Nouveau style</b><small>À partir du PDF ou d’une photo de ton livre, ou de zéro</small></button>'+bksMine().map(function(s){ return one(s,true); }).join('')+'</div>'+
     gs.map(function(g){ return '<h4 class="bka-h">'+g+'</h4><div class="bka-gal">'+BK_STYLES.filter(function(s){ return s.g===g; }).map(function(s){ return one(s); }).join('')+'</div>'; }).join('');
 }
@@ -186,7 +186,7 @@ function bksPal(ink,beige,acc){ return {ink:ink,beige:beige,acc:acc,alt:bksMix(b
 var BKM2=null;
 function bksMk(k){
   var b=bkGet(), base=k?bksMine().find(function(s){ return s.k===k; }):bksDef(b), p=base.pal||bksStyle({style:base.k}).pal;
-  BKM2=JSON.parse(JSON.stringify(Object.assign({band:'none',head:'plain',cover:'full'},base,{k:k||'',n:k?base.n:'Mon style',d:'Créé par moi',cover:base.cover==='rules'?'frame':base.cover,pal:{ink:p.ink,beige:p.beige,alt:p.alt,sep:p.sep,acc:p.acc||p.ink}}))); delete BKM2.g;
+  BKM2=JSON.parse(JSON.stringify(Object.assign({band:'none',head:'plain',cover:'full'},base,{k:k||'',n:k?base.n:'Mon style',d:'Créé par moi',cover:base.cover==='rules'?'frame':base.cover,pal:{ink:p.ink,beige:p.beige,alt:p.alt,sep:p.sep,acc:p.acc||p.ink}}))); delete BKM2.g; if(p.bleu) BKM2.pal.bleu=p.bleu; if(p.ht&&BKM2.page) BKM2.pal.ht=p.ht; if(BKD_CV[BKM2.cover]) BKM2.cv0=BKM2.cover;
   var ov=document.getElementById('m-bksty'); if(!ov){ ov=document.createElement('div'); ov.className='ov'; ov.id='m-bksty'; document.body.appendChild(ov); }
   ov.innerHTML='<div class="modal bka-mk" role="dialog" aria-modal="true" aria-labelledby="bka-mt"><div class="m-grip"></div><div class="m-hdr"><h3 id="bka-mt">'+(k?'Modifier le style':'Nouveau style')+'</h3><button type="button" class="m-x" onclick="closeMod(\'m-bksty\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="bka-mb"></div><div class="m-foot">'+(k?'<button type="button" class="btn btn-ghost" onclick="bksMkDel()">'+ic('trash')+' Supprimer</button>':'<button type="button" class="btn btn-ghost" onclick="closeMod(\'m-bksty\')">Annuler</button>')+'<button type="button" class="btn btn-gold btn-full" onclick="bksMkSave()">'+ic('check')+' Enregistrer et utiliser</button></div></div>';
   bksMkPaint(); openMod('m-bksty');
@@ -197,10 +197,10 @@ function bksMkPaint(msg){
   function col(k,l){ return '<label class="bka-co"><input type="color" value="'+bksHexOf(s.pal[k]).toLowerCase()+'" oninput="bksMkCol(\''+k+'\',this.value)"><span>'+l+'</span></label>'; }
   e.innerHTML='<button type="button" class="bka-im" onclick="document.getElementById(\'bka-mf\').click()">'+ic('upload')+'<span><b>Partir de mon livre</b><small>Choisis son PDF ou une photo d’une page : l’appli reprend ses couleurs et sa mise en page</small></span></button><input type="file" id="bka-mf" accept="application/pdf,image/*" style="display:none" onchange="bksMkFile(this)">'+(msg?'<div class="bka-hint" role="status">'+esc(msg)+'</div>':'')+
     '<div class="bka-mg"><div class="bka-mp">'+bksThumb(s)+'</div><div><label class="bka-f"><span class="re-lb">Nom du style</span><input class="fi" id="bka-mn" value="'+esc(s.n)+'" maxlength="30" oninput="BKM2.n=this.value"></label><div class="bka-cs">'+col('ink','Principale')+col('beige','Fond')+col('acc','Accent')+'</div></div></div>'+
-    seg('band','Bandeau',[['none','Aucun'],['top','En haut'],['side','Sur le côté']])+seg('head','Titre des fiches',[['plain','Avec un filet'],['bar','Dans un bloc']])+seg('tf','Police des titres',[['','Moderne'],['times','Classique']])+seg('cover','Couverture',[['full','Pleine'],['panel','Photo'],['frame','Cadre']])+
-    seg('motif','Motif',[['cercles','Cercles'],['epis','Épis'],['vichy','Carreaux'],['damier','Damier'],['grille','Quadrillé'],['diag','Grignes']])+seg('photo','Photo des fiches',[['s','Petite'],['b','Grande']])+seg('info','Informations de la recette',[['','En une ligne'],['row','En cases']]);
+    (s.tbl?seg('tbl','Tableau des ingrédients',[['axe','Autour d’un axe'],['filets','Filets fins'],['panneau','Panneau'],['grille','Quadrillé'],['liste','Liste centrée'],['cahier','Cahier']])+seg('foot','Décor des pages',[['simple','Simple'],['bande','Sur le côté'],['haut','Numéro en haut'],['ruban','Ruban'],['etoiles','Étoiles'],['cahier','Cahier']]).replace(/BKM2\.foot='(\w+)';bksMkPaint\(\)/g,"bkdFoot('$1')")+seg('al','Titre des fiches',[['l','À gauche'],['c','Au centre']]):seg('band','Bandeau',[['none','Aucun'],['top','En haut'],['side','Sur le côté']])+seg('head','Titre des fiches',[['plain','Avec un filet'],['bar','Dans un bloc']]))+seg('tf','Police des titres',BKD_TF)+seg('cover','Couverture',(BKM2.cv0?[[BKM2.cv0,'Dessinée']]:[]).concat([['full','Pleine'],['panel','Photo'],['frame','Cadre']]))+
+    seg('motif','Motif',[['cercles','Cercles'],['epis','Épis'],['vichy','Carreaux'],['damier','Damier'],['grille','Quadrillé'],['diag','Grignes'],['croissant','Croissants'],['croute','Croûte'],['feuillete','Feuilletage'],['rosace','Rosace'],['galettes','Galettes'],['tissage','Tissage'],['etoiles','Étoiles'],['lune','Lune']])+seg('photo','Photo des fiches',[['s','Petite'],['b','Grande']])+seg('info','Informations de la recette',[['','En une ligne'],['row',s.tbl?'Mise en avant':'En cases']]);
 }
-function bksMkCol(k,v){ BKM2.pal=bksPal.apply(null,['ink','beige','acc'].map(function(x){ return x===k?bkHex(v):BKM2.pal[x]; })); var t=document.querySelector('#bka-mb .bka-mp'); if(t) t.innerHTML=bksThumb(BKM2); }
+function bksMkCol(k,v){ var o=BKM2.pal; BKM2.pal=bksPal.apply(null,['ink','beige','acc'].map(function(x){ return x===k?bkHex(v):BKM2.pal[x]; })); if(o.bleu) BKM2.pal.bleu=o.bleu; if(BKM2.page){ BKM2.pal.ht=BKM2.page; BKM2.pal.alt=bksMix(BKM2.pal.beige,BKM2.page,.5); BKM2.pal.sep=bksMix(BKM2.pal.beige,[255,255,255],.24); } var t=document.querySelector('#bka-mb .bka-mp'); if(t) t.innerHTML=bksThumb(BKM2); }
 function bksMkSave(){
   var s=BKM2; s.n=(s.n||'').trim()||'Mon style'; if(!s.tf) delete s.tf; if(!s.info) delete s.info; if(s.photo!=='b') delete s.photo; if(!s.k) s.k='my:'+uid();
   var a=bksMine(), i=a.findIndex(function(x){ return x.k===s.k; }); if(i>=0) a[i]=s; else a.unshift(s); bksMinePut(a); closeMod('m-bksty'); bksPick(s.k); toast('Style « '+s.n+' » enregistré','ok');
@@ -209,7 +209,7 @@ function bksMkDel(){ var k=BKM2.k, old=bksMine(), n=BKM2.n; bksMinePut(old.filte
 // ── lire les couleurs et la mise en page d'un livre existant (tout reste sur l'appareil) ──
 function bksMkFile(inp){
   var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; bksMkPaint('Lecture de « '+f.name+' »…');
-  bksReadDoc(f).then(function(r){ var s=BKM2; if(!s) return; Object.assign(s,r); if(!s.k){ var n=f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,30); if(n) s.n=n; } bksMkPaint('Couleurs et mise en page reprises. Ajuste ce que tu veux, puis enregistre.'); },function(e){ if(window.console) console.warn(e); bksMkPaint('Ce fichier n’a pas pu être lu. Essaie avec une photo bien droite d’une page.'); });
+  bksReadDoc(f).then(function(r){ var s=BKM2; if(!s) return; ['tbl','foot','al','up','ttl','ts','pas','page','palL','sec','cv0','info'].forEach(function(k){ delete s[k]; }); Object.assign(s,r); if(!s.k){ var n=f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,30); if(n) s.n=n; } bksMkPaint('Couleurs et mise en page reprises. Ajuste ce que tu veux, puis enregistre.'); },function(e){ if(window.console) console.warn(e); bksMkPaint('Ce fichier n’a pas pu être lu. Essaie avec une photo bien droite d’une page.'); });
 }
 function bksReadDoc(f){
   var pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);

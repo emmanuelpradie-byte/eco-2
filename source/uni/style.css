@@ -2828,7 +2828,7 @@ html.lay-mob .tb-inst{display:none}
 .bka-s.on{border-color:var(--i);box-shadow:inset 0 0 0 1px var(--i)}.bka-s b{display:block;font-size:13px;margin-top:8px}.bka-s small{display:block;font-size:11.5px;color:var(--i3);line-height:1.35;margin-top:1px}
 .bka-th{position:relative;display:block;height:92px;border-radius:7px;background:#fff;border:1px solid #ddd;overflow:hidden;padding:14px 10px 0}
 .bka-th i{display:block;height:6px;margin-bottom:3px;background:var(--l);border-radius:1px}.bka-th i:nth-child(even){background:var(--b)}.bka-th i.h{background:var(--k);height:8px}
-.bka-th i.t{height:auto;background:none;color:var(--k);font:700 13px/1.1 Poppins,sans-serif;border-bottom:1.5px solid var(--k);padding-bottom:4px;margin-bottom:7px}.bka-th.tf i.t{font-family:Georgia,'Times New Roman',serif;font-size:14px}
+.bka-th i.t{height:auto;background:none;color:var(--k);font:700 13px/1.1 var(--f,Poppins),Poppins,sans-serif;border-bottom:1.5px solid var(--k);padding-bottom:4px;margin-bottom:7px}.bka-th.tf i.t{font-family:Georgia,'Times New Roman',serif;font-size:14px}
 .bka-th i.p{display:none}.bka-th.ph i.p{display:block;position:absolute;right:8px;top:9px;width:38px;height:28px;background:var(--b);border:1px solid var(--a);border-radius:2px;margin:0}
 .bka-th.b-side{padding-right:24px}.bka-th.b-side:after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:var(--b)}
 .bka-th.b-top:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--k);border-bottom:2px solid var(--a)}
@@ -2872,3 +2872,5 @@ html.lay-mob .tb-inst{display:none}
 .bka-mk .bka-seg{flex-wrap:wrap}.bka-mk .bka-seg button{flex:1 0 auto}
 @media(max-width:560px){.bka-mg{grid-template-columns:110px 1fr}}
 @media(pointer:coarse){.bka-hs .h-in{font-size:16px!important;min-height:36px;min-width:110px}.bka-tl input{font-size:16px;height:38px;width:68px}}
+.bka-th.im{height:auto;aspect-ratio:1.414;padding:0}.bka-th.im img{display:block;width:100%;height:100%;object-fit:cover}
+.bka-s{display:flex;flex-direction:column;justify-content:flex-start}.bka-s .bka-th{width:100%;box-sizing:border-box}
