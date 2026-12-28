@@ -165,7 +165,7 @@ function gfLoser(kind,d){ // la version écartée n'est jamais perdue
   var c=JSON.parse(JSON.stringify(d)); c.id=uid(); c.name=(c.name||'Bon')+' (autre appareil)'; delete c.shared; delete c.shareFolder; orders.unshift(c); clStoreKind('ord'); _clDirty.ord=1;
 }
 function gfTell(l){ if(!l.length) return; var r=l.filter(function(x){ return x.k==='rec'; }), n=l[0].n;
-  setTimeout(function(){ gfAsk({title:l.length>1?l.length+' éléments modifiés sur deux appareils':'Modifié sur deux appareils',html:gfNames(l.map(function(x){ return {name:x.n}; }))+'<p>La version la plus récente est gardée. '+(r.length?'L’autre est dans l’<b>Historique</b> de la recette, en bas à droite de sa fiche.':'')+(r.length<l.length?' Pour un bon, l’autre version est gardée à part, avec « (autre appareil) » dans son nom.':'')+'</p>',btn:[{t:'D’accord',c:'btn-gold'}]}); },600); }
+  setTimeout(function(){ gfAsk({title:l.length>1?l.length+' éléments modifiés sur deux appareils':'Modifié sur deux appareils',html:gfNames(l.map(function(x){ return {name:x.n}; }))+'<p>La version la plus récente est gardée. '+(r.length?'Pour revoir l’autre : ouvre la recette pour la modifier, carte <b>Historique</b>.':'')+(r.length<l.length?' Pour un bon, l’autre version est gardée à part, avec « (autre appareil) » dans son nom.':'')+'</p>',btn:[{t:'D’accord',c:'btn-gold'}]}); },600); }
 function gfConflicts(){
   var st=CLOUD.st, q=st.queue, by={}, told=[]; st.cv=st.cv||{};
   Object.keys(q).forEach(function(k){ var e=q[k]; if(GF_K[e.kind]&&!e.del&&st.shadow[k]) (by[e.kind]=by[e.kind]||[]).push(String(e.id)); });

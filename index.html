@@ -2844,7 +2844,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="7645a29095";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="af934d1726";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -17211,7 +17211,7 @@ function gfLoser(kind,d){ // la version écartée n'est jamais perdue
   var c=JSON.parse(JSON.stringify(d)); c.id=uid(); c.name=(c.name||'Bon')+' (autre appareil)'; delete c.shared; delete c.shareFolder; orders.unshift(c); clStoreKind('ord'); _clDirty.ord=1;
 }
 function gfTell(l){ if(!l.length) return; var r=l.filter(function(x){ return x.k==='rec'; }), n=l[0].n;
-  setTimeout(function(){ gfAsk({title:l.length>1?l.length+' éléments modifiés sur deux appareils':'Modifié sur deux appareils',html:gfNames(l.map(function(x){ return {name:x.n}; }))+'<p>La version la plus récente est gardée. '+(r.length?'L’autre est dans l’<b>Historique</b> de la recette, en bas à droite de sa fiche.':'')+(r.length<l.length?' Pour un bon, l’autre version est gardée à part, avec « (autre appareil) » dans son nom.':'')+'</p>',btn:[{t:'D’accord',c:'btn-gold'}]}); },600); }
+  setTimeout(function(){ gfAsk({title:l.length>1?l.length+' éléments modifiés sur deux appareils':'Modifié sur deux appareils',html:gfNames(l.map(function(x){ return {name:x.n}; }))+'<p>La version la plus récente est gardée. '+(r.length?'Pour revoir l’autre : ouvre la recette pour la modifier, carte <b>Historique</b>.':'')+(r.length<l.length?' Pour un bon, l’autre version est gardée à part, avec « (autre appareil) » dans son nom.':'')+'</p>',btn:[{t:'D’accord',c:'btn-gold'}]}); },600); }
 function gfConflicts(){
   var st=CLOUD.st, q=st.queue, by={}, told=[]; st.cv=st.cv||{};
   Object.keys(q).forEach(function(k){ var e=q[k]; if(GF_K[e.kind]&&!e.del&&st.shadow[k]) (by[e.kind]=by[e.kind]||[]).push(String(e.id)); });
