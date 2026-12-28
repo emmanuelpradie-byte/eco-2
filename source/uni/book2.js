@@ -201,7 +201,7 @@ function bk2DayItems(b,dayId,order){
 function bk2BonsDays(){
   var b=bkGet(), days=bkDays(b), made=[];
   days.forEach(function(d){
-    var list=bkWith(b,function(){ return bk2DayItems(b,d.id).map(function(x){ return {id:x.id,m:bksMult(x)}; }); }); if(!list.length) return;
+    var list=bkWith(b,function(){ return bk2DayItems(b,d.id).map(function(x){ return {id:x.id,m:bksMult(x,b)}; }); }); if(!list.length) return;
     var o=mkOrder(); o.name='Bon – '+((b.title||'').trim()||'Livre')+' – '+d.name;
     try{ bkWith(b,function(){ return ecoAddRecipes(o,list); }); }catch(e){ if(window.console) console.error(e); return; }
     o.fromBook={id:b.id,title:(b.title||'').trim(),day:d.name};
@@ -218,6 +218,7 @@ function bk2BonsDays(){
 function bk2Wrap(X,txt,w){ return X.doc.splitTextToSize(String(txt||''),w); }
 function bk2DrawChap(X,id,lay){
   var b=X.b, chs=bkChaps(b), i=chs.findIndex(function(c){ return c.id===id; }), c=chs[i]; if(!c) return;
+  if(BK_ST&&BK_ST.k){ bksSection(X,i+1,c.name,lay.filter(function(e){ return e.k==='rec'&&bkGroupOf(b,e.id)===id; }).map(function(e){ return bkR(e.id); }).filter(Boolean)); return; }
   var doc=X.doc, F=X.F; X.chrome(c.name.toUpperCase().slice(0,28),0);
   var y=X.PH/2-120;
   doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',X.GREY); doc.text('PARTIE '+(i+1),X.cx,y,{align:'center',charSpace:2}); y+=40;
@@ -256,7 +257,7 @@ function bk2DrawPlan(X,items){
     if(!g.items.length) return;
     room(60); var PH0=bonPal(); X.rgb('setFillColor',PH0.hf||X.INK); doc.rect(X.L,y,W,22,'F'); doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',PH0.ht||[255,255,255]); doc.text(g.name.toUpperCase(),X.L+10,y+15); y+=34;
     g.items.forEach(function(x,i){
-      var r=bkR(x.id); if(!r) return; var m=bksMult(x), pt=bksPcsTxt(x), w=(typeof recWeight==='function'?recWeight(r.id):0)*m;
+      var r=bkR(x.id); if(!r) return; var m=bksMult(x,b), pt=bksPcsTxt(x), w=(typeof recWeight==='function'?recWeight(r.id):0)*m;
       var subs=(r.items||[]).filter(function(it){ return it.type!=='ingredient'; }).map(function(it){ var sr=recipes.find(function(z){ return z.id===it.refId; }); if(!sr) return ''; var kg=recWeight(sr.id)*(Number(it.qty)||0)*m; return sr.name+(kg>0?' '+fQtyNice(kg):''); }).filter(Boolean);
       room(subs.length?34:20);
       doc.setFont(F,'bold'); doc.setFontSize(10.5); X.rgb('setTextColor',X.INK); doc.text((i+1)+'.  '+r.name,X.L+6,y);
@@ -318,7 +319,7 @@ function bk2DrawIndex(X,data,first,pageOf,num){
 
 // ── 8. contrôle avant le PDF ──
 function bk2Check(b){
-  var out=[], np=bkFm(b)==='atelier';
+  var out=[], np=bkFm(b)==='atelier'||!bksShow(b,'cost');
   try{ bkWith(b,function(){
     var items=bkExpand(b,bkSorted(b)), auto=Object.assign({},BK_AUTO);
     items.forEach(function(x){

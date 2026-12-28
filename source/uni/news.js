@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28g',date:'28 décembre 2026',items:[
+    ['edit','Modifie directement dans l’aperçu du livre','Touche un titre, une quantité ou un procédé sur la page pour le changer. Seul ce livre est modifié, tes recettes restent intactes et tu peux revenir à l’origine.'],
+    ['list','Contenu du livre plus complet','Pâte arrondie aux 10 g ou 100 g, hydratation et pourcentages du boulanger, une colonne par recette pour les préparations communes, pages intercalaires, page « Commande » au début et bon d’économat à la fin.'],
+    ['sparkle','12 styles, et les tiens','Moisson, Bistrot, Plan de travail et Vitrine arrivent. Avec « Nouveau style », l’appli reprend les couleurs et la mise en page de ton propre livre à partir de son PDF ou d’une photo.']
+  ]},
   {id:'2026-12-28f',date:'28 décembre 2026',items:[
     ['book','Le livre se construit sous tes yeux','La création de livre se fait en cinq étapes : Recettes, Contenu, Style, Couverture, Finir. Les vraies pages s’affichent à côté et se mettent à jour toutes seules. Touche une page pour la modifier.'],
     ['sparkle','8 styles de livre','Fournil, Moulin, Ardoise, Marché, Agrumes, Épure, Concours ou ton thème. Impression en couleur, claire (moins d’encre) ou en noir et blanc.'],

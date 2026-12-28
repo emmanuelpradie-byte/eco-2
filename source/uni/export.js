@@ -297,6 +297,8 @@ function exAlg(f){ var a=f.allergens; if(!a) return []; var k=a.keys||[], u=a.un
 // subs : fiches de sous-recettes présentes dans le même document {id:1}
 function exFicheBlocks(f,np,subs){
   var bl=[{page:'FICHE TECHNIQUE'},{title:f.name,sub:f.subt||ficheSubtitle(f),img:f.image}], rows=[], m=f.sections[0]||{};
+  if(f.cols&&f.cols.length){ var T=exColsRows(f,np); bl.push({table:{fiche:true,head:T.head,w:T.head.map(function(_,i){ return i?56/(T.head.length-1):44; }),right:T.head.slice(1).map(function(_,i){ return i+1; }),bold:[T.b],rows:T.rows.map(function(c){ return {cells:c}; }),foot:T.foot}}); }
+  else {
   f.sections.forEach(function(s,si){
     // comme le PDF : le nom et le poids ne sont pas répétés en haut, le total est en bas
     if(si>0){ var bt='Sous-recette : '+s.title, bw=s.weight>0?fQtyNice(s.weight):'Q.S.'; rows.push({band:true,cells:np?[bt,bw]:[bt,'','',bw]}); }
@@ -304,16 +306,18 @@ function exFicheBlocks(f,np,subs){
   });
   bl.push({table:{fiche:true,head:np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[43,17.3,19.7,20],right:np?[1]:[1,3],bold:np?[1]:[1,3],rows:rows,
     foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fEur(f.cost!=null?f.cost:m.cost)]}});
+  }
   if(!np) bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',i:true,c:'8C8C8C',sz:15});
-  var al=exAlg(f); if(al.length){ bl.push({h:2,t:'Allergènes'}); al.forEach(function(l){ bl.push({p:l.t,b:l.b,i:l.i,c:l.i?'8C8C8C':'',sz:l.i?17:18,tight:true}); }); }
+  var al=f.noAlg?[]:exAlg(f); if(al.length){ bl.push({h:2,t:'Allergènes'}); al.forEach(function(l){ bl.push({p:l.t,b:l.b,i:l.i,c:l.i?'8C8C8C':'',sz:l.i?17:18,tight:true}); }); }
   if(f.process&&f.process.length){ bl.push({h:2,t:'Procédé'}); f.process.forEach(function(p){ if(f.process.length>1) bl.push({p:p.title,b:true}); exProcText(p).split(/\n+/).forEach(function(l){ if(l.trim()) bl.push({p:l.trim(),c:'3B3536',sz:18,tight:true}); }); }); }
   return bl;
 }
 // « 3,9 kg » → nombre 3,9 au format « kg » : même affichage que le PDF, et Excel peut calculer avec
 function exNum(t,st){ var m=/^(-?\d[\d\s\u00a0\u202f]*(?:,\d+)?)\s*(\D.*)?$/.exec(String(t||'').trim()); if(!m) return {v:t,s:st}; var n=m[1].replace(/[\s\u00a0\u202f]/g,''), d=(n.split(',')[1]||'').length; return {v:Number(n.replace(',','.')),s:st,nf:'#,##0'+(d?'.'+'0'.repeat(d):'')+(m[2]?'" '+m[2].trim().replace(/"/g,'')+'"':'')}; }
-function exFicheCols(f,np){ return np?(f.bp?[60,20,10]:[68,22]):f.bp?[37,14,17,13,9]:[40,15,19,16]; }
+function exFicheCols(f,np){ return f.cols&&f.cols.length?[40].concat(exColsRows(f,np).head.slice(1).map(function(){ return 16; })):np?(f.bp?[60,20,10]:[68,22]):f.bp?[37,14,17,13,9]:[40,15,19,16]; }
 function exFicheRows(f,np,subs){
-  var rows=[[{v:f.name,s:'h'}],[{v:f.subt||ficheSubtitle(f),s:'sub'}],[]], hd=np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'], m=f.sections[0]||{}, bp=!!f.bp;
+  if(f.cols&&f.cols.length) return exColsSheet(f,np);
+  var rows=[[{v:f.name,s:'h'}],[{v:f.subt||ficheSubtitle(f),s:'sub'}],[]], hd=np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'], m=f.sections[0]||{}, bp=!!f.bp&&(m.rows||[]).some(function(r){ return r.pct; });
   if(bp) hd.push('% farine');
   rows.push({f:'ink',r:hd.map(function(t,i){ return {v:t,s:i===0||i===2&&!np?'b':'br'}; })});
   f.sections.forEach(function(s,si){
@@ -324,7 +328,7 @@ function exFicheRows(f,np,subs){
   });
   var t=[{v:'TOTAL',s:'b'},exNum(fQtyNice(m.weight),'br')]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); if(bp) t.push(''); rows.push({f:'ink',r:t});
   if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',s:'sub'}]);
-  var al=exAlg(f); if(al.length){ rows.push([],[{v:'Allergènes',s:'h2'}]); al.forEach(function(l){ rows.push([{v:l.t,s:l.i?'sub':l.b?'b':''}]); }); }
+  var al=f.noAlg?[]:exAlg(f); if(al.length){ rows.push([],[{v:'Allergènes',s:'h2'}]); al.forEach(function(l){ rows.push([{v:l.t,s:l.i?'sub':l.b?'b':''}]); }); }
   if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'h2'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }
   rows.band='FICHE TECHNIQUE';
   return rows;
@@ -343,11 +347,14 @@ function exBook(id,fmt){
   var b=bkAll().find(function(x){ return x.id===id; }); if(!b){ toast('Livre introuvable','err'); return; }
   if(fmt==='pdf'){ var keep=BK.cur; BK.cur=id; try{ bookBuild(); } finally { BK.cur=keep; } return; }
   b=bkNorm(b); var items=bkSorted(b); if(!items.length){ toast('Ce livre ne contient aucune recette','err'); return; }
-  var np=bkFm(b)==='atelier', w=window.FICHE_NOPRICE, fiches;
+  var np=bkFm(b)==='atelier'||!bksShow(b,'cost'), w=window.FICHE_NOPRICE, fiches;
   window.FICHE_NOPRICE=np;
   var plan=[];   // pages dans l'ordre du livre : intercalaires, textes, fiches
   try{ fiches=bkWith(b,function(){ var all=bkExpand(b,items), byId={}; all.forEach(function(x){ byId[x.id]=x; }); var lay=bkLayout(b,all), out=[];
       lay.forEach(function(e){ if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(r&&it){ var f=bkFiche(b,r,it); f.subt=ficheSubtitle(f); out.push(f); plan.push({f:f}); } }
+        else if(e.k==='fam') plan.push({chap:e.id});
+        else if(e.k==='cmd') plan.push({grid:bksCmdRows(b,lay)});
+        else if(e.k==='bon') plan.push({grid:bksBonRows(b)});
         else if(e.k==='chap'){ var c=(b.chapters||[]).find(function(x){ return x.id===e.id; }); if(c) plan.push({chap:c.name}); }
         else if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(t) plan.push({text:t}); }
         else if(e.k==='index'&&typeof bk2Ext==='function'){ var ix=bk2Ext(b,lay,all).index; if(ix) plan.push({index:ix.lines}); } });
@@ -363,6 +370,7 @@ function exBook(id,fmt){
       var sh=[{name:'Sommaire',cols:[48,26,16],rows:srows}];
       fiches.forEach(function(f){ sh.push({name:f.name,cols:exFicheCols(f,np),rows:exFicheRows(f,np,ids)}); });
       plan.forEach(function(x){ if(!x.index) return; var rr=[[{v:'Index',s:'h'}]]; rr.band='INDEX'; bk2IdxGroups(x.index).forEach(function(g){ rr.push([],[{v:g.h,s:'hd'}],{f:'ink',r:[{v:g.col,s:'b'},{v:'Recettes',s:'b'}]}); g.rows.forEach(function(l,k){ rr.push({f:k%2?'alt':'',r:[l[0],l[1]||'—']}); }); }); sh.push({name:'Index',cols:[31,59],rows:rr}); });
+      plan.forEach(function(x){ if(!x.grid) return; var G=x.grid, rr=[[{v:G.title,s:'h'}]].concat(G.info?[[{v:G.info,s:'sub'}]]:[],[[]],[{f:'ink',r:G.head.map(function(h,i){ return {v:h,s:i?'br':'b'}; })}],G.rows.map(function(r,i){ return {f:i%2?'alt':'',r:r.map(function(c,j){ return j?Object.assign(exNum(c,'r')):c; })}; }),[{f:'ink',r:G.foot.map(function(h,i){ return i?exNum(h,'br'):{v:h,s:'b'}; })}]); rr.band=G.title.toUpperCase(); sh.push({name:G.title,cols:[40].concat(G.head.slice(1).map(function(){ return 22; })),rows:rr}); });
       exSave(exXlsx(sh),base+'.xlsx',EX_MIME.xlsx);
     } else {
       var shop=''; try{ shop=b.cover&&b.cover.shop?(loadProfile().shop||'').trim():''; }catch(e){}
@@ -374,6 +382,7 @@ function exBook(id,fmt){
       plan.forEach(function(x){
         if(x.f) bl=bl.concat(exFicheBlocks(x.f,np,ids));
         else if(x.chap){ chn++; bl.push({page:''},{space:4200},{p:'PARTIE '+chn,b:true,c:'8C8C8C',center:true,sz:20},{p:x.chap,b:true,sz:60,center:true}); }
+        else if(x.grid){ var G=x.grid; bl.push({page:G.title.toUpperCase()},{h:1,t:G.title}); if(G.info) bl.push({p:G.info}); bl.push({table:{fiche:true,head:G.head,w:G.head.map(function(_,i){ return i?56/(G.head.length-1):44; }),right:G.head.slice(1).map(function(_,i){ return i+1; }),bold:[0],rows:G.rows.map(function(c){ return {cells:c}; }),foot:G.foot}}); }
         else if(x.index){ bl.push({page:'INDEX'},{h:1,t:'Index'}); bk2IdxGroups(x.index).forEach(function(g){ bl.push({hd:g.h},{table:{head:[g.col,'Recettes'],w:[34,66],rows:g.rows.map(function(l){ return [l[0],l[1]||'—']; })}}); }); }
         else if(x.text){ bl.push({page:''},{h:1,t:x.text.title||'Texte'}); String(x.text.body||'').replace(/\r/g,'').split(/\n{2,}/).forEach(function(par){ var ls=par.split('\n'); while(ls.length&&/^##\s+/.test(ls[0])){ bl.push({h:2,t:ls.shift().replace(/^##\s+/,'')}); } if(ls.join('').trim()) bl.push({p:ls.join('\n')}); }); } });
       exSave(exDocx(bl,title),base+'.docx',EX_MIME.docx);

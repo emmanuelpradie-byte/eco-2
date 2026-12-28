@@ -70,7 +70,8 @@ with sync_playwright() as p:
         if vp['width']==390: page.screenshot(path='/home/claude/shot_livre_390.png')
         else: page.screenshot(path='/home/claude/shot_livre.png')
         # ── 4. suppressions : le bon et le livre gardent tout ──
-        page.evaluate("askDel('ing','e1','Sel fin')"); page.wait_for_timeout(200)
+        page.evaluate("recipes.forEach(r=>{r.items=r.items.filter(i=>i.refId!=='e1'&&i.refId!=='r3')});persist()")   # encore utilisé : l'appli demande un remplaçant (e2e_gardefou)
+        page.evaluate("askDel('ing','e1','Sel fin')"); page.wait_for_timeout(300)
         page.evaluate("askDel('recipe','r3','Brioche')"); page.wait_for_timeout(200)
         ok(page.evaluate("!ingredients.some(i=>i.id==='e1') && !recipes.some(r=>r.id==='r3')"), 'suppression : retirés du catalogue et des recettes')
         page.evaluate("openEditBon(orders[0].id)"); page.wait_for_timeout(300)

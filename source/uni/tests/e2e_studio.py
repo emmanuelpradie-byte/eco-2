@@ -27,7 +27,7 @@ with sync_playwright() as p:
         ok(len(t)==4 and 'Sommaire' not in f and 'Procédé' not in f and 'Allergènes' not in f,'sommaire, procédé et allergènes retirés'); pg.click("#bka-cnt label:has-text('Sommaire')"); pg.click("#bka-cnt label:has-text('Procédé')"); pg.click("#bka-cnt label:has-text('Allergènes')"); f=' '.join(pg.evaluate(TXT)); ok('Sommaire' in f and 'Procédé' in f and 'Allergènes' in f,'remis')
         pg.evaluate("(()=>{var x=bkGet();x.layout=bkWith(x,()=>bkLayout(x,bkExpand(x,bkSorted(x))));x.layoutKnown=x.layout.map(bkKey);bkSave(x)})()"); pg.evaluate("bksSet('toc',false)"); a=len(pg.evaluate(TXT)); pg.evaluate("bksSet('toc',true)"); ok(a==4 and 'Sommaire' in pg.evaluate(TXT)[1],'sommaire remis à sa place même avec des pages organisées'); pg.evaluate("(()=>{var x=bkGet();delete x.layout;bkSave(x)})()")
         # styles
-        pg.click('.bka-st [data-s=sty]'); ok(pg.locator('#bka-sty .bka-s').count()==8,'8 styles')
+        pg.click('.bka-st [data-s=sty]'); ok(pg.locator('#bka-sty .bka-s').count()==13,'12 styles et « Nouveau style »')
         for k in pg.evaluate("BK_STYLES.map(s=>s.k)"):
             for pr in 'cln':
                 x=pg.evaluate("async([k,p])=>{var b=bkGet();b.style=k;b.print=p;bkSave(b);try{var r=await bkBuildBytes();return r.bytes.length}catch(e){return 'ERR '+e.message}}",[k,pr])
@@ -46,7 +46,7 @@ with sync_playwright() as p:
         # aperçu suit les changements, touche une page
         if mob: pg.click('#bk-t-prev')
         dl(pg); q=pg.evaluate(N); pg.evaluate("bksSet('toc',false)"); pg.wait_for_timeout(2500); ok(pg.evaluate(N)==q-1,'aperçu mis à jour tout seul'); pg.evaluate("bksSet('toc',true)"); pg.wait_for_timeout(2500)
-        pg.locator('#bka-pg .bka-1 button').first.click(); pg.wait_for_timeout(200); ok(pg.evaluate("BKS.step")=='cov' and pg.is_visible('#bk-cov'),'toucher la couverture : étape Couverture')
+        pg.locator('#bka-pg .bka-1 .bka-go').first.click(); pg.wait_for_timeout(200); ok(pg.evaluate("BKS.step")=='cov' and pg.is_visible('#bk-cov'),'toucher la couverture : étape Couverture')
         pg.evaluate("bksOpen(BKS.ranges.find(x=>BKS.lay[x.e].k==='rec').from)"); pg.wait_for_timeout(300); ok(pg.is_visible('#m-bkedit'),'toucher une fiche : la modifier'); pg.evaluate("closeMod('m-bkedit')")
         if not mob:
             w0=pg.evaluate("document.getElementById('bka-pv').offsetWidth"); pg.focus('#bka-dv'); [pg.keyboard.press('ArrowLeft') for _ in range(3)]; ok(pg.evaluate("document.getElementById('bka-pv').offsetWidth")>w0,'séparation déplacée au clavier'); bx=pg.locator('#bka-dv').bounding_box(); pg.mouse.move(bx['x']+6,bx['y']+300); pg.mouse.down(); pg.mouse.move(bx['x']+200,bx['y']+300,steps=5); pg.mouse.up(); ok(pg.evaluate("document.getElementById('bka-pv').offsetWidth")<w0,'et à la souris'); z=pg.evaluate("document.querySelector('.bka-1').offsetWidth"); pg.evaluate("document.getElementById('bka-z').value=60;bksZoom(60)"); pg.wait_for_timeout(400); ok(pg.evaluate("document.querySelector('.bka-1').offsetWidth")<z,'zoom')

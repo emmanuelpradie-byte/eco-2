@@ -851,9 +851,10 @@ function ficheDoPDF(f){
 function ficheDrawPDF(doc,F,f,first){
   {
     var S=BK_ST, SIDE=!S||S.band==='side', PW=595.28, PH=841.89, L=40, R=SIDE?513:555, BAND=539, BOTTOM=SIDE?792:788, D=R-513;
-    var X={name:44, qtyR:318+D, price:330+D, costR:507+D, sep1:325+D, sep2:418+D}, NP=!!window.FICHE_NOPRICE, TD=f.todo;
-    if(TD&&!NP){ X.qtyR-=66; X.todoR=X.price-7; X.price+=5; X.sep1+=5; X.sep0=X.qtyR+6; }
-    if(NP){ X.qtyR=TD?X.costR-96:X.costR; X.todoR=X.costR; }   // livre « atelier » : sans prix ni coûts
+    var X={name:44, qtyR:318+D, price:330+D, costR:507+D, sep1:325+D, sep2:418+D}, NP=!!window.FICHE_NOPRICE;
+    var CO=f.cols||[], BASE=!CO.length||!f.noBase, ROWI=!!(S&&S.info==='row'); if(CO.length>1) NP=true;
+    (function(){ var e=NP?X.costR:X.price-12, cw=NP?Math.min(88,250/Math.max(1,CO.length)):66; CO.slice().reverse().forEach(function(c){ c.x=e; e-=cw; }); X.qtyR=e; X.left=BASE?e:e+cw-Math.max(50,cw-8); X.see=NP?Math.min(330,(BASE?X.qtyR-52:X.left)-42):X.price; })();
+    function hit(t,x,y,w,h,o){ if(window.BK_HITS&&f.hid) BK_HITS.push(Object.assign({p:doc.getNumberOfPages(),t:t,id:f.hid,x:x,y:y,w:w,h:h},o||{})); }   // livre « atelier » : sans prix ni coûts
     var HF=bonPal().hf||bonPal().ink, HT=bonPal().ht||[255,255,255], INK=bonPal().ink, GREY=[140,140,140], LGREY=[150,150,150], BEIGE=bonPal().beige, ALT=bonPal().alt, SEP=bonPal().sep;
     if(!first) doc.addPage();
     var page=doc.getNumberOfPages(), y=0;
@@ -873,8 +874,8 @@ function ficheDrawPDF(doc,F,f,first){
     function header(){
       rgb('setFillColor',HF); doc.rect(L,y,R-L,19,'F');
       doc.setFont(F,'bold'); doc.setFontSize(8.5); rgb('setTextColor',HT);
-      doc.text('Ingrédients',X.name,y+12.5); doc.text(TD?'Base':'Quantité',X.qtyR,y+12.5,{align:'right'});
-      if(TD) doc.text('À réaliser',X.todoR,y+12.5,{align:'right'});
+      doc.text('Ingrédients',X.name,y+12.5); if(BASE) doc.text(CO.length?(f.baseH||'Base'):'Quantité',X.qtyR,y+12.5,{align:'right'});
+      if(CO.length>1) doc.setFontSize(7.5); CO.forEach(function(c){ var t=c.h; while(t.length>4&&doc.getTextWidth(t)>(CO.length>1?70:62)) t=t.slice(0,-2); doc.text(t===c.h?t:t.trim()+'…',c.x,y+12.5,{align:'right'}); }); doc.setFontSize(8.5);
       if(!NP){ doc.text('Prix unit. TTC',X.price,y+12.5); doc.text('Coût TTC',X.costR,y+12.5,{align:'right'}); }
       y+=19;
     }
@@ -893,15 +894,18 @@ function ficheDrawPDF(doc,F,f,first){
     var tl=doc.splitTextToSize(f.name, BIG?R-L-PWI-16:(f.image?R-L-56:R-L));
     if(BAR){ rgb('setFillColor',HF); doc.rect(0,0,PW,66+(Math.min(tl.length,2)-1)*26+16,'F'); }
     rgb('setTextColor',BAR?HT:INK);
-    doc.text(tl.slice(0,2), L, 66, {lineHeightFactor:1.1});
+    if(ROWI&&f.cat){ var cy=BAR?26:40; doc.setFont(F,'medium'); doc.setFontSize(8); rgb('setTextColor',BAR?HT:bonPal().acc); doc.text(f.cat.toUpperCase(),L,cy); bkTF(doc,F,'bold',f.name); doc.setFontSize(24); rgb('setTextColor',BAR?HT:INK); }
+    doc.text(tl.slice(0,2), L, 66, {lineHeightFactor:1.1}); hit('name',L,44,BIG?R-L-PWI-16:R-L-56,Math.min(tl.length,2)*26+4,{v:f.name});
     var ty=66+(Math.min(tl.length,2)-1)*26;
     if(BIG){ bksImg(doc,f.image,R-PWI,32,PWI,PHI); }
     else if(f.image){ try{ doc.addImage(f.image,/^data:image\/png/.test(f.image)?'PNG':'JPEG',R-46,30,46,46,undefined,'FAST'); }catch(e){} }
     if(!BAR){ rgb('setDrawColor',INK); doc.setLineWidth(1.5); doc.line(L,ty+16,BIG?R-PWI-16:R,ty+16); }
     doc.setFont(F,'italic'); doc.setFontSize(8.5); rgb('setTextColor',GREY);
     var sub=doc.splitTextToSize(ficheSubtitle(f), BIG?R-L-PWI-16:R-L);
-    doc.text(sub, L, ty+38, {lineHeightFactor:1.45});
-    y=ty+38+12.3*(sub.length-1)+8; if(BIG) y=Math.max(y,32+PHI+12);
+    if(!ROWI) doc.text(sub, L, ty+38, {lineHeightFactor:1.45});
+    y=ty+38+12.3*(sub.length-1)+8;
+    if(ROWI) y=bksInfoRow(doc,F,f,L,ty+28,BIG?R-PWI-16:R,NP)+12;
+    if(BIG) y=Math.max(y,32+PHI+12);
     header();
     f.sections.forEach(function(s,si){
       // la recette elle-même : pas de rappel du nom ni du poids, déjà en titre et dans TOTAL
@@ -910,20 +914,22 @@ function ficheDrawPDF(doc,F,f,first){
         doc.setFont(F,'bold'); doc.setFontSize(9.5);
         var qw=doc.getTextWidth(r.qty);
         doc.setFont(F,r.sub?'medium':'normal');
-        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,(NP&&r.sub&&window.FICHE_SUBREF?322:X.qtyR-qw-(r.pct?46:10))-X.name));
+        var nl=doc.splitTextToSize(r.name+(r.sub?' (sous-recette)':''), Math.max(80,(NP&&r.sub&&window.FICHE_SUBREF?X.see-8:(BASE?X.qtyR-qw:X.left)-(r.pct?46:10))-X.name));
         var rh=Math.max(16.7,6.5+nl.length*11);
         if(ensure(rh,true)&&si>0) band('Sous-recette : '+s.title+' (suite)');
         if(i%2===1){ rgb('setFillColor',ALT); doc.rect(L,y,R-L,rh,'F'); }
         rgb('setDrawColor',SEP); doc.setLineWidth(0.6);
-        if(TD&&X.sep0) doc.line(X.sep0,y+2,X.sep0,y+rh-2);
+        if(CO.length===1){ rgb('setFillColor',BEIGE); doc.rect(CO[0].x-59,y,62.5,rh,'F'); }
+        else if(CO.length) CO.forEach(function(c){ doc.line(c.x-Math.min(88,250/CO.length)+5,y+2,c.x-Math.min(88,250/CO.length)+5,y+rh-2); });
         if(!NP){ doc.line(X.sep1,y+2,X.sep1,y+rh-2); doc.line(X.sep2,y+2,X.sep2,y+rh-2); }
         var by=y+12;
         doc.setFontSize(9.5); rgb('setTextColor',INK);
         doc.text(nl, X.name, by, {lineHeightFactor:1.15});
         if(r.pct){ var lw=doc.getTextWidth(nl[nl.length-1]); doc.setFont(F,'normal'); doc.setFontSize(8); rgb('setTextColor',GREY); doc.text(r.pct, X.name+lw+6, by+(nl.length-1)*10.9); doc.setFontSize(9.5); rgb('setTextColor',INK); }
-        if(TD){ doc.setFont(F,'normal'); doc.text(r.qty, X.qtyR, by, {align:'right'}); doc.setFont(F,'bold'); doc.text(r.kg>0?fQtyNice(r.kg*TD.k):(/^Q/.test(r.qty)?'Q.S.':'—'), X.todoR, by, {align:'right'}); }
-        else { doc.setFont(F,'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'}); }
-        var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), NP?330:X.price, by, r.id);   // livre : « voir p. N »
+        if(BASE){ doc.setFont(F,CO.length?'normal':'bold'); doc.text(r.qty, X.qtyR, by, {align:'right'}); }
+        doc.setFont(F,'bold'); CO.forEach(function(c){ doc.text(r.kg>0?bksQty(r.kg*c.k,f.dec):(/^Q/.test(r.qty)?'Q.S.':'—'), c.x, by, {align:'right'}); });
+        if(si===0&&r.ix!=null&&BASE) hit('qty',X.qtyR-58,y,62,rh,{i:r.ix,v:r.qty});
+        var SREF=r.sub&&r.id&&window.FICHE_SUBREF; if(SREF) window.FICHE_SUBREF(doc.getNumberOfPages(), X.see, by, r.id);   // livre : « voir p. N »
         if(!NP){ doc.setFont(F,'normal'); doc.setFontSize(8.5); if(!SREF) doc.text(r.price, X.price, by);
           doc.setFont(F,'bold'); doc.text(r.noPrice?'—':fEur(r.cost), X.costR, by, {align:'right'}); }
         y+=rh;
@@ -932,8 +938,8 @@ function ficheDrawPDF(doc,F,f,first){
         ensure(21,true);
         rgb('setFillColor',HF); doc.rect(L,y,R-L,21,'F');
         doc.setFont(F,'bold'); doc.setFontSize(9.5); rgb('setTextColor',HT);
-        if(TD) doc.text(fQtyNice(TD.kg), X.todoR, y+14, {align:'right'});
-        doc.text('TOTAL', X.name, y+14); doc.text(fQtyNice(s.weight), X.qtyR, y+14, {align:'right'});
+        CO.forEach(function(c){ doc.text(bksQty(s.weight*c.k,f.dec), c.x, y+14, {align:'right'}); });
+        doc.text('TOTAL', X.name, y+14); if(BASE) doc.text(fQtyNice(s.weight), X.qtyR, y+14, {align:'right'});
         if(!NP) doc.text(fEur(s.cost), X.costR, y+14, {align:'right'});
         y+=21;
       } else if(!NP){
@@ -962,12 +968,13 @@ function ficheDrawPDF(doc,F,f,first){
     if(a.auto.length) para('Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.','italic',GREY,8.5);
     }
     if(f.process.length){
-      heading('Procédé');
+      heading('Procédé'); var P0=doc.getNumberOfPages(), Y0=y;
       f.process.forEach(function(pr){
         if(f.process.length>1){ ensure(22); y+=6; para(pr.title,'bold',INK,9.5); }
         if(pr.html&&typeof rtePdf==='function'){ y+=4; y=rtePdf(doc,F,pr.html,{L:L,R:R,y:y,ink:INK,size:9,brk:function(h,yy){ y=yy; ensure(h); return y; }}); }
         else String(pr.text).split(/\n+/).forEach(function(par){ if(par.trim()) para(par.trim(),'normal',[59,53,54],9); });
       });
+      if(doc.getNumberOfPages()===P0) hit('proc',L-6,Y0-2,R-L+12,y-Y0+12); else hit('proc',L-6,36,R-L+12,y-28);
     }
   }
 }

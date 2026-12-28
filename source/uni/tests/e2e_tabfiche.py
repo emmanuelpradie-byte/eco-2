@@ -46,7 +46,7 @@ with sync_playwright() as p:
         f=dl(pg,"exBook('%s','docx')"%bid,'b_%s.docx'%tag); d=docx.Document(f); t=[t for t in d.tables if t.rows[0].cells[1].text=='Recettes']; ok([x.rows[0].cells[0].text for x in t]==['Ingrédients','Allergènes'],'Word : index avec le même en-tête'); wi=[r.cells[1].text for r in t[0].rows]; ok(any('dont 8,75 kg pour la recette' in x.text for x in d.paragraphs),'Word : détail « dont … » comme le PDF')
         f=dl(pg,"exBook('%s','xlsx')"%bid,'b_%s.xlsx'%tag); wb=openpyxl.load_workbook(f); xi=[r[1].value for r in wb['Index'].iter_rows() if r[1].value]; ok(xi[:len(wi)]==wi,'Excel et Word : même index')
         n=[x for x in pdftext(topdf(f)) if x.strip()]; ok(len(n)==len(wb.sheetnames)==5,'Excel : une page par feuille, procédé très long compris (%d pages, %d feuilles)'%(len(n),len(wb.sheetnames)))
-        ok(all(ws.max_column<=4 for ws in wb.worksheets[1:-1]),'Excel atelier : deux colonnes, pas de colonnes vides')
+        ok(all(ws.max_column<=5 for ws in wb.worksheets[1:-1]),'Excel atelier : quantité et % farine, pas de colonnes vides')
         # gros index : plusieurs pages
         if not mob:
             pg.evaluate("(()=>{ for(var i=0;i<90;i++){ ingredients.push({id:'z'+i,name:'Ingrédient au nom assez long pour passer à la ligne '+i,cat:'Test',price:1,unit:'kg'}); recipes[recipes.length-1].items.push({id:'z'+i,type:'ingredient',refId:'z'+i,qty:10,unit:'g'}); } persist(); BK_CHK_OK=true; })()")
