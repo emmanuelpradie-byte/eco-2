@@ -4,7 +4,7 @@ var AI={files:null,stop:false,run:false,until:0,
   // per : pages par demande ; pick : modèles à garder parmi ceux que la clé propose
   P:{
     g:{n:'Gemini',l:'Google Gemini · gratuit (conseillé)',who:'Google',ph:'AQ.…',u:'https://aistudio.google.com/apikey',how:'Ouvrez Google AI Studio avec votre compte Google, puis « Créer une clé API ».',m:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'],per:3},
-    n:{n:'NVIDIA',l:'NVIDIA · gratuit',who:'NVIDIA',ph:'nvapi-…',u:'https://build.nvidia.com/settings/api-keys',how:'Connectez-vous à NVIDIA, puis « Generate API Key ».',note:'Offre d’essai : NVIDIA peut garder les pages envoyées pour améliorer ses services. La demande passe par votre espace en ligne, qui ne garde ni la clé ni les pages.',url:'',m:['nvidia/nemotron-3.5-super-vl-120b-a12b','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning','google/gemma-3-12b-it'],per:1,side:1600,q:.74},
+    n:{n:'NVIDIA',l:'NVIDIA · gratuit',who:'NVIDIA',ph:'nvapi-…',u:'https://build.nvidia.com/settings/api-keys',how:'Connectez-vous à NVIDIA, puis « Generate API Key ».',note:'Offre d’essai : NVIDIA peut garder les pages envoyées pour améliorer ses services. La demande passe par votre espace en ligne, qui ne garde ni la clé ni les pages.',url:'',m:['nvidia/nemotron-3.5-super-vl-120b-a12b'],per:1,side:1600,q:.74},
     r:{n:'OpenRouter',l:'OpenRouter · gratuit, 50 demandes par jour',who:'OpenRouter',ph:'sk-or-…',u:'https://openrouter.ai/keys',how:'Créez un compte OpenRouter, puis « Create Key ».',note:'Les modèles gratuits peuvent garder les pages envoyées.',url:'https://openrouter.ai/api/v1/',m:['nvidia/nemotron-3.5-super-vl:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'],per:3},
     c:{n:'Claude',l:'Claude · payant',who:'Anthropic',ph:'sk-ant-…',u:'https://platform.claude.com/settings/keys',how:'Ouvrez la console Claude, ajoutez un peu de crédit, puis « Create key ».',m:['claude-haiku-5-5'],per:3},
     o:{n:'OpenAI',l:'OpenAI (ChatGPT) · payant',who:'OpenAI',ph:'sk-…',u:'https://platform.openai.com/api-keys',how:'Ouvrez la console OpenAI, ajoutez un peu de crédit, puis « Create new secret key ». L’abonnement ChatGPT ne suffit pas.',url:'https://api.openai.com/v1/',m:['gpt-6-luna'],per:3},
@@ -26,6 +26,7 @@ function aiUse(p){ var d=new Date().toLocaleDateString('fr-CA'), u=aiOpt().use; 
 function aiFail(code,msg,x){ var e=new Error(msg); e.ai=code; for(var k in x||{}) e[k]=x[k]; return e; }
 function aiHttp(prov,st,body){
   var o=null; try{ o=JSON.parse(body); }catch(e){} var er=(o&&(o.error||(o[0]&&o[0].error)))||{}, m=String((typeof er==='string'?er:er.message)||(o&&(o.detail||o.message))||body||''), who=aiName(prov);
+  if(/safety screening/i.test(m)) return st===503?aiFail('down','NVIDIA n’accepte aucune image en ce moment : c’est une panne de leur côté, votre clé n’est pas en cause. En attendant, une clé Google Gemini (gratuite) fonctionne.'):aiFail('block',who+' a refusé cette image.');
   if(/relais: compte/.test(m)) return aiFail('key','Connectez-vous à votre compte Économat Pro pour utiliser une clé NVIDIA.');
   if(prov==='n'&&st===401&&/jwt/i.test(body)) return aiFail('key','Votre connexion a expiré : reconnectez-vous, puis réessayez.');
   if(prov!=='g'&&(st===402||/credit balance|billing|insufficient_quota|insufficient credits/i.test(body))) return aiFail('credit','Le compte '+who+' n’a pas de crédit : ajoutez-en sur le site de '+AI.P[prov].who+'.');
@@ -35,6 +36,7 @@ function aiHttp(prov,st,body){
   if(st===404||st===410||prov!=='g'&&st===400&&/model/i.test(m)&&/not (exist|found|support)|invalid model|image/i.test(m)) return aiFail('model','Aucun modèle de '+who+' ne peut lire les photos avec cette clé.');
   if(st===429){ var w=0; (er.details||[]).forEach(function(d){ if(d.retryDelay) w=parseFloat(d.retryDelay)||0; }); var day=/PerDay|per[- ]day|limit:\s*0\b/i.test(body);
     return aiFail(day?'quota':'rate','La limite '+(/[gnr]/.test(prov)?'gratuite ':'')+'de '+who+' est atteinte'+(day?' pour aujourd’hui.':' pour le moment.'),{wait:w}); }
+  if(st===504||st===546||st===524) return aiFail('slow',who+' met trop de temps à répondre.');
   if(st>=500) return aiFail('busy',who+' est surchargé pour le moment.');
   return aiFail('bad',who+' a refusé la demande ('+st+').');
 }
@@ -69,27 +71,28 @@ var AI_PROMPT='Tu relèves les recettes de boulangerie-pâtisserie de ces pages 
 
 // un appel : parts = [{t:texte}|{j:jpeg base64}] ; bare = sans options, si le modèle les refuse
 function aiCall(key,model,parts,bare,small){
-  var prov=aiProv(key), ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },small?30000:240000), url, h={'content-type':'application/json'}, b;
+  var prov=aiProv(key), ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },small?45000:240000), url, h={'content-type':'application/json'}, b;
   if(prov==='c'){ url=AI.URLC; h['x-api-key']=key; h['anthropic-version']='2023-06-01'; h['anthropic-dangerous-direct-browser-access']='true';
-    b={model:model,max_tokens:small?512:24000,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.j}}:{type:'text',text:p.t}; })}]};
+    b={model:model,max_tokens:small?2000:24000,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.j}}:{type:'text',text:p.t}; })}]};
     if(!bare) b.output_config=small?{effort:'low'}:{effort:'medium',format:{type:'json_schema',schema:AI_SCHEMA}};
   } else if(prov!=='g'){ url=prov==='n'?aiRelay():AI.P[prov].url+'chat/completions'; if(!url) return Promise.reject(aiFail('key','Connectez-vous à votre compte Économat Pro pour utiliser une clé NVIDIA.'));
     if(prov==='n'){ h.apikey=CLOUD.cfg.key; h.Authorization='Bearer '+CLOUD.sess.access_token; h['x-ia-key']=key; } else h.Authorization='Bearer '+key;
     if(prov==='r') h['X-Title']='Economat Pro';
     b={model:model,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+p.j}}:{type:'text',text:p.t}; })}]};
-    b[prov==='o'?'max_completion_tokens':'max_tokens']=small?600:prov==='n'?12000:24000;
+    b[prov==='o'?'max_completion_tokens':'max_tokens']=small?2000:prov==='n'?12000:24000;
     if(!bare){ if(!small) b.response_format={type:'json_schema',json_schema:{name:'recettes',strict:true,schema:AI_SCHEMA}};
       if(prov==='n') b.chat_template_kwargs={enable_thinking:false}; if(prov==='r') b.reasoning={enabled:false}; if(prov==='o') b.reasoning_effort='low'; }
   } else { url=AI.URLG+'models/'+model+':generateContent'; h['x-goog-api-key']=key;
-    b={contents:[{role:'user',parts:parts.map(function(p){ return p.j?{inlineData:{mimeType:'image/jpeg',data:p.j}}:{text:p.t}; })}],generationConfig:{maxOutputTokens:small?512:32000}};
+    b={contents:[{role:'user',parts:parts.map(function(p){ return p.j?{inlineData:{mimeType:'image/jpeg',data:p.j}}:{text:p.t}; })}],generationConfig:{maxOutputTokens:small?2000:32000}};
     if(!small) b.generationConfig.responseMimeType='application/json';
     if(!bare){ if(!small) b.generationConfig.responseJsonSchema=AI_SCHEMA; if(!/gemini-[12]\./.test(model)) b.generationConfig.thinkingConfig={thinkingLevel:'LOW'}; } }
   return fetch(url,{method:'POST',headers:h,body:JSON.stringify(b),signal:ctl?ctl.signal:undefined}).then(function(r){ return r.text().then(function(t){ clearTimeout(to); if(!r.ok) throw aiHttp(prov,r.status,t); return JSON.parse(t); }); },function(e){ clearTimeout(to);
-    throw e&&e.name==='AbortError'?aiFail('busy',aiName(prov)+' met trop de temps à répondre.'):aiFail('net','Pas de connexion à '+aiName(prov)+'.'); }).then(function(d){
-    if(small) return true; var txt, why;
+    throw e&&e.name==='AbortError'?aiFail('slow',aiName(prov)+' met trop de temps à répondre.'):aiFail('net','Pas de connexion à '+aiName(prov)+'.'); }).then(function(d){
+    var txt, why;
     if(prov==='c'){ txt=(d.content||[]).map(function(c){ return c.type==='text'?c.text:''; }).join(''); why=d.stop_reason; }
     else if(prov!=='g'){ if(d.error) throw aiHttp(prov,parseInt(d.error.code,10)||500,JSON.stringify(d)); var ch=(d.choices||[])[0]||{}, ct=(ch.message||{}).content; txt=(Array.isArray(ct)?ct.map(function(x){ return x.text||''; }).join(''):String(ct||'')).replace(/<think>[\s\S]*?<\/think>/g,''); why=ch.finish_reason==='length'?'max_tokens':ch.finish_reason; }
     else { var c=(d.candidates||[])[0]||{}; txt=((c.content||{}).parts||[]).map(function(p){ return p.thought?'':p.text||''; }).join(''); why=c.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason&&'SAFETY'); }
+    if(small){ if(txt&&!/500/.test(txt)) throw aiFail('model','Ce modèle de '+aiName(prov)+' ne lit pas les images.'); return true; }
     if(why==='max_tokens'||why==='MAX_TOKENS') throw aiFail('long','Réponse trop longue');
     var a=txt.indexOf('{'), z=txt.lastIndexOf('}'), o=null; try{ o=JSON.parse(txt.slice(a,z+1)); }catch(e){}
     if(!o||!Array.isArray(o.recipes)) throw aiFail(why&&!/^(stop|end_turn)$/i.test(why)?'block':'parse','Réponse illisible');
@@ -99,14 +102,14 @@ function aiCall(key,model,parts,bare,small){
 function aiWait(ms){ return new Promise(function(r){ var t=Date.now()+ms; (function go(){ if(AI.stop||Date.now()>=t) return r(); setTimeout(go,Math.min(400,Math.max(20,t-Date.now()))); })(); }); }
 // un appel qui insiste : attente si la limite par minute est atteinte, modèle suivant s'il n'est pas disponible
 function aiAsk(parts,np){
-  var key=aiKey(), pv=aiProv(key), op=aiOpt(), L=(op.prov===pv&&op.list&&op.list.length?op.list:AI.P[pv].m).slice(), pm=op.model, tries=0, bare=false, shr=false; if(pm&&(op.prov||pv)===pv&&L.indexOf(pm)>=0) L=[pm].concat(L.filter(function(m){ return m!==pm; }));
+  var key=aiKey(), pv=aiProv(key), op=aiOpt(), L=(pv!=='n'&&op.prov===pv&&op.list&&op.list.length?op.list:AI.P[pv].m).slice(), pm=op.model, tries=0, bare=false, shr=false; if(pm&&(op.prov||pv)===pv&&L.indexOf(pm)>=0) L=[pm].concat(L.filter(function(m){ return m!==pm; }));
   function next(e){ L.shift(); tries=0; bare=false; if(!L.length) throw e; return go(); }
   function go(){
     if(AI.stop) return Promise.reject(aiFail('stop','Lecture arrêtée.'));
     var w=AI.until-Date.now(); if(w>0) return aiWait(w).then(go);
     if(!tries&&!bare) aiUse(np); return aiCall(key,L[0],parts,bare).then(function(o){ if(aiOpt().model!==L[0]||aiOpt().bad) aiSet({model:L[0],bad:''}); return o; },function(e){
-      if(e.ai==='key'||e.ai==='credit'){ aiSet({bad:e.message}); refreshAiState(); }
-      if(e.ai==='model'||e.ai==='quota') return next(e);
+      if(e.ai==='key'||e.ai==='credit'||e.ai==='down'){ aiSet({bad:e.message}); refreshAiState(); }
+      if(e.ai==='model'||e.ai==='quota'||e.ai==='slow') return next(e);
       if(e.ai==='rate'||e.ai==='busy'||e.ai==='net'){ if(++tries>(e.ai==='net'?1:e.ai==='rate'?4:2)) return e.ai==='net'?Promise.reject(e):next(e);
         var s=e.ai==='rate'?Math.min(70,Math.max(5,(e.wait||20)+1)):4*tries; if(e.ai==='rate'){ AI.until=Date.now()+s*1000; logLine('  limite par minute atteinte : reprise dans '+Math.round(s)+' s'); } return aiWait(s*1000).then(go); }
       if((e.ai==='bad'||e.ai==='parse')&&!bare){ bare=true; return go(); }
@@ -270,9 +273,9 @@ function aiDraw(){
   ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Lecture par IA</h3><button type="button" class="m-x" onclick="closeMod(\'m-ai\')" aria-label="Fermer">'+ic('x')+'</button></div>'+(AIW.edit?'<form class="ai-form" onsubmit="RIMP.aiSave();return false">':'')+'<div class="m-body">'+b+'</div><div class="m-foot">'+
     (AIW.edit?'<button type="button" class="btn btn-ghost" onclick="RIMP.aiBack()">Annuler</button><button type="submit" class="btn btn-gold btn-full" id="ai-go"'+(AIW.busy?' disabled':'')+'>'+(AIW.busy?'Vérification…':'Vérifier et activer')+'</button>':'<button type="button" class="btn btn-gold btn-full" onclick="closeMod(\'m-ai\')">Terminé</button>')+'</div>'+(AIW.edit?'</form>':'')+'</div>';
 }
-// vrai essai : la clé est acceptée ET un modèle répond
+// vrai essai : la clé est acceptée ET un modèle lit une petite image
 function aiCheck(key){
-  var prov=aiProv(key), L=AI.P[prov].m.slice(), last, keep=[];
+  var prov=aiProv(key), L=AI.P[prov].m.slice(), last, keep=[], pic=(function(){ var c=document.createElement('canvas'); c.width=480; c.height=200; var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,480,200); x.fillStyle='#222'; x.font='bold 60px sans-serif'; x.fillText('Farine 500 g',40,120); return c.toDataURL('image/jpeg',.85).split(',')[1]; })();
   function list(url,h,ids){ return fetch(url,{headers:h}).then(function(r){ return r.text().then(function(t){ if(!r.ok) throw aiHttp(prov,r.status,t); var a=ids(JSON.parse(t)), k=L.filter(function(m){ return a.all.indexOf(m)>=0; }); if(!k.length) k=a.alt.slice(0,3); if(k.length) L=k; }); },function(){ throw aiFail('net','Pas de connexion à '+aiName(prov)+'.'); }); }
   var num=function(m){ return parseFloat((/\d+(\.\d+)?/.exec(m)||[0])[0]); }, last1=function(a,re){ return a.filter(function(m){ return re.test(m); }).sort(function(x,y){ return num(y)-num(x); }); }, au={Authorization:'Bearer '+key};
   // modèles connus d'abord ; s'ils ont disparu, les plus récents du même genre
@@ -280,7 +283,7 @@ function aiCheck(key){
     :prov==='r'?list(AI.P.r.url+'models',au,function(o){ var d=o.data||[]; return {all:d.map(function(m){ return m.id; }),alt:d.filter(function(m){ return /:free$/.test(m.id)&&((m.architecture||{}).input_modalities||[]).indexOf('image')>=0; }).map(function(m){ return m.id; })}; })
     :prov==='o'?list(AI.P.o.url+'models',au,function(o){ var a=(o.data||[]).map(function(m){ return m.id; }); return {all:a,alt:last1(a,/^gpt-[\d.]+-(luna|mini)$/)}; })
     :prov==='m'?list(AI.P.m.url+'models',au,function(o){ var a=(o.data||[]).filter(function(m){ return (m.capabilities||{}).vision; }).map(function(m){ return m.id; }); return {all:a,alt:a.filter(function(m){ return /latest$|flash/.test(m); }).concat(a)}; }):Promise.resolve();
-  return pre.then(function(){ keep=L.slice(); AIW.list=keep; }).then(function go(){ if(!L.length) throw last; return aiCall(key,L[0],[{t:'Réponds seulement : OK'}],false,true).then(function(){ return L[0]; },function(e){ if(!/^(model|quota|bad|busy|rate)$/.test(e.ai||'')) throw e; last=last&&last.ai!=='model'?last:e; L.shift(); return go(); }); }).then(function(m){ return {model:m,list:keep,prov:prov}; });
+  return pre.then(function(){ keep=L.slice(); AIW.list=keep; }).then(function go(){ if(!L.length) throw last; return aiCall(key,L[0],[{t:'Quel nombre vois-tu sur cette image ? Réponds seulement ce nombre.'},{j:pic}],false,true).then(function(){ return L[0]; },function(e){ if(!/^(model|quota|bad|busy|rate|slow)$/.test(e.ai||'')) throw e; last=last&&last.ai!=='model'?last:e; L.shift(); return go(); }); }).then(function(m){ return {model:m,list:keep,prov:prov}; });
 }
 // clé collée : le bon service se choisit tout seul
 function aiGuess(v){ v=String(v||'').trim(); if(!/^(sk-ant|sk-or-|sk-.{20}|nvapi-|AIza|AQ\.)/.test(v)) return; var p=aiProv(v); if(p!==AIW.p){ AIW.p=p; AIW.err=''; aiDraw(); } }
@@ -291,7 +294,7 @@ function aiSave(){
   AIW.busy=true; AIW.p=aiProv(v); aiDraw();
   aiCheck(v).then(function(m){ setAiKey(v); aiSet({model:m.model,list:m.list,prov:m.prov,bad:'',off:0}); AIW.k=''; AIW.busy=false; AIW.edit=false; aiDraw(); refreshAiState(); toast('✓ Lecture par IA activée','ok'); },function(e){
     AIW.busy=false; // clé bonne mais limite du jour atteinte : on la garde
-    if(/^(quota|rate|busy)$/.test(e.ai||'')){ setAiKey(v); aiSet({model:'',list:AIW.list||[],prov:aiProv(v),bad:e.message,off:0}); AIW.k=''; AIW.edit=false; refreshAiState(); } else AIW.err=e.ai?e.message:'Vérification impossible. Réessayez.'; aiDraw(); });
+    if(/^(quota|rate|busy|slow|down)$/.test(e.ai||'')){ setAiKey(v); aiSet({model:'',list:AIW.list||[],prov:aiProv(v),bad:e.message,off:0}); AIW.k=''; AIW.edit=false; refreshAiState(); } else AIW.err=e.ai?e.message:'Vérification impossible. Réessayez.'; aiDraw(); });
 }
 Object.assign(RIMP,{aiOpen:aiOpen,aiSave:aiSave,aiReread:aiReread,aiStop:function(){ AI.stop=true; },aiTyped:function(v){ AIW.k=v; aiGuess(v); },
   aiEdit:function(){ AIW.edit=true; AIW.err=''; AIW.k=''; aiDraw(); }, aiBack:function(){ if(aiKey()){ AIW.edit=false; AIW.k=''; aiDraw(); } else closeMod('m-ai'); }, aiProv:function(p){ AIW.p=p; AIW.err=''; aiDraw(); },
