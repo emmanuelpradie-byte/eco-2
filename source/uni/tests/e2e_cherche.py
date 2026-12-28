@@ -53,7 +53,7 @@ with sync_playwright() as p:
         if not mob: pg.evaluate("refPublish()"); pg.wait_for_timeout(1500)
         if pg.evaluate("refList().length"): ui('ref',F_ING,'catalogue commun'); shot('commun'); ok('Déjà chez toi' in pg.text_content('#ref-list'),'catalogue commun : liste'); pg.fill('#ref-q','farine'); pg.wait_for_timeout(200); ok(pg.locator('#ref-list .ref-r').count()==2 and pg.evaluate("document.activeElement.id")=='ref-q','catalogue commun : recherche')
         else: ok(False,'catalogue commun vide')
-        pg.evaluate("refClose()")
+        pg.evaluate("goPage('home')")
         pg.evaluate("suppliers.push({id:'s1',name:'Moulin'}); goPage('fournisseurs'); openSupAssign('s1')"); pg.wait_for_timeout(300); r=pg.evaluate(UI,'supa'); ok(r[0] and r[1],'fournisseur : même barre'); pg.fill('#supa-q','farine'); pg.wait_for_timeout(200); ok(0<pg.locator('#supas-list .pi2:visible').count()<pg.evaluate("ingredients.length"),'fournisseur : recherche'); pg.evaluate("document.getElementById('m-supas').classList.remove('show')")
         pg.evaluate("goPage('bons')"); pg.wait_for_timeout(250); r=pg.evaluate(UI,'bonp'); ok(r==[True,True,['Statut','Ingrédients','Dates','Plus récents']],'page Bons : même barre '+str(r)); shot('bons'); pg.evaluate("fbPick('bonp','st','validated')"); pg.wait_for_timeout(150); ok(pg.locator('#bons-list .bc').count()==2,'page Bons : filtre Validés')
         ok(not pg.errs,'pas d’erreur JS '+str(pg.errs[:3])); pg.ctx.close()

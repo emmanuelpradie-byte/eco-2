@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-28e',date:'28 décembre 2026',items:[
+    ['users','Choisis qui voit un dossier','Dans Partage, chaque dossier peut être montré à tous les membres ou seulement aux personnes choisies. Les autres ne voient même pas son nom.'],
+    ['box','Catalogue commun dans Partage','Il a quitté la page Catalogue : il est maintenant dans son propre onglet de la page Partage.']
+  ]},
   {id:'2026-12-28d',date:'28 décembre 2026',items:[
     ['check','Rien ne se perd','Fermer un bon non enregistré pose la question, et un bon resté ouvert est retrouvé au retour. Une recette modifiée prévient aussi si la page est fermée ou rechargée.'],
     ['swap','Supprimer sans casser les recettes','Un ingrédient ou une sous-recette encore utilisé peut être remplacé partout, en une fois, avant d’être supprimé.'],

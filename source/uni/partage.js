@@ -56,10 +56,11 @@ function partLocksOf(owner){ return (CLOUD.locks||[]).filter(function(l){ return
 function partLockFor(owner,f){ return (CLOUD.locks||[]).find(function(l){ return l.owner===owner&&l.folder===f; }); }
 function clLocksTick(){
   if(!clLive()||!CLOUD.me||CLOUD.me.legacy||CLOUD.me.status!=='active') return Promise.resolve();
-  return Promise.all([clFetch('/rest/v1/rpc/locked_shares',{method:'POST',body:{}}),clFetch('/rest/v1/rpc/my_share_locks',{method:'POST',body:{}})]).then(function(r){
-    CLOUD.locks=r[0]||[]; CLOUD.myLocks=r[1]||[];
-    var sig=JSON.stringify(CLOUD.locks.map(function(l){ return [l.owner,l.folder,!!l.unlocked]; }).sort());
-    if(sig!==CLOUD.lockSig){ CLOUD.lockSig=sig; return clSharedRefresh(); }
+  return Promise.all([clFetch('/rest/v1/rpc/locked_shares',{method:'POST',body:{}}),clFetch('/rest/v1/rpc/my_share_locks',{method:'POST',body:{}}),
+    clFetch('/rest/v1/rpc/my_share_viewers',{method:'POST',body:{}}).catch(function(){ return null; })]).then(function(r){
+    CLOUD.locks=r[0]||[]; CLOUD.myLocks=r[1]||[]; if(r[2]) CLOUD.viewers=r[2].list||[];
+    var sig=JSON.stringify(CLOUD.locks.map(function(l){ return [l.owner,l.folder,!!l.unlocked]; }).sort())+((r[2]||{}).sig||'');
+    if(sig!==CLOUD.lockSig){ CLOUD.lockSig=sig; refLoad(); return clSharedRefresh(); }
   },function(){ CLOUD.locks=[]; CLOUD.myLocks=[]; });
 }
 // relit tous les partages visibles (après un mot de passe saisi, ajouté ou retiré)
@@ -103,12 +104,23 @@ fbReg('part',{box:'part-filters',active:'part-active',q:'part-q',onReset:functio
 }});
 var _partT=null;
 function partSearchIn(v){ PART.q=v; clearTimeout(_partT); _partT=setTimeout(partBody,120); }
+function partSeg(){
+  var others=sharedList().filter(function(x){ return !shrIsMine(x); }).length+(CLOUD.locks||[]).filter(function(l){ return !l.unlocked; }).reduce(function(s,l){ return s+(l.n||0); },0);
+  var nref=refList().length, refOn=nref>0||clIsAdmin(); if(PART.tab==='ref'&&!refOn&&REF.loaded) PART.tab='others';
+  function sg(k,i,l,n){ return '<button type="button" class="'+(PART.tab===k?'on':'')+'" onclick="partTab(\''+k+'\')">'+ic(i)+'<span>'+l+'</span> <em>'+n+'</em></button>'; }
+  return sg('others','users','Des autres',others)+sg('mine','upload','Les miens',partMineCount())+(refOn?sg('ref','box','Catalogue commun',nref):'');
+}
 function renderPartage(){
   var w=document.getElementById('part-wrap'); if(!w) return;
   if(typeof clActive!=='function'||!clActive()){ w.innerHTML=partConnectHTML(); return; }
-  var others=sharedList().filter(function(x){ return !shrIsMine(x); }).length+(CLOUD.locks||[]).filter(function(l){ return !l.unlocked; }).reduce(function(s,l){ return s+(l.n||0); },0);
-  var h='<div class="seg part-seg"><button class="'+(PART.tab==='others'?'on':'')+'" onclick="partTab(\'others\')">'+ic('users')+' Des autres · '+others+'</button>'+
-    '<button class="'+(PART.tab==='mine'?'on':'')+'" onclick="partTab(\'mine\')">'+ic('upload')+' Les miens · '+partMineCount()+'</button></div>'+
+  var seg=partSeg();
+  if(PART.tab==='ref'){
+    // catalogue commun : la barre de recherche n'est pas redessinée pendant qu'on écrit
+    var t0=document.getElementById('ref-top'), s0=w.querySelector('.part-seg');
+    if(t0&&s0){ s0.innerHTML=seg; if(t0.contains(document.activeElement)) refRenderList(); else refRender(); return; }
+    w.innerHTML='<div class="seg part-seg">'+seg+'</div><div class="ref-pg"><div class="ref-top" id="ref-top"></div><div class="ref-b" id="ref-list"></div></div>'; refRender(); return;
+  }
+  var h='<div class="seg part-seg">'+seg+'</div>'+
     '<div class="cn-bar"><label class="cn-srch"><input id="part-q" type="search" placeholder="Rechercher une recette, un dossier, une personne, un tag…" value="'+esc(PART.q)+'" oninput="partSearchIn(this.value)" autocomplete="off"><span class="cn-srch-x" onclick="var i=document.getElementById(\'part-q\');i.value=\'\';PART.q=\'\';partBody()" title="Effacer">'+ic('x')+'</span>'+ic('search')+'</label></div>'+
     '<div class="cn-row part-frow"><div class="cn-filters" id="part-filters"></div></div><div class="cn-active" id="part-active" style="display:none"></div>'+
     '<div id="part-body"></div>';
@@ -177,7 +189,7 @@ function partOthersHTML(){
     var copyable=rows.filter(function(x){ return shType(x)!=='doc'; }).length;
     var qa=partMatch(owner+' '+f), lk=partLockFor(rows[0].owner,f);
     return mkBack(owner,'PART.open=null;partBody()')+
-      '<div class="pf-head"><span class="pf-ic">'+ic('folder')+(lk?'<i class="pf-lk">'+ic('unlock')+'</i>':'')+'</span><div class="pf-b"><div class="pf-n big">'+esc(f)+'</div><div class="pf-s">Dossier de '+esc(owner)+' · '+partCountLabel(partCountRows(rows))+(lk?' · protégé par mot de passe':'')+'</div></div>'+
+      '<div class="pf-head"><span class="pf-ic">'+ic('folder')+(lk?'<i class="pf-lk">'+ic('unlock')+'</i>':'')+'</span><div class="pf-b"><div class="pf-n big">'+esc(f)+'</div><div class="pf-s">Dossier de '+esc(owner)+' · '+partCountLabel(partCountRows(rows))+(lk?' · protégé par mot de passe':'')+'</div></div>'+pvBtn(rows[0].owner,f)+
       (copyable?'<button class="btn btn-gold btn-sm" id="pf-copyall" onclick="partCopyFolder(\''+escJS(PART.open)+'\')"'+(todo?'':' disabled')+'>'+ic('copy')+' '+(todo?(todo===copyable?'Copier tout le dossier':'Copier les '+todo+' manquants'):'Déjà copié')+'</button>':'')+'</div>'+
       (function(){ var vis=rows.filter(function(x){ return shRowOk('part',x,true)&&(qa||partMatch(x.data.name+' '+(x.data.cat||'')+' '+(x.data.tags||[]).join(' '))); }); return vis.length?partSecsHTML(vis):partNoRes(); })();
   }
@@ -189,7 +201,7 @@ function partOthersHTML(){
     mine.forEach(function(x){ if(x.data.folder){ var k=partFolderKey(x); (groups[k]=groups[k]||[]).push(x); } else loose.push(x); });
     var cards=Object.keys(groups).filter(function(k){ var g=groups[k]; return qa2||partMatch(g[0].data.folder)||g.some(function(x){ return partMatch(x.data.name); }); }).map(function(k){
       var g=groups[k], fo=g[0].data.folder;
-      return {n:fo,h:partFolderCard(fo,g.slice(0,3).map(function(x){ return esc(x.data.name); }).join(', ')+(g.length>3?'…':''),partCountLabel(partCountRows(g)),'PART.open=\''+escJS(k)+'\';partBody()','',partLockFor(PART.acct,fo)?'open':'')};
+      return {n:fo,h:partFolderCard(fo,g.slice(0,3).map(function(x){ return esc(x.data.name); }).join(', ')+(g.length>3?'…':''),partCountLabel(partCountRows(g))+(pvGet(PART.acct,fo)?' · '+pvText(PART.acct,fo).toLowerCase():''),'PART.open=\''+escJS(k)+'\';partBody()','',partLockFor(PART.acct,fo)?'open':'')};
     }).concat(lks.filter(function(l){ return qa2||partMatch(l.folder); }).map(function(l){
       return {n:l.folder,h:partFolderCard(l.folder,'mot de passe requis',l.n+' élément'+(l.n>1?'s':''),'partUnlock(\''+escJS(l.owner)+'\',\''+escJS(l.folder)+'\')','','locked')};
     })).sort(function(a,b){ return a.n.localeCompare(b.n,'fr'); });
@@ -232,16 +244,17 @@ function partMineHTML(){
     '<button class="btn btn-ghost btn-sm" onclick="partQuick(\'bon\')">'+ic('bon')+' Partager un bon</button>'+
     '<button class="btn btn-ghost btn-sm" onclick="partAddDocs(\'\')">'+ic('pdf')+' Partager un PDF</button></div>'+
     '<input type="file" id="part-doc-file" accept="application/pdf,image/*" multiple style="display:none" onchange="partDocFiles(this)">'+
-    '<div class="shr-info">'+ic('info')+'<span>Les autres voient tes dossiers et peuvent copier tes recettes et tes bons dans leur espace. Toi seul peux les modifier : ils se mettent à jour quand tu enregistres. Un dossier peut avoir un <b>mot de passe</b> ('+ic('lock')+').</span></div>';
+    '<div class="shr-info">'+ic('info')+'<span>Les autres voient tes dossiers et peuvent copier tes recettes et tes bons dans leur espace. Toi seul peux les modifier : ils se mettent à jour quand tu enregistres. Tu peux choisir <b>qui voit</b> un dossier <span class="nb">('+ic('eye')+')</span> et lui mettre un <b>mot de passe</b> <span class="nb">('+ic('lock')+')</span>.</span></div>';
   if(folders.length) h+='<div class="sh"><div class="sh-t">Mes dossiers</div></div><div class="pf-list">'+folders.map(function(f){
     var lk=partMyLocked(f.name);
     var acts='<div class="pf-acts" onclick="event.stopPropagation()">'+
       '<button class="btn btn-ghost btn-sm" onclick="partPick(\''+escJS(f.name)+'\')">'+ic('plus')+' Ajouter</button>'+
+      '<button class="icbtn'+(pvGet(clUid(),f.name)?' on':'')+'" title="Qui voit ce dossier" aria-label="Qui voit ce dossier" onclick="pvFolder(clUid(),\''+escJS(f.name)+'\')">'+ic('eye')+'</button>'+
       '<button class="icbtn'+(lk?' on':'')+'" title="'+(lk?'Mot de passe (protégé)':'Mettre un mot de passe')+'" onclick="partLockUI(\''+escJS(f.name)+'\')">'+ic(lk?'lock':'unlock')+'</button>'+
       '<button class="icbtn" title="Renommer" onclick="partRename(\''+escJS(f.name)+'\')">'+ic('edit')+'</button>'+
       '<button class="icbtn" title="Ne plus partager le dossier" onclick="partStopFolder(\''+escJS(f.name)+'\')">'+ic('x')+'</button></div>';
     var names=f.recs.map(function(r){ return r.name; }).concat(f.bons.map(function(o){ return o.name; }),f.docs.map(function(d){ return d.name; }));
-    return partFolderCard(f.name,esc(names.slice(0,3).join(', '))+(names.length>3?'…':''),partCountLabel({rec:f.recs.length,bon:f.bons.length,pdf:f.docs.filter(function(d){ return attIsPdf(d.att); }).length,img:f.docs.filter(function(d){ return !attIsPdf(d.att); }).length})+(lk?' · protégé':''),'partPick(\''+escJS(f.name)+'\')',acts,lk?'open':'');
+    return partFolderCard(f.name,esc(names.slice(0,3).join(', '))+(names.length>3?'…':''),partCountLabel({rec:f.recs.length,bon:f.bons.length,pdf:f.docs.filter(function(d){ return attIsPdf(d.att); }).length,img:f.docs.filter(function(d){ return !attIsPdf(d.att); }).length})+(lk?' · protégé':'')+(pvGet(clUid(),f.name)?' · vu par '+pvText(clUid(),f.name).toLowerCase():''),'partPick(\''+escJS(f.name)+'\')',acts,lk?'open':'');
   }).join('')+'</div>';
   if(looseR.length) h+='<div class="psec"><div class="psec-h"><span class="psec-i">'+ic('book')+'</span><b>Recettes partagées seules</b><em>'+looseR.length+'</em></div><div class="rgrid tiles">'+looseR.map(function(r){
     return '<div class="rt" onclick="openEditRec(\''+r.id+'\')"><div class="rt-ph" style="--ch:'+catHue(r.cat||'')+'">'+recThumb(r)+'</div><div class="rt-b"><div class="rt-n">'+esc(r.name)+'</div><div class="rt-c">'+esc(r.cat||'')+'</div></div></div>'; }).join('')+'</div></div>';
@@ -506,12 +519,18 @@ function partUnshareBon(id){
 function partRename(f){
   askText('Renommer le dossier',f,function(nm){
     nm=(nm||'').trim(); if(!nm||nm===f) return;
+    // protégé ou réservé : le serveur renomme tout d'un coup, avant l'appareil (jamais visible par tous entre les deux)
+    if(partMyLocked(f)||pvGet(clUid(),f)) clRpc('rename_share_lock',{p_old:f,p_new:nm}).then(function(){
+      CLOUD.myLocks=(CLOUD.myLocks||[]).map(function(x){ return x===f?nm:x; }); (CLOUD.viewers||[]).forEach(function(v){ if(v.owner===clUid()&&v.folder===f) v.folder=nm; }); go(nm);
+    },function(e){ toast(e.message,'err'); });
+    else go(nm);
+  });
+  function go(nm){
     recipes.forEach(function(r){ if(r.shared&&r.shareFolder===f){ r.shareFolder=nm; r.updatedAt=now(); } });
     orders.forEach(function(o){ if(o.shared&&o.shareFolder===f){ o.shareFolder=nm; o.updatedAt=now(); } });
     var ds=shDocs(); ds.forEach(function(d){ if(d.folder===f) d.folder=nm; }); shDocsSave(ds);
-    if(partMyLocked(f)) clRpc('rename_share_lock',{p_old:f,p_new:nm}).then(function(){ CLOUD.myLocks=(CLOUD.myLocks||[]).map(function(x){ return x===f?nm:x; }); renderPartage(); },function(e){ toast(e.message,'err'); });
     partChanged('Dossier renommé');
-  });
+  }
 }
 function partStopFolder(f){
   if(!confirm('Ne plus partager le dossier « '+f+' » ? Tes recettes et tes bons restent dans ton espace ; les copies déjà faites par les autres restent chez eux.')) return;

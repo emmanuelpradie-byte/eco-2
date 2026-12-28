@@ -23,9 +23,8 @@ function refDiff(row,ing){ return !!ing&&(Math.abs(refBP(ing)-refBP(row.data))>0
 function refStats(){
   var n=0,d=0; refList().forEach(function(r){ var m=refMatch(r); if(!m) n++; else if(refDiff(r,m)&&refBP(r.data)>0) d++; }); return {nw:n,diff:d};
 }
-function refBadge(){
-  var b=document.getElementById('ref-btn-n'); if(!b) return;
-  var s=refStats(), t=s.nw+s.diff; b.textContent=t?String(t):''; b.style.display=t?'':'none';
+function refBadge(){   // onglet de la page Partage : nombre à jour, sans toucher à une recherche en cours
+  if(CUR!=='partage') return; var s=document.querySelector('#part-wrap .part-seg'); if(PART.tab==='ref'||!s) renderPartage(); else s.innerHTML=partSeg();
 }
 // ── ajout / mise à jour chez moi ──
 function refAddOne(id,quiet){
@@ -82,20 +81,8 @@ function refRemove(id){
   clAuthed(function(){ return clUpsert('ref_ingredients','id',[{id:id,data:row.data,deleted:true}]); }).then(refLoad).then(function(){ refRender(); toast('Retiré du catalogue commun','ok'); })
     .catch(function(e){ toast((e&&e.message)||'Erreur','err'); });
 }
-// ── fenêtre ──
-function refOpen(){
-  var ov=document.getElementById('m-ref');
-  if(!ov){
-    ov=document.createElement('div'); ov.className='ov'; ov.id='m-ref';
-    ov.innerHTML='<div class="modal ref-m"><div class="m-grip"></div><div class="m-hdr"><h3>'+ic('users')+' Catalogue commun</h3><button class="m-x" onclick="refClose()" aria-label="Fermer">'+ic('x')+'</button></div>'+
-      '<div class="ref-top" id="ref-top"></div><div class="m-body ref-b" id="ref-list"></div></div>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click',function(e){ if(e.target===ov) refClose(); });
-  }
-  REF.q=''; REF.f='all'; ov.classList.add('show'); refRender();
-  if(typeof clActive==='function'&&clActive()) refLoad().then(function(){ refRender(); });
-}
-function refClose(){ var ov=document.getElementById('m-ref'); if(ov) ov.classList.remove('show'); }
+// ── onglet « Catalogue commun » de la page Partage ──
+function refOpen(){ REF.q=''; REF.f='all'; PART.tab='ref'; goPage('partage'); }
 function refSearch(v){ REF.q=v; refRenderList(); }
 function refFilter(f){ REF.f=f; refRender(); }
 function refRender(){
@@ -106,7 +93,7 @@ function refRender(){
   else if(REF.missing) h+='<div class="ref-msg">Le serveur n’a pas encore le catalogue commun. '+(adm?'Lance la mise à jour SQL « v7 » dans Supabase, puis rouvre cette fenêtre.':'L’administrateur doit d’abord l’activer.')+'</div>';
   else {
     h+='<div class="ref-sub">'+(all?all+' ingrédient'+(all>1?'s':'')+' partagé'+(all>1?'s':'')+' par l’administrateur.':'Le catalogue commun est vide pour l’instant.')+'</div>';
-    if(adm) h+='<button class="btn btn-gold btn-sm ref-pub" onclick="refPublish()"'+(REF.busy?' disabled':'')+'>'+ic('upload')+(REF.busy?' Publication…':' Publier mon catalogue ('+refPublishable().length+')')+'</button>';
+    if(adm) h+='<div class="ref-adm"><button class="btn btn-gold btn-sm ref-pub" onclick="refPublish()"'+(REF.busy?' disabled':'')+'>'+ic('upload')+(REF.busy?' Publication…':' Publier mon catalogue ('+refPublishable().length+')')+'</button>'+pvBtn(PV_REF,'')+'</div>';
     if(all) h+='<div class="ref-acts">'+
       '<button class="btn btn-ghost btn-sm" onclick="refAddAll()"'+(s.nw?'':' disabled')+'>'+ic('plus')+' Tout ajouter'+(s.nw?' ('+s.nw+')':'')+'</button>'+
       '<button class="btn btn-ghost btn-sm" onclick="refUpdAll()"'+(s.diff?'':' disabled')+'>'+ic('refresh')+' Mettre à jour les prix'+(s.diff?' ('+s.diff+')':'')+'</button></div>'+
@@ -138,7 +125,7 @@ function refRenderList(){
   });
   box.innerHTML=html;
 }
-// bouton dans le catalogue + rafraîchissement à l'ouverture de la page
+// relu à l'ouverture de la page Partage
 (function(){
-  var _g=goPage; goPage=function(p){ var r=_g.apply(this,arguments); if(p==='catalogue'){ refBadge(); if(typeof clActive==='function'&&clActive()) refLoad(); } return r; };
+  var _g=goPage; goPage=function(p){ var r=_g.apply(this,arguments); if(p==='partage'&&typeof clActive==='function'&&clActive()) refLoad(); return r; };
 })();

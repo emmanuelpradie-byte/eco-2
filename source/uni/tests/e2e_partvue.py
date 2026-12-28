@@ -1,0 +1,50 @@
+# « Qui voit ce dossier ? » + catalogue commun dans Partage : règles appliquées par le serveur
+import json
+exec(open('/tmp/claude-0/-home-claude/68738804-a68f-5f46-9b52-b8b51de84108/scratchpad/cloud/e2e_partage2.py',encoding='utf-8').read().split("PDF=D+")[0])
+hide=lambda pg:pg.evaluate("document.querySelectorAll('.ov.show').forEach(e=>e.classList.remove('show'))")
+RPC="([f,a])=>clRpc(f,a).then(r=>r===null?'ok':r,e=>'ERR '+e.message)"
+RAW="q=>clAuthed(()=>clFetch('/rest/v1/'+q)).then(r=>r.map(x=>x.data.name).sort(),e=>'ERR '+e.message)"
+def tick(pg): pg.evaluate("clSync()"); pg.wait_for_timeout(1300); wait_sync(pg)
+names=lambda pg:pg.evaluate("sharedList().map(x=>x.data.name).sort()")
+T=lambda pg:pg.evaluate("document.getElementById('toast').innerText")
+def choose(pg,who):
+    pg.wait_for_timeout(500); pg.click("#m-pv .pv-o:has-text('Seulement')"); pg.wait_for_timeout(300)
+    for w in who: pg.click("#pv-l .pk-it:has-text('%s')"%w)
+def rec(pg,i,n,f): pg.evaluate("([i,n,f])=>{recipes.push({id:i,name:n,cat:'Autre',notes:'',image:'',shared:!!f,shareFolder:f||'',items:[{id:'a',type:'ingredient',refId:ingredients[0].id,qty:100,unit:'g'}],createdAt:now(),updatedAt:now()});persist()}",[i,n,f])
+with sync_playwright() as p:
+    b=p.chromium.launch(); P={}
+    for n,mob in (('Emma',False),('Ben',True),('Chloe',False)):
+        pg=newpage(b,mob); pg.goto(APP); pg.wait_for_timeout(1200); gate_server(pg); m='%s@v.fr'%n.lower(); signup(pg,n,m)
+        db("update profiles set status='active' where email='%s'"%m); pg.reload(); pg.wait_for_timeout(2500); wait_sync(pg,15000); hide(pg); P[n]=pg
+    E,B,C=P['Emma'],P['Ben'],P['Chloe']; U={n:pg.evaluate("clUid()") for n,pg in P.items()}
+    ok(E.evaluate("clIsAdmin()") and not B.evaluate("clIsAdmin()"),'Emma admin')
+    # Ben (simple membre, téléphone) crée un dossier réservé à Emma… puis à Chloé
+    rec(B,'R1','Brioche secrète',''); B.evaluate("goPage('partage');partPick('Stage privé',true);PICK.sel.R1=1;partPickList()"); B.wait_for_timeout(300)
+    ok('Tous les membres' in B.inner_text('#pk-view'),'nouveau dossier : tous par défaut'); B.click('#pk-view'); choose(B,[]); ok(B.inner_text('#pv-ok')=='Ne montrer à personne','aucun choisi : le bouton le dit'); B.fill('#pv-q','chl'); B.wait_for_timeout(100); ok(B.locator('#pv-l .pk-it').count()==1,'recherche d’un membre'); B.fill('#pv-q',''); B.wait_for_timeout(100); B.click('#pv-all'); ok(B.inner_text('#pv-ok')=='Montrer à 2 membres','tout cocher'); B.click('#pv-all'); B.click("#pv-l .pk-it:has-text('Chloe')"); B.wait_for_timeout(400); B.screenshot(path=OUT+'pv_390.png'); B.click('#pv-ok'); B.wait_for_timeout(300)
+    ok('1 membre' in B.inner_text('#pk-view') and db("select count(*) from share_viewers")=='0','réglage gardé dans la fenêtre, rien envoyé avant de valider'); B.screenshot(path=OUT+'pv_pick.png'); B.click('#pk-foot .btn-gold'); B.wait_for_timeout(1500); wait_sync(B); tick(C); tick(E)
+    ok('Brioche secrète' in names(C),'Chloé (choisie) le voit'); ok('Brioche secrète' in names(E),'un admin le voit toujours')
+    D=newpage(b); D.goto(APP); D.wait_for_timeout(1200); gate_server(D); signup(D,'Dan','dan@v.fr'); db("update profiles set status='active'"); D.reload(); D.wait_for_timeout(2500); wait_sync(D,15000); hide(D); tick(D); ud=D.evaluate("clUid()")
+    ok('Brioche secrète' not in names(D) and D.evaluate(RAW,"shared_recipes?select=data")==[],'Dan (non choisi) ne reçoit rien, même en direct')
+    ok('Stage privé' not in str(D.evaluate(RPC,['locked_shares',{}]))+str(D.evaluate(RPC,['my_share_viewers',{}])),'Dan : même le nom du dossier est caché')
+    ok('ERR' in str(D.evaluate("clAuthed(()=>clFetch('/rest/v1/share_viewers?select=*')).then(r=>JSON.stringify(r),e=>'ERR')")) ,'table illisible directement'); ok('non autorisée' in D.evaluate(RPC,['set_share_viewers',{'p_owner':U['Ben'],'p_folder':'Stage privé','p_users':[ud]}]),'Dan ne peut pas s’ajouter au dossier de Ben')
+    ok(D.evaluate(RPC,['set_share_viewers',{'p_owner':'00000000-0000-0000-0000-000000000000','p_folder':'','p_users':[ud]}]).startswith('ERR'),'un membre ne règle pas le catalogue commun')
+    # avec mot de passe en plus
+    B.evaluate(RPC,['set_share_lock',{'p_folder':'Stage privé','p_pw':'abcd'}]); ok('Stage privé' in str(C.evaluate(RPC,['locked_shares',{}])) and 'Stage privé' not in str(D.evaluate(RPC,['locked_shares',{}])),'mot de passe : annoncé à Chloé seulement'); B.evaluate(RPC,['unlock_share',{'p_owner':U['Ben'],'p_folder':'Stage privé','p_pw':'abcd'}]); D.evaluate(RPC,['unlock_share',{'p_owner':U['Ben'],'p_folder':'Stage privé','p_pw':'abcd'}]); ok(D.evaluate(RAW,"shared_recipes?select=data")==[],'le mot de passe seul ne suffit pas à Dan'); B.evaluate(RPC,['set_share_lock',{'p_folder':'Stage privé','p_pw':''}])
+    # changement depuis la liste des dossiers : Dan à la place de Chloé
+    hide(B); tick(B); B.evaluate("PART.tab='mine';renderPartage()"); B.wait_for_timeout(300); ok('vu par 1 membre' in B.inner_text('#part-body'),'carte : vu par 1 membre'); B.screenshot(path=OUT+'pv_mine390.png'); B.click(".pf-acts [title='Qui voit ce dossier']"); B.wait_for_timeout(600); ok(B.locator('#pv-l .pk-it.on').count()==1,'réglage retrouvé'); B.click("#pv-l .pk-it:has-text('Chloe')"); B.click("#pv-l .pk-it:has-text('Dan')"); B.click('#pv-ok'); B.wait_for_timeout(700); ok('visible par 1 membre' in T(B),'message '+T(B)); tick(D); tick(C)
+    ok('Brioche secrète' in names(D) and 'Brioche secrète' not in names(C),'Dan le voit, il disparaît chez Chloé'); C.reload(); C.wait_for_timeout(2500); ok('Brioche secrète' not in names(C),'Chloé : toujours caché après rechargement')
+    # renommer
+    B.evaluate("askText=(a,b,cb)=>cb('Stage renommé');partRename('Stage privé')"); B.wait_for_timeout(1500); wait_sync(B); tick(D); tick(C); ok(db("select folder from share_viewers")=='Stage renommé' and D.evaluate("sharedList().map(x=>x.data.folder).join()")=='Stage renommé' and names(C)==[],'renommé : le choix suit')
+    # tous à nouveau, puis arrêt du partage
+    B.evaluate("pvFolder(clUid(),'Stage renommé')"); B.wait_for_timeout(600); B.click("#m-pv .pv-o:has-text('Tous les membres')"); B.click('#pv-ok'); B.wait_for_timeout(600); tick(C); ok('Brioche secrète' in names(C) and db("select count(*) from share_viewers")=='0','à nouveau pour tous')
+    B.evaluate(RPC,['set_share_viewers',{'p_owner':U['Ben'],'p_folder':'Stage renommé','p_users':[]}]); tick(B); tick(C); tick(D); ok(names(C)==[] and names(D)==[] and names(B)!=[],'liste vide : lui seul'); B.evaluate("partStopFolder('Stage renommé')"); B.wait_for_timeout(4000); tick(E); ok(names(E)==[] and db("select count(*) from share_viewers")=='0','arrêt du partage : réglage effacé après le contenu')
+    # dossier de base de l'admin, réglé depuis « Des autres »
+    db("update chat_messages set id=id"); rec(E,'B1','Pain de base','Grand livre'); E.wait_for_timeout(1500); wait_sync(E); sid=db("select id from shared_recipes where data->>'name'='Pain de base'"); E.evaluate(RPC,['admin_share_base',{'p_id':sid,'p_on':True}]); tick(E); tick(C); ok('Pain de base' in names(C),'base : visible par tous'); E.evaluate("PART.tab='others';PART.acct=null;PART.open=null;goPage('partage')"); E.wait_for_timeout(400); E.click("#part-body .pf"); E.wait_for_timeout(200); E.click("#part-body .pf:has-text('Grand livre')"); E.wait_for_timeout(300); E.click(".pf-head button:has-text('Qui le voit')"); choose(E,['Ben']); E.wait_for_timeout(400); E.screenshot(path=OUT+'pv_pc.png'); E.click('#pv-ok'); E.wait_for_timeout(700); ok('1 membre' in E.inner_text('.pf-head'),'dossier de base : 1 membre'); E.screenshot(path=OUT+'pv_dossier.png'); tick(B); tick(C); ok('Pain de base' in names(B) and 'Pain de base' not in names(C),'base réservée à Ben')
+    n0=db("select count(*) from chat_messages where channel='general'"); rec(E,'B2','Pain caché','Grand livre'); E.wait_for_timeout(1500); wait_sync(E); E.evaluate(RPC,['admin_share_base',{'p_id':db("select id from shared_recipes where data->>'name'='Pain caché'"),'p_on':True}]); ok(db("select count(*) from chat_messages where channel='general'")==n0,'pas d’annonce dans le salon pour un dossier réservé')
+    # catalogue commun
+    C.evaluate("goPage('partage')"); C.wait_for_timeout(900); ok('Catalogue commun' not in C.inner_text('.part-seg'),'membre : pas d’onglet tant qu’il est vide'); E.click(".part-seg button:has-text('Catalogue commun')"); E.wait_for_timeout(500); E.click('.ref-pub'); E.wait_for_timeout(1500); C.evaluate("goPage('home');goPage('partage')"); C.wait_for_timeout(1200); C.click(".part-seg button:has-text('Catalogue commun')"); C.wait_for_timeout(300); ok(C.locator('#ref-list .ref-r').count()>5,'Chloé voit le catalogue commun dans Partage'); C.click('#ref-top input[type=search]'); C.keyboard.type('fari',delay=60); C.evaluate("clSync()"); C.wait_for_timeout(1500); C.keyboard.type('ne'); ok(C.input_value('#ref-top input[type=search]')=='farine','recherche non interrompue par la synchro')
+    E.click(".ref-adm button:has-text('Qui le voit')"); choose(E,['Ben']); E.click('#pv-ok'); E.wait_for_timeout(700); ok('1 membre' in E.inner_text('.ref-adm'),'catalogue : 1 membre'); E.screenshot(path=OUT+'pv_ref_pc.png'); hide(C); C.evaluate("document.activeElement.blur()"); tick(C); C.wait_for_timeout(700); ok(C.evaluate("refList().length")==0 and 'Catalogue commun' not in C.inner_text('.part-seg'),'Chloé ne le voit plus'); B.evaluate("goPage('partage')"); B.wait_for_timeout(1200); B.click(".part-seg button:has-text('Catalogue commun')"); B.wait_for_timeout(300); ok(B.locator('#ref-list .ref-r').count()>5,'Ben le voit'); B.screenshot(path=OUT+'pv_ref390.png'); ok(B.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.getElementById('scroll').scrollWidth<=document.getElementById('scroll').clientWidth"),'390 px sans débord')
+    B.evaluate("PART.tab='others';renderPartage()"); B.wait_for_timeout(200); B.screenshot(path=OUT+'pv_others390.png')
+    for n,pg in list(P.items())+[('Dan',D)]: ok(not pg.errs,n+' : pas d’erreur JS '+str(pg.errs[:2]))
+    b.close()
+print('%d PASS %d FAIL'%(res.count(True),res.count(False)))
