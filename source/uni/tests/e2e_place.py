@@ -1,0 +1,34 @@
+# place de la photo, photos accordées, bon et commande dans le style du livre
+import json,re
+exec(open('/tmp/claude-0/-home-claude/68738804-a68f-5f46-9b52-b8b51de84108/scratchpad/cloud/e2e_partage2.py',encoding='utf-8').read().split("PDF=D+")[0])
+TXT="""(async()=>{var r=await bkBuildBytes();await poLibs();var d=await pdfjsLib.getDocument({data:r.bytes}).promise,o=[];for(var i=1;i<=d.numPages;i++){var t=await (await d.getPage(i)).getTextContent();o.push(t.items.map(x=>x.str).join(' '))}return o})()"""
+def T(pg): return [x.replace('\u202f',' ').replace('\xa0',' ') for x in pg.evaluate(TXT)]
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for mob in (False,True):
+        pg=newpage(b,mob); pg.goto(APP); pg.wait_for_timeout(1200); gate_server(pg); signup(pg,'Emma','po%d@t.fr'%mob); db("update profiles set status='active'"); pg.reload(); pg.wait_for_timeout(2500); wait_sync(pg,15000); pg.evaluate("document.querySelectorAll('.ov.on').forEach(e=>e.classList.remove('on'))")
+        pg.evaluate("""()=>{LS.setItem('v4_bk_ok','1');ingredients.push({id:'xf',name:'Farine T65',price:1.1,unit:'kg',cat:'Farines'},{id:'xb',name:'Beurre',price:9,unit:'kg',cat:'Crèmerie'});
+          var n=(i,q)=>({id:uid(),type:'ingredient',refId:i,qty:q,unit:'g'}), c=document.createElement('canvas');c.width=600;c.height=800;var x=c.getContext('2d');x.fillStyle='#9a938c';x.fillRect(0,0,600,800);x.fillStyle='#b5652a';x.beginPath();x.ellipse(300,420,170,130,0,0,7);x.fill();window.PH=c.toDataURL('image/jpeg',.9);
+          recipes.push({id:'b1',name:'Brioche',cat:'Viennoiserie',image:PH,items:[n('xf',1000),n('xb',500)],notes:'Pétrissage : 10 min.',createdAt:now()},{id:'b2',name:'Sablé',cat:'Biscuit',image:PH,items:[n('xf',500),n('xb',300)],notes:'Cuisson : 12 min.',createdAt:now()});persist();
+          var z=bkNew('Noël',false);z.items=[{id:'b1',m:1},{id:'b2',m:1}];z.style='stage';z.show={fam:true};bkSave(z);bkOpen(z.id);bksStep('cnt')}"""); pg.wait_for_timeout(1200)
+        G="async()=>{var o=BK_HITS;window.BK_HITS=[];try{await bkBuildBytes();return BK_HITS.filter(h=>h.t==='ph').map(h=>[h.x,h.y,h.w,h.h].map(Math.round))}finally{window.BK_HITS=o}}"
+        def seg(lab,t): pg.locator('[aria-label="%s"] button'%lab).filter(has_text=re.compile('^%s$'%t)).first.click(); pg.wait_for_timeout(120)
+        seg('Photo de la recette','Grande'); R={}
+        for t in ('Haut','Bas','Gauche','Droite'): seg('Place de la photo',t); R[t]=pg.evaluate(G)[0]
+        ok(R['Haut'][1]<60 and R['Bas'][1]>400 and R['Gauche'][0]<=0 and R['Droite'][0]>250 and R['Gauche'][3]>800,'photo en haut, en bas, à gauche, à droite '+str(R))
+        seg('Photo de la recette','Page entière'); seg('Place de la photo','Haut'); ok(pg.evaluate("bksPhoto(bkGet())+bkGet().show.pos")=='bh','place choisie en page entière : la photo passe en « Grande »')
+        pg.evaluate("bkdPhAsk('b2')"); pg.wait_for_timeout(300); ok(pg.locator('#m-bkph .bkd-fo button').count()==9 and pg.evaluate("(()=>{var a=document.querySelector('.bkd-fo img').getBoundingClientRect(),z=document.querySelectorAll('.bkd-fo button')[8].getBoundingClientRect();return Math.abs(a.right-z.right)<3&&Math.abs(a.bottom-z.bottom)<3})()"),'grille posée sur la photo')
+        seg('Place','Droite'); pg.locator('.bkd-fo button').nth(0).click(); h=pg.evaluate(G); ok(h[1][1]<60 and h[1][0]<60 and h[0][0]>250,'place propre à une recette '+str(h)); ok(pg.evaluate("JSON.stringify(bkGet().items[1].ph)")=='{"p":"d","f":[0,0]}','partie visible gardée')
+        pg.click("#m-bkph button:has-text('Toutes les recettes')"); pg.wait_for_timeout(300); h=pg.evaluate(G); ok(h[0][0]>250 and h[1][0]>250,'même place pour toutes')
+        C="async([k,t])=>{var b=bkGet();b.style=k;if(t)b.show.tone=t;else delete b.show.tone;bkSave(b);await bkExtImages(b);var o=BK_ST;BK_ST=bksStyle(b);try{var s=bkdIm(PH),i=new Image();await new Promise(r=>{i.onload=r;i.src=s});var c=document.createElement('canvas');c.width=i.width;c.height=i.height;var x=c.getContext('2d');x.drawImage(i,0,0);return [].slice.call(x.getImageData(20,20,1,1).data,0,3)}finally{BK_ST=o}}"
+        near=lambda a,b:max(abs(x-y) for x,y in zip(a,b))<=4
+        ok(near(pg.evaluate(C,['nuit','']),[31,74,88]) and near(pg.evaluate(C,['ble','']),[240,220,188]),'fond de la photo à la couleur du livre'); ok(near(pg.evaluate(C,['nuit','nat']),[154,147,140]),'couleurs naturelles au choix'); a=pg.evaluate(C,['nuit','acc']); ok(not near(a,[31,74,88]) and not near(a,[154,147,140]),'teinte du style au choix '+str(a))
+        for k in pg.evaluate("BKD_L.map(s=>s.k).concat([''])"):
+            pg.evaluate("k=>{var b=bkGet();b.style=k;b.show.tone='';b.show.cmd=true;b.show.bon=true;b.items.forEach(x=>{x.pcs=[{n:10,w:100}]});b.index={ing:true,alg:true};bkSave(b)}",k); t=T(pg); z=[x for x in t if re.search('Utilisé dans',x,re.I)]; ok(len(z)==1 and 'Brioche' in z[0] and 'Sablé' in z[0] and re.search('farines',z[0],re.I) and re.search('crèmerie',z[0],re.I) and re.search('total',z[0],re.I),'bon comme dans l’appli, style %s'%(k or 'Mon thème'))
+        e=pg.evaluate("""async()=>{var E=[],o=bksDef;for(const m of BKD_L.filter(s=>!s.vif).map(s=>s.k)){var z=bkdModel({k:'my:1',n:'x',pal:{ink:[40,30,20],beige:[240,230,220],alt:[250,245,240],sep:[180,170,160],acc:[120,40,20]}},m);bksDef=()=>z;try{await bkBuildBytes()}catch(e){E.push(m+' '+e.message)}finally{bksDef=o}}return E}"""); ok(e==[],'mes styles : toutes les pages se dessinent '+str(e))
+        pg.evaluate("(()=>{var b=bkGet();b.style='nuit';b.show.bon=false;bkSave(b);bksRe0()})()"); pg.wait_for_timeout(300); n0=pg.evaluate("orders.length"); pg.locator("label:has-text('Bon d’économat') input").first.click(); pg.wait_for_timeout(400); ok('Ajouter aussi ce bon' in pg.inner_text('#m-gf.show'),'question posée'); pg.click("text=Non, seulement dans le livre"); pg.wait_for_timeout(300); ok(pg.evaluate("orders.length")==n0,'non : rien dans les bons')
+        pg.click(".bkd-bon button:has-text('Ajouter dans mes bons')"); pg.wait_for_timeout(400); ok(pg.evaluate("orders.length")==n0+1 and pg.evaluate("bkdBonOf(bkGet()).status")=='draft','bon ajouté'); q=pg.evaluate("JSON.stringify(orderAgg(bkdBonOf(bkGet())))") if pg.evaluate("typeof orderAgg==='function'") else ''
+        pg.evaluate("(()=>{var b=bkGet();b.items[0].pcs=[{n:100,w:100}];bkSave(b);bksRe0()})()"); u=pg.evaluate("JSON.stringify(bkdBonOf(bkGet()).recs||0)+JSON.stringify(bkdBonOf(bkGet()).items||0)"); pg.click(".bkd-bon button:has-text('Mettre à jour le bon')"); pg.wait_for_timeout(400); ok(pg.evaluate("orders.length")==n0+1 and pg.evaluate("JSON.stringify(bkdBonOf(bkGet()).recs||0)+JSON.stringify(bkdBonOf(bkGet()).items||0)")!=u,'bon mis à jour, pas de doublon')
+        ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sans débord'); ok(not pg.errs,'aucune erreur JS '+str(pg.errs[:3])); pg.ctx.close()
+    b.close()
+print('%d PASS %d FAIL'%(res.count(True),res.count(False)))

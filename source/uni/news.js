@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29d',date:'29 décembre 2026',items:[
+    ['image','Choisis la place de la photo','Dans Contenu : en haut, en bas, à gauche ou à droite de la recette. Pour une seule recette, touche « Placer la photo » dans l’aperçu : tu choisis aussi la partie à garder visible.'],
+    ['sparkle','Des photos dans le ton du livre','Quand le produit est sur un fond uni, ce fond prend la couleur du style. Sinon la photo est teintée comme le livre. « Naturelles » remet les vraies couleurs.'],
+    ['bon','Le bon et la commande dans le style du livre','Le bon d’économat a la mise en page de tes bons, avec les polices et les couleurs du livre. L’appli te demande si tu veux l’ajouter aussi dans « Bons », et tu peux le mettre à jour depuis le livre.']
+  ]},
   {id:'2026-12-29c',date:'29 décembre 2026',items:[
     ['image','Tes photos dans les livres','La couverture, les pages de catégorie et les fiches prennent les photos de tes recettes. Dans Contenu, « Photo de la recette » permet la page entière. Dans Couverture, choisis la photo ou aucune. Une recette sans photo reste en texte.'],
     ['sparkle','Trois nouveaux styles','Cosmos : tes produits détourés en planètes dans un ciel de farine. Carnet : titres et cuissons écrits à la main sur la photo. Deux encres : photos tramées en rouge et bleu, comme une affiche.']

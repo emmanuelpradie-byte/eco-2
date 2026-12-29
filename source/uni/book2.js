@@ -289,7 +289,7 @@ function bk2Ext(b,lay,items){
 function bk2IdxGroups(lines){ var g=[], c=null; (lines||[]).forEach(function(l){ if(l.h){ c={h:l.h,col:l.h.charAt(0)+l.h.slice(1).toLowerCase(),rows:[]}; g.push(c); } else if(c) c.rows.push([l.n,(l.names||[]).join(', ')]); }); return g; }
 // découpe l'index en pages : [[{t:'h'|'th'|'r', …}]]
 function bk2IdxPages(X,data){
-  var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), TOP=88, y=TOP, pages=[[]];
+  var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), TOP=X.TOP||88, y=TOP, pages=[[]];
   function put(o){ o.y=y; pages[pages.length-1].push(o); y+=o.hh; }
   function next(){ pages.push([]); y=TOP; }
   bk2IdxGroups(data.lines).forEach(function(g){
