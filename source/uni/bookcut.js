@@ -2,11 +2,16 @@
 // Le produit est détouré tout seul (bkvMask). Ici, on efface un morceau resté
 // autour, on remet une partie enlevée, ou on entoure le produit soi-même.
 // Les traits sont gardés dans le livre : ph.m de la recette, ou cover.m pour la
-// photo de couverture. {s: signature de la photo, no:1 photo entière, t:[traits]}
+// photo de couverture. {s: signature de la photo, no:1 photo entière, t:[traits],
+// y:1 détourée exprès, dans un style qui garde d'habitude la photo entière}
 // trait = [type e|r|l, épaisseur, x, y, x, y…], en millièmes de la photo.
 var BKT={man:{},cur:null};
 function bktSig(src){ return src?src.length+src.slice(-14):''; }
-function bktOf(m,src){ return m&&m.s===bktSig(src)&&(m.no||m.t&&m.t.length)?m:null; }
+function bktOf(m,src){ return m&&m.s===bktSig(src)&&(m.no||m.y||m.t&&m.t.length)?m:null; }
+// couleur derrière le produit, dans les styles qui gardent la photo entière
+function bktBg(b){ var D=bksDef(b), k=D.m||D.k; return b.print==='l'||b.print==='n'?[255,255,255]:k==='carnet'?bksMix(D.pal.ink,[0,0,0],.25):k==='nuit'?D.page||[255,255,255]:BKD_BG[k]||[255,255,255]; }
+// styles qui savent poser un produit sur leur fond, même réglés sur une autre teinte
+function bktFull(b){ var D=bksDef(b), k=D.mar?'nuit_'+D.mar:D.m||D.k; return b.print!=='n'&&BKD_BG[k]&&BKD_TONE[k]?k+'+'+(b.print==='l'?'l':'c'):''; }
 function bktUses(b){ var D=bksDef(b); return !!D.tbl&&(D.k==='cosmos'||/\+/.test(bkdTk(Object.assign({},D,{print:b.print,tn:b.show&&b.show.tone||''})))); }
 // rejoue les traits sur un masque
 function bktPlay(c,T){
@@ -22,13 +27,16 @@ function bktMask(im,m0,man){
 (function(){
   var _m=bkvMask; BKT.auto=_m; bkvMask=function(im){ var man=BKT.man[im.src]; if(man&&man.no) return null; var m0=null; try{ m0=_m.apply(this,arguments); }catch(e){ if(!man) throw e; } return bktMask(im,m0,man); };
   // la correction a changé : on oublie les images déjà préparées avec cette photo
-  var W={}, _l=bkdLoad; bkdLoad=function(src){ return _l.apply(this,arguments).then(function(r){ var e=BKD_IM[src], man=W[src]||null, k=man?JSON.stringify(man):''; if(!e||(e.mk||'')===k) return r; e.mk=k; Object.keys(e.t||{}).forEach(function(z){ delete MB.al[e.t[z]]; }); delete e.t; delete e.fd; delete BKV.cut[e.s]; var q=e.s.length+e.s.slice(-48); Object.keys(BKV.im).forEach(function(z){ if(z.indexOf(q)>=0) delete BKV.im[z]; }); if(man) BKT.man[e.s]=man; else delete BKT.man[e.s]; return r; }); };
-  var _x=bkExtImages; bkExtImages=function(b){ W={}; try{ bkWith(b,function(){ (b.items||[]).forEach(function(x){ var r=x.ph&&x.ph.m&&bkR(x.id), m=r&&bktOf(x.ph.m,r.image); if(m) W[r.image]=m; }); }); var c=b.cover||{}, m=bktOf(c.m,c.img); if(m) W[c.img]=m; }catch(e){} return _x.apply(this,arguments); };
+  var W={}, WB=null, WF='', _l=bkdLoad; bkdLoad=function(src){ return _l.apply(this,arguments).then(function(r){ var e=BKD_IM[src], man=W[src]||null, yy=man&&man.y&&!man.no&&WB, bg=yy&&!WF?WB:null, k=man?JSON.stringify(man)+(yy?WF||WB:''):''; if(!e||(e.mk||'')===k) return r; e.mk=k; if(e.s0){ delete BKT.man[e.s]; e.s=e.s0; } Object.keys(e.t||{}).forEach(function(z){ delete MB.al[e.t[z]]; }); delete e.t; delete e.fd; delete e.g; delete BKV.cut[e.s]; var q=e.s.length+e.s.slice(-48); Object.keys(BKV.im).forEach(function(z){ if(z.indexOf(q)>=0) delete BKV.im[z]; }); if(man) BKT.man[e.s]=man; else delete BKT.man[e.s]; e.y=yy?WF:''; if(e.y) return bkdTon(src,WF).then(function(){ return r; }); if(!bg) return r;
+    // style à photos entières : la photo devient le produit seul, sur le papier du style
+    return bkvImg(e.s).then(function(im){ try{ var m=im&&bkvMask(im); if(!m) return r; var c=bkvCv(im.naturalWidth,im.naturalHeight), x=c.getContext('2d'); x.drawImage(im,0,0); bkdFond(c,x,im,m,bg); var u=c.toDataURL('image/jpeg',.88); e.s0=e.s; e.s=u; BKD_SZ[u]={w:c.width,h:c.height}; c.width=1; }catch(z){ if(window.console) console.warn('détourage',z); } return r; }); }); };
+  var _x=bkExtImages; bkExtImages=function(b){ W={}; try{ WB=bktUses(b)?null:bktBg(b); WF=WB?bktFull(b):''; bkWith(b,function(){ (b.items||[]).forEach(function(x){ var r=x.ph&&x.ph.m&&bkR(x.id), m=r&&bktOf(x.ph.m,r.image); if(m) W[r.image]=m; }); }); var c=b.cover||{}, m=bktOf(c.m,c.img); if(m) W[c.img]=m; }catch(e){} return _x.apply(this,arguments); };
+  var _im=bkdIm; bkdIm=function(src){ var e=BKD_IM[src]; return e&&e.y&&e.t&&e.t[e.y]&&BK_ST&&BK_ST.print!=='n'?e.t[e.y]:_im.apply(this,arguments); };
   var _k=soinKey; soinKey=function(b){ var c=b.cover||{}; return _k(b)+'|'+(b.items||[]).map(function(x){ return x.ph&&x.ph.m?JSON.stringify(x.ph.m):''; }).join('')+(c.m?JSON.stringify(c.m):''); };
   // bouton dans « Photo » d'une recette
-  var _p=bkdPhPaint; bkdPhPaint=function(){ var r=_p.apply(this,arguments), ov=document.getElementById('m-bkph'), id=bkdPhAsk.id, b=bkGet(), R=bkWith(b,function(){ return bkR(id); }), it=bkGetItem(b,id), bd=ov&&ov.querySelector('.m-body'); if(!bd||!it||!bkdHasPh(R)||bkdPlc(b,id).t==='n'||!bktUses(b)) return r;
-    var d=document.createElement('div'); d.innerHTML='<div class="bka-lb">Découpe du produit</div><button type="button" class="btn btn-ghost bkt-b" onclick="bktOpen(\''+id+'\')">'+ic('edit')+' Corriger le détourage</button>'+(bktOf(it.ph&&it.ph.m,R.image)?'<p class="bka-hint">Tu as déjà corrigé cette photo.</p>':''); var fo=bd.querySelector('.bkd-fo'), at=fo&&fo.previousElementSibling; while(d.firstChild) bd.insertBefore(d.firstChild,at); return r; };
-  var _h=bkCovHTML; bkCovHTML=function(b){ var h=_h.apply(this,arguments), c=b.cover||{}; if(!bktUses(b)||c.img&&c.full||!c.img&&(c.auto==='non'||!bkdBook(b).length)) return h; return h.replace('<div class="re-lb">Logo</div>','<button type="button" class="btn btn-ghost btn-sm bkt-b" onclick="bktOpen(\'\')">'+ic('edit')+' Corriger le détourage</button><div class="re-lb">Logo</div>'); };
+  var _p=bkdPhPaint; bkdPhPaint=function(){ var r=_p.apply(this,arguments), ov=document.getElementById('m-bkph'), id=bkdPhAsk.id, b=bkGet(), R=bkWith(b,function(){ return bkR(id); }), it=bkGetItem(b,id), bd=ov&&ov.querySelector('.m-body'); if(!bd||!it||!bkdHasPh(R)||bkdPlc(b,id).t==='n'||!bksDef(b).tbl) return r; var us=bktUses(b), mm=bktOf(it.ph&&it.ph.m,R.image);
+    var d=document.createElement('div'); d.innerHTML='<div class="bka-lb">Découpe du produit</div><button type="button" class="btn btn-ghost bkt-b" onclick="bktOpen(\''+id+'\')">'+ic('edit')+(us||mm&&mm.y?' Corriger le détourage':' Détourer le produit')+'</button><p class="bka-hint">'+(mm?mm.no?'Cette photo reste entière.':us||mm.y?'Tu as déjà corrigé cette photo.':'':us?'':'Enlève le fond de la photo pour ne garder que le produit.')+'</p>'; var fo=bd.querySelector('.bkd-fo'), at=fo&&fo.previousElementSibling; while(d.firstChild) bd.insertBefore(d.firstChild,at); return r; };
+  var _h=bkCovHTML; bkCovHTML=function(b){ var h=_h.apply(this,arguments), c=b.cover||{}; if(!bksDef(b).tbl||c.img&&c.full||!c.img&&(c.auto==='non'||!bkdBook(b).length)) return h; return h.replace('<div class="re-lb">Logo</div>','<button type="button" class="btn btn-ghost btn-sm bkt-b" onclick="bktOpen(\'\')">'+ic('edit')+(bktUses(b)?' Corriger le détourage':' Détourer le produit')+'</button><div class="re-lb">Logo</div>'); };
 })();
 // id de recette, ou '' : la photo de la couverture
 function bktOpen(id){
@@ -36,10 +44,10 @@ function bktOpen(id){
   if(!id&&!own){ var L=bkdBook(b), a=c.auto&&L.find(function(r){ return r.id===c.auto; }); if(!a&&L[0]) try{ var S=BK_ST; BK_ST=bksStyle(b); var q=bkdCovPh(b)[0]; a=q&&L.find(function(r){ return r.id===q.id; }); }catch(e){} finally{ BK_ST=S; } id=(a||L[0]||{}).id; }
   if(own){ src=c.img; man=c.m; nm='Couverture'; } else { var r=bkWith(b,function(){ return bkR(id); }), it=bkGetItem(b,id); if(!r||!it||!r.image) return; src=r.image; man=it.ph&&it.ph.m; nm=r.name; }
   man=bktOf(man,src); toast('Préparation de la photo…','info');
-  bkdLoad(src).then(function(){ return bkvImg((BKD_IM[src]||{s:src}).s); }).then(function(im){
+  bkdLoad(src).then(function(){ var e=BKD_IM[src]||{s:src}; return bkvImg(e.s0||e.s); }).then(function(im){
     if(!im){ toast('Photo illisible','err'); return; } var m0=null; try{ m0=BKT.auto(im); }catch(e){}
-    var s=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)), P=bkvCv(im.naturalWidth*s,im.naturalHeight*s), D=bksDef(b), bg=D.k==='cosmos'?D.pal.beige:BKD_BG[D.mar?'nuit_'+D.mar:D.m||D.k]||[236,232,225]; P.getContext('2d').drawImage(im,0,0,P.width,P.height);
-    BKT.cur={id:own?'':id,own:!!own,src:src,im:im,m0:m0,P:P,Q:bkvCv(P.width,P.height),bg:'rgb('+bg.join()+')',T:man&&man.t?JSON.parse(JSON.stringify(man.t)):[],fut:[],no:!!(man&&man.no),tool:m0?'e':'l',r:46,v:{s:1,x:0,y:0},pt:{},nm:nm,was:JSON.stringify(man||null)};
+    var s=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)), P=bkvCv(im.naturalWidth*s,im.naturalHeight*s), D=bksDef(b), us=bktUses(b), bg=!us?bktBg(b):D.k==='cosmos'?D.pal.beige:BKD_BG[D.mar?'nuit_'+D.mar:D.m||D.k]||[236,232,225]; P.getContext('2d').drawImage(im,0,0,P.width,P.height);
+    BKT.cur={id:own?'':id,own:!!own,src:src,im:im,m0:m0,P:P,Q:bkvCv(P.width,P.height),bg:'rgb('+bg.join()+')',T:man&&man.t?JSON.parse(JSON.stringify(man.t)):[],fut:[],no:!!(man&&man.no&&us),tool:m0?'e':'l',r:46,v:{s:1,x:0,y:0},pt:{},nm:nm,y:!us||!!(man&&man.y)}; BKT.cur.was=JSON.stringify([BKT.cur.T,BKT.cur.no]);
     bktUI(); try{ document.getElementById('toast').classList.remove('show'); }catch(e){}
   });
 }
@@ -83,10 +91,17 @@ function bktBind(cv){
   function up(e){ delete C.pt[e.pointerId]; if(two){ if(!Object.keys(C.pt).length) two=null; return; } if(!C.li) return; var L=C.li; C.li=null; if(C.touch) C.at=null; if(e.type!=='pointercancel'&&(L[0]!=='l'||L.length>9)){ C.T.push(L); C.fut=[]; } bktRe(); bktBar(); bktDraw(); }
   cv.onpointerup=up; cv.onpointercancel=up; cv.onpointerleave=function(){ if(!C.li){ C.at=null; bktDraw(); } }; cv.onwheel=function(e){ e.preventDefault(); var p=at(e); bktZoom(Math.exp(-e.deltaY*.0016),p[0],p[1]); };
 }
-function bktMan(){ var C=BKT.cur; return C.no?{s:bktSig(C.src),no:1}:C.T.length?{s:bktSig(C.src),t:C.T}:null; }
-function bktClose(){ var C=BKT.cur; if(!C){ closeMod('m-bkcut'); return; } function out(){ BKT.cur=null; closeMod('m-bkcut'); } if(JSON.stringify(bktMan())===C.was) return out(); gfAsk({title:'Garder tes corrections\u00a0?',html:'<p>Le détourage a été modifié.</p>',btn:[{t:'Enregistrer',c:'btn-gold',f:bktSave},{t:'Quitter sans enregistrer',f:out}]}); boTop('m-gf'); }
+function bktMan(){ var C=BKT.cur; var m=C.no?{no:1}:C.T.length||C.y?{t:C.T}:null; if(m){ m.s=bktSig(C.src); if(C.y&&!m.no) m.y=1; } return m; }
+function bktClose(){ var C=BKT.cur; if(!C){ closeMod('m-bkcut'); return; } function out(){ BKT.cur=null; closeMod('m-bkcut'); } if(JSON.stringify([C.T,C.no])===C.was) return out(); gfAsk({title:'Garder tes corrections\u00a0?',html:'<p>Le détourage a été modifié.</p>',btn:[{t:'Enregistrer',c:'btn-gold',f:bktSave},{t:'Quitter sans enregistrer',f:out}]}); boTop('m-gf'); }
 function bktSave(){
   var C=BKT.cur, b=bkGet(), m=bktMan(); if(!C||!b.id) return; if(C.own){ b.cover=Object.assign({},b.cover||{}); if(m) b.cover.m=m; else delete b.cover.m; } else { var o=bkGetItem(b,C.id); if(!o) return; o.ph=Object.assign({},o.ph||{}); if(m) o.ph.m=m; else delete o.ph.m; if(!Object.keys(o.ph).length) delete o.ph; }
   BKT.cur=null; bkSave(b); closeMod('m-bkcut'); var ph=document.getElementById('m-bkph'); if(ph&&ph.classList.contains('show')) bkdPhPaint(); bksRe0(); toast('Détourage enregistré','ok');
 }
 window.addEventListener('resize',function(){ if(BKT.cur&&document.getElementById('bkt-cv')) bktFit(); });
+// ── dans l'aperçu : les boutons sont directement sur la photo et sur la couverture ──
+(function(){
+  var _t=bksTools; bksTools=function(x,p,e){ var r=_t.apply(this,arguments), b=bkGet(), hs=x.querySelector('.bka-hs'); if(!hs||b.frozen||!bksDef(b).tbl) return r; hs.querySelectorAll('.h-act').forEach(function(z){ z.remove(); });
+    function add(st,t,f){ var q=document.createElement('button'); q.type='button'; q.className='h-ph h-act'; q.style.cssText=st; q.textContent=t; q.title=t; q.setAttribute('onclick',f); hs.appendChild(q); }
+    (BKS.hits||[]).forEach(function(z){ if(z.p!==p||z.t!=='ph'||!bkGetItem(b,z.id)||!bkdHasPh(bkWith(b,function(){ return bkR(z.id); }))) return; var w=z.w*(BKS.w||595)/595.28, sm=w<240; add('left:calc('+(z.x/5.9528).toFixed(2)+'% + '+(sm?0:128)+'px);top:calc('+(z.y/8.4189).toFixed(2)+'% + '+(sm?w<136?60:44:0)+'px)','Détourer','bktOpen(\''+escJS(z.id)+'\')'); });
+    if(e&&e.k==='cover'&&p===1&&BKS.fm!=='duo'&&bkcOk(b)){ add('left:0;top:0','Placer','bkcOpen()'); if(bkcK(b)!=='plein'&&bkcK(b)!=='seul') add('left:78px;top:0','Détourer','bktOpen(\'\')'); } return r; };
+})();

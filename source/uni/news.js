@@ -6,7 +6,7 @@
 var NEWS=[
   {id:'2026-12-29h',date:'29 décembre 2026',items:[
     ['book','Des fiches mieux remplies','Dans tes livres, le texte d’une recette courte s’agrandit pour occuper la page. Les notes sur les allergènes à compléter ne s’impriment plus : elles restent dans le contrôle avant le PDF.'],
-    ['edit','Corriger le détourage au doigt','Dans l’aperçu, touche « Placer la photo », puis « Corriger le détourage » : efface ce qui est en trop, remets ce qui manque ou entoure le produit.'],
+    ['edit','Corriger le détourage au doigt','Dans l’aperçu, touche « Détourer » sur la photo : efface ce qui est en trop, remets ce qui manque ou entoure le produit. Ça marche dans tous les styles.'],
     ['image','Une couverture à ton goût','Étape Couverture, « Placer le titre et la photo » : choisis la place du titre, agrandis la photo et fais-la glisser.'],
     ['grid','Déplacer les pages dans l’aperçu','Sous chaque page : monter, descendre, ou glisser la poignée. Touche « Page 5 » pour l’envoyer à un autre numéro ou dans une autre catégorie.'],
     ['file','Le bon suit le livre','Si le livre change, l’appli te dit que ton bon n’est plus à jour et le met à jour en un geste. Ce que tu as ajouté toi-même au bon reste.'],
