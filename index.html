@@ -2954,6 +2954,7 @@ html.lay-mob .tb-inst{display:none}
 @container (max-width:979px){.bka-pv{display:block}.bbn{position:relative;z-index:5}}
 .bka-tx.mb{background-size:cover;background-position:center}.bka-mg.my{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.mys-p{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.mys-p img{width:100%;display:block;border-radius:5px;box-shadow:0 2px 10px rgba(0,0,0,.18)}.mys-p .bka-mp{grid-column:1/-1}#mys-w:empty{display:none}
 @media(max-width:560px){.bka-mg.my{grid-template-columns:1fr}.mys-p{max-width:270px;margin:0 auto}}
+.bkt-g{display:flex;gap:6px;margin-right:auto}.bkt-add{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid var(--bd2,var(--bd));border-radius:10px;background:var(--card);color:var(--i);font:600 12.5px Poppins,sans-serif;cursor:pointer;white-space:nowrap}.bkt-add svg{width:16px;height:16px}.bkt-add:hover{background:var(--alt)}.bka-hs button.h-ph.h-nu{width:100%!important;background:none;border-radius:0;outline:0}@media(max-width:560px){.bkt-g{flex-basis:100%}.bkt-add{min-height:42px}}
 
 /* mode mobile forcé */
 html.lay-mob .esplit{grid-template-columns:minmax(0,1fr) minmax(0,440px);}
@@ -2995,7 +2996,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="ebc981b38b";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="51039a423a";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -13803,7 +13804,7 @@ clPushAtt=function(){
 var NEWS=[
   {id:'2026-12-29h',date:'29 décembre 2026',items:[
     ['book','Des fiches mieux remplies','Dans tes livres, le texte d’une recette courte s’agrandit pour occuper la page. Les notes sur les allergènes à compléter ne s’impriment plus : elles restent dans le contrôle avant le PDF.'],
-    ['edit','Corriger le détourage au doigt','Dans l’aperçu, touche « Détourer » sur la photo : efface ce qui est en trop, remets ce qui manque ou entoure le produit. Ça marche dans tous les styles.'],
+    ['edit','Corriger le détourage au doigt','Dans l’aperçu, touche « Détourer » au-dessus de la page : efface ce qui est en trop, remets ce qui manque ou entoure le produit. Ça marche dans tous les styles.'],
     ['image','Une couverture à ton goût','Étape Couverture, « Placer le titre et la photo » : choisis la place du titre, agrandis la photo et fais-la glisser.'],
     ['grid','Déplacer les pages dans l’aperçu','Sous chaque page : monter, descendre, ou glisser la poignée. Touche « Page 5 » pour l’envoyer à un autre numéro ou dans une autre catégorie.'],
     ['file','Le bon suit le livre','Si le livre change, l’appli te dit que ton bon n’est plus à jour et le met à jour en un geste. Ce que tu as ajouté toi-même au bon reste.'],
@@ -19460,13 +19461,25 @@ function bktSave(){
   BKT.cur=null; bkSave(b); closeMod('m-bkcut'); var ph=document.getElementById('m-bkph'); if(ph&&ph.classList.contains('show')) bkdPhPaint(); bksRe0(); toast('Détourage enregistré','ok');
 }
 window.addEventListener('resize',function(){ if(BKT.cur&&document.getElementById('bkt-cv')) bktFit(); });
-// ── dans l'aperçu : les boutons sont directement sur la photo et sur la couverture ──
+// ── aperçu : au-dessus de la couverture et de chaque recette, « Photo » et « Détourer » ;
+// sans photo, « Ajouter une photo » ──
 (function(){
-  var _t=bksTools; bksTools=function(x,p,e){ var r=_t.apply(this,arguments), b=bkGet(), hs=x.querySelector('.bka-hs'); if(!hs||b.frozen||!bksDef(b).tbl) return r; hs.querySelectorAll('.h-act').forEach(function(z){ z.remove(); });
-    function add(st,t,f){ var q=document.createElement('button'); q.type='button'; q.className='h-ph h-act'; q.style.cssText=st; q.textContent=t; q.title=t; q.setAttribute('onclick',f); hs.appendChild(q); }
-    (BKS.hits||[]).forEach(function(z){ if(z.p!==p||z.t!=='ph'||!bkGetItem(b,z.id)||!bkdHasPh(bkWith(b,function(){ return bkR(z.id); }))) return; var w=z.w*(BKS.w||595)/595.28, sm=w<240; add('left:calc('+(z.x/5.9528).toFixed(2)+'% + '+(sm?0:128)+'px);top:calc('+(z.y/8.4189).toFixed(2)+'% + '+(sm?w<136?60:44:0)+'px)','Détourer','bktOpen(\''+escJS(z.id)+'\')'); });
-    if(e&&e.k==='cover'&&p===1&&BKS.fm!=='duo'&&bkcOk(b)){ add('left:0;top:0','Placer','bkcOpen()'); if(bkcK(b)!=='plein'&&bkcK(b)!=='seul') add('left:78px;top:0','Détourer','bktOpen(\'\')'); } return r; };
+  var _t=bksTools; bksTools=function(x,p,e){ var r=_t.apply(this,arguments), b=bkGet(), t=x.querySelector('.bka-tl'), hs=x.querySelector('.bka-hs'), o=t&&t.querySelector('.bkt-g'), k=BKS.w/595.28||1; if(o) o.remove();
+    if(hs) hs.querySelectorAll('.h-ph').forEach(function(z){ var i=/bksEditAt\((\d+)/.exec(z.getAttribute('onclick')||''), h=i&&BKS.hits[+i[1]]; if(h&&h.w*k<240){ z.className='h-ph h-nu'; z.textContent=''; } });   // petite photo : on la touche, sans étiquette dessus
+    if(!t||!e||b.frozen||BKS.fm==='duo') return r; var g=bmvG(p), D=bksDef(b), L=[], add=function(l,f,i){ L.push('<button type="button" class="bkt-add" onclick="'+f+'">'+ic(i)+'<span>'+l+'</span></button>'); };
+    if(e.k==='cover'&&p===1){ if(!(b.cover||{}).img&&!bkdBook(b).length) add('Ajouter une photo','bktAdd(\'\')','image'); else if(D.tbl&&bkcOk(b)){ add('Titre et photo','bkcOpen()','image'); if(!/^(plein|seul)$/.test(bkcK(b))) add('Détourer','bktOpen(\'\')','edit'); } }
+    else if(e.k==='rec'&&g&&g.from===p){ var R=bkR(e.id), J='\''+escJS(e.id)+'\''; if(!R||!recipes.some(function(z){ return z.id===e.id; })||R.image==='⊛') return r;
+      if(!bkdHasPh(R)) add('Ajouter une photo','bktAdd('+J+')','image'); else if(D.tbl&&bkGetItem(b,e.id)){ var no=bkdPlc(b,e.id).t==='n'; add(no?'Afficher la photo':'Photo','bkdPhAsk('+J+')','image'); if(!no) add('Détourer','bktOpen('+J+')','edit'); } }
+    if(!L.length) return r; var q=document.createElement('div'); q.className='bkt-g'; q.innerHTML=L.join(''); t.insertBefore(q,t.firstChild); return r; };
 })();
+function bktAdd(id){
+  if(bk2Frozen()) return; var i=document.getElementById('bkt-file'); if(!i){ i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.id='bkt-file'; i.style.display='none'; document.body.appendChild(i); i.onchange=function(){ var f=i.files&&i.files[0], k=i.getAttribute('data-id'); i.value=''; if(f) bktPut(k,f); }; } i.setAttribute('data-id',id); i.click();
+}
+function bktPut(id,f){
+  if(f.type&&!/^image\//.test(f.type)){ toast('Choisis une image','err'); return; } toast('Ajout de la photo…','info');
+  attReadFile(f).then(function(d){ return attShrinkImage(d,1400,.85); }).then(function(d){ return bkvImg(d).then(function(im){ if(!im) throw 0; var b=bkGet(); if(!id){ b.cover=Object.assign({},b.cover||{},{img:d,imgW:im.naturalWidth,imgH:im.naturalHeight}); bkSave(b); bkCovRefresh(); toast('Photo de couverture ajoutée','ok'); return; }
+      var r=recipes.find(function(x){ return x.id===id; }); if(!r) return; r.image=d; r.updatedAt=now(); persist(); if(b.show&&b.show.photo==='n'){ delete b.show.photo; } bkSave(b); renderLivre(true); bksLive(true); toast('Photo ajoutée à « '+r.name+' »','ok'); }); }).catch(function(){ toast('Image illisible','err'); });
+}
 
 // ══ LIVRE : COUVERTURE PLUS LIBRE ══════════════════════════════════════
 // cover.tp : place du titre (h haut, m milieu, b bas, g/d bandeau à gauche ou à

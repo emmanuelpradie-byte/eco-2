@@ -98,10 +98,22 @@ function bktSave(){
   BKT.cur=null; bkSave(b); closeMod('m-bkcut'); var ph=document.getElementById('m-bkph'); if(ph&&ph.classList.contains('show')) bkdPhPaint(); bksRe0(); toast('Détourage enregistré','ok');
 }
 window.addEventListener('resize',function(){ if(BKT.cur&&document.getElementById('bkt-cv')) bktFit(); });
-// ── dans l'aperçu : les boutons sont directement sur la photo et sur la couverture ──
+// ── aperçu : au-dessus de la couverture et de chaque recette, « Photo » et « Détourer » ;
+// sans photo, « Ajouter une photo » ──
 (function(){
-  var _t=bksTools; bksTools=function(x,p,e){ var r=_t.apply(this,arguments), b=bkGet(), hs=x.querySelector('.bka-hs'); if(!hs||b.frozen||!bksDef(b).tbl) return r; hs.querySelectorAll('.h-act').forEach(function(z){ z.remove(); });
-    function add(st,t,f){ var q=document.createElement('button'); q.type='button'; q.className='h-ph h-act'; q.style.cssText=st; q.textContent=t; q.title=t; q.setAttribute('onclick',f); hs.appendChild(q); }
-    (BKS.hits||[]).forEach(function(z){ if(z.p!==p||z.t!=='ph'||!bkGetItem(b,z.id)||!bkdHasPh(bkWith(b,function(){ return bkR(z.id); }))) return; var w=z.w*(BKS.w||595)/595.28, sm=w<240; add('left:calc('+(z.x/5.9528).toFixed(2)+'% + '+(sm?0:128)+'px);top:calc('+(z.y/8.4189).toFixed(2)+'% + '+(sm?w<136?60:44:0)+'px)','Détourer','bktOpen(\''+escJS(z.id)+'\')'); });
-    if(e&&e.k==='cover'&&p===1&&BKS.fm!=='duo'&&bkcOk(b)){ add('left:0;top:0','Placer','bkcOpen()'); if(bkcK(b)!=='plein'&&bkcK(b)!=='seul') add('left:78px;top:0','Détourer','bktOpen(\'\')'); } return r; };
+  var _t=bksTools; bksTools=function(x,p,e){ var r=_t.apply(this,arguments), b=bkGet(), t=x.querySelector('.bka-tl'), hs=x.querySelector('.bka-hs'), o=t&&t.querySelector('.bkt-g'), k=BKS.w/595.28||1; if(o) o.remove();
+    if(hs) hs.querySelectorAll('.h-ph').forEach(function(z){ var i=/bksEditAt\((\d+)/.exec(z.getAttribute('onclick')||''), h=i&&BKS.hits[+i[1]]; if(h&&h.w*k<240){ z.className='h-ph h-nu'; z.textContent=''; } });   // petite photo : on la touche, sans étiquette dessus
+    if(!t||!e||b.frozen||BKS.fm==='duo') return r; var g=bmvG(p), D=bksDef(b), L=[], add=function(l,f,i){ L.push('<button type="button" class="bkt-add" onclick="'+f+'">'+ic(i)+'<span>'+l+'</span></button>'); };
+    if(e.k==='cover'&&p===1){ if(!(b.cover||{}).img&&!bkdBook(b).length) add('Ajouter une photo','bktAdd(\'\')','image'); else if(D.tbl&&bkcOk(b)){ add('Titre et photo','bkcOpen()','image'); if(!/^(plein|seul)$/.test(bkcK(b))) add('Détourer','bktOpen(\'\')','edit'); } }
+    else if(e.k==='rec'&&g&&g.from===p){ var R=bkR(e.id), J='\''+escJS(e.id)+'\''; if(!R||!recipes.some(function(z){ return z.id===e.id; })||R.image==='⊛') return r;
+      if(!bkdHasPh(R)) add('Ajouter une photo','bktAdd('+J+')','image'); else if(D.tbl&&bkGetItem(b,e.id)){ var no=bkdPlc(b,e.id).t==='n'; add(no?'Afficher la photo':'Photo','bkdPhAsk('+J+')','image'); if(!no) add('Détourer','bktOpen('+J+')','edit'); } }
+    if(!L.length) return r; var q=document.createElement('div'); q.className='bkt-g'; q.innerHTML=L.join(''); t.insertBefore(q,t.firstChild); return r; };
 })();
+function bktAdd(id){
+  if(bk2Frozen()) return; var i=document.getElementById('bkt-file'); if(!i){ i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.id='bkt-file'; i.style.display='none'; document.body.appendChild(i); i.onchange=function(){ var f=i.files&&i.files[0], k=i.getAttribute('data-id'); i.value=''; if(f) bktPut(k,f); }; } i.setAttribute('data-id',id); i.click();
+}
+function bktPut(id,f){
+  if(f.type&&!/^image\//.test(f.type)){ toast('Choisis une image','err'); return; } toast('Ajout de la photo…','info');
+  attReadFile(f).then(function(d){ return attShrinkImage(d,1400,.85); }).then(function(d){ return bkvImg(d).then(function(im){ if(!im) throw 0; var b=bkGet(); if(!id){ b.cover=Object.assign({},b.cover||{},{img:d,imgW:im.naturalWidth,imgH:im.naturalHeight}); bkSave(b); bkCovRefresh(); toast('Photo de couverture ajoutée','ok'); return; }
+      var r=recipes.find(function(x){ return x.id===id; }); if(!r) return; r.image=d; r.updatedAt=now(); persist(); if(b.show&&b.show.photo==='n'){ delete b.show.photo; } bkSave(b); renderLivre(true); bksLive(true); toast('Photo ajoutée à « '+r.name+' »','ok'); }); }).catch(function(){ toast('Image illisible','err'); });
+}
