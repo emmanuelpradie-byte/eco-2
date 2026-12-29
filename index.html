@@ -2950,7 +2950,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="2f4e7052cd";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="436ceb9d60";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -14550,7 +14550,7 @@ function bk2BonsDays(){
 function bk2Wrap(X,txt,w){ return X.doc.splitTextToSize(String(txt||''),w); }
 function bk2DrawChap(X,id,lay){
   var b=X.b, chs=bkChaps(b), i=chs.findIndex(function(c){ return c.id===id; }), c=chs[i]; if(!c) return;
-  if(BK_ST&&BK_ST.k){ bksSection(X,i+1,c.name,lay.filter(function(e){ return e.k==='rec'&&bkGroupOf(b,e.id)===id; }).map(function(e){ return bkR(e.id); }).filter(Boolean)); return; }
+  if(BK_ST&&BK_ST.tbl){ bkdSection(X,c.name,lay.filter(function(e){ return e.k==='rec'&&bkGroupOf(b,e.id)===id; }).map(function(e){ return bkR(e.id); }).filter(Boolean)); return; }
   var doc=X.doc, F=X.F; X.chrome(c.name.toUpperCase().slice(0,28),0);
   var y=X.PH/2-120;
   doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',X.GREY); doc.text('PARTIE '+(i+1),X.cx,y,{align:'center',charSpace:2}); y+=40;

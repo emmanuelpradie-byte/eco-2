@@ -218,7 +218,7 @@ function bk2BonsDays(){
 function bk2Wrap(X,txt,w){ return X.doc.splitTextToSize(String(txt||''),w); }
 function bk2DrawChap(X,id,lay){
   var b=X.b, chs=bkChaps(b), i=chs.findIndex(function(c){ return c.id===id; }), c=chs[i]; if(!c) return;
-  if(BK_ST&&BK_ST.k){ bksSection(X,i+1,c.name,lay.filter(function(e){ return e.k==='rec'&&bkGroupOf(b,e.id)===id; }).map(function(e){ return bkR(e.id); }).filter(Boolean)); return; }
+  if(BK_ST&&BK_ST.tbl){ bkdSection(X,c.name,lay.filter(function(e){ return e.k==='rec'&&bkGroupOf(b,e.id)===id; }).map(function(e){ return bkR(e.id); }).filter(Boolean)); return; }
   var doc=X.doc, F=X.F; X.chrome(c.name.toUpperCase().slice(0,28),0);
   var y=X.PH/2-120;
   doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',X.GREY); doc.text('PARTIE '+(i+1),X.cx,y,{align:'center',charSpace:2}); y+=40;
