@@ -62,18 +62,20 @@ function boSec(kind,name,ch){ return {id:'s'+(++BO.k),kind:kind,name:name,ch:ch=
 // découpe l'ordre des pages en parties
 function boCut(b,lay){
   return boCtx(b,function(){
-    var chs=bkChaps(b), last=-1, cur=boSec('start',BO_ST), out=[cur], end=boSec('end',BO_EN), tail=false;
+    var chs=bkChaps(b), last=-1, cur=boSec('start',BO_ST), out=[cur], end=boSec('end',BO_EN), anx=null, tail=false;
     function cat(n){ var c=chs.find(function(x){ return x.name===n; }); cur=boSec('cat',n,chs.length&&n!==BK_SUB?c?c.id:'':null); out.push(cur); }
     lay.forEach(function(e,i){ if(e.k==='rec'||e.k==='fam'||e.k==='chap') last=i; });
     lay.forEach(function(e,i){
-      if(i>last){ var t=e.k==='text'&&(b.texts||[]).find(function(x){ return x.id===e.id; }); if(!tail&&t&&cur.ch&&t.pos===cur.ch){ cur.items.push(e); return; } tail=true; end.items.push(e); return; }
+      if(i>last){ var t=e.k==='text'&&(b.texts||[]).find(function(x){ return x.id===e.id; }); if(!tail&&t&&cur.ch&&t.pos===cur.ch){ cur.items.push(e); return; } tail=true; if(e.k==='anx'||bkAnxK(e)) anx=anx||boSec('anx',BK_ANX); if(e.k==='anx') anx.page=e; else (anx||end).items.push(e); return; }
       if(e.k==='fam'||e.k==='chap'){ var c=e.k==='chap'&&chs.find(function(x){ return x.id===e.id; }); cat(e.k==='fam'?e.id:c?c.name:'?'); cur.page=e; return; }
       if(e.k==='rec'){ var n=bkCatOf(bkR(e.id)); if(cur.kind!=='cat'||cur.name!==n) cat(n); }
       cur.items.push(e);
     });
-    out.push(end); return out;
+    out.push(end); if(anx) out.push(anx); return out;
   });
 }
+// l'intercalaire d'une partie n'existe que si elle contient une recette (ou, pour l'annexe, le bon ou l'index)
+function boPg(s,L){ L=L||s.items; return s.page&&L.some(function(e){ return s.kind==='anx'?bkAnxK(e):e.k==='rec'; }); }
 function boHasRec(s){ return s.items.some(function(e){ return e.k==='rec'; }); }
 function boSecOf(k){ return BO.secs.find(function(s){ return s.page&&s.page.key===k||s.items.some(function(e){ return e.key===k; }); }); }
 function boPin(k){ return BO.secs.some(function(s){ return s.page&&s.page.key===k; }); }
@@ -81,7 +83,7 @@ function boE(k){ return BO.lay.find(function(e){ return e.key===k; }); }
 function boSecN(e){ return BO.n[e.key]||1; }
 // ordre à plat + numéros de page
 function boFlat(){
-  var L=[], p=1; BO.pg={}; BO.secs.forEach(function(s){ if(s.page&&boHasRec(s)) L.push(s.page); s.items.forEach(function(e){ L.push(e); }); });
+  var L=[], p=1; BO.pg={}; BO.secs.forEach(function(s){ if(boPg(s)) L.push(s.page); s.items.forEach(function(e){ L.push(e); }); });
   BO.lay=L; var rg=L.map(function(e,i){ var n=boSecN(e), r={e:i,from:p,to:p+n-1}; BO.pg[e.key]=[r.from,r.to]; p+=n; return r; }); BO.np=p-1;
   if(bkFm(BO.b)==='duo'){ var of=bkSheets(L,rg,p-1).of; L.forEach(function(e){ BO.pg[e.key]=BO.pg[e.key].map(function(x){ return of[x]; }); }); BO.np=of[p-1]||0; }
 }
@@ -174,15 +176,15 @@ function boCard(e,pin){
       '<div class="po-th" onclick="boPick(event,'+K+')"><div class="po-img" style="transform:rotate('+(e.rot||0)+'deg)" id="bo-i-'+e.key+'">'+(e.k==='blank'?'<span class="po-blank">Page blanche</span>':'')+'</div></div>'+
       '<b class="bo-p" data-p="'+e.key+'">'+boNum(e.key)+'</b><div class="po-n bo-l" title="'+esc(lab)+'">'+esc(lab)+(BO.auto[e.id]&&e.k==='rec'?' <small>(sous-recette)</small>':'')+'</div></div>';
 }
-function boSecInfo(s){ var L=(s.page&&boHasRec(s)?[s.page]:[]).concat(s.items); if(!L.length) return 'vide'; var n=L.reduce(function(a,e){ return a+boSecN(e); },0), a=BO.pg[L[0].key], z=BO.pg[L[L.length-1].key]; return n+' page'+(n>1?'s':'')+' · p. '+(a[0]===z[1]?a[0]:a[0]+' à '+z[1]); }
+function boSecInfo(s){ var L=(boPg(s)?[s.page]:[]).concat(s.items); if(!L.length) return 'vide'; var n=L.reduce(function(a,e){ return a+boSecN(e); },0), a=BO.pg[L[0].key], z=BO.pg[L[L.length-1].key]; return n+' page'+(n>1?'s':'')+' · p. '+(a[0]===z[1]?a[0]:a[0]+' à '+z[1]); }
 function boRender(){
   if(!BO) return; boBar(); var g=document.getElementById('bo-grid'), st=g.scrollTop, old=null, cats=BO.secs.filter(function(s){ return s.kind==='cat'; });
   if(BO.anim&&BO.lay.length<160&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ old={}; g.querySelectorAll('.po-pg').forEach(function(c){ old[c.getAttribute('data-k')]=c.getBoundingClientRect(); }); } BO.anim=false;
   g.style.setProperty('--po-w',BO.zoom+'px');
   g.innerHTML='<p class="bo-tip">'+(matchMedia('(pointer:coarse)').matches?'Appuie longuement sur une page pour la déplacer.':'Glisse une page pour la déplacer.')+' Les numéros suivent, et une recette posée dans une autre partie change de '+(bkChaps(BO.b).length?'chapitre':'catégorie')+' dans ce livre.</p>'+BO.secs.map(function(s){
-    var i=cats.indexOf(s), c=s.kind==='cat', S='\''+s.id+'\'', has=boHasRec(s);
-    return '<section class="bo-sec '+s.kind+(s.items.length?'':' vide')+'" data-s="'+s.id+'" aria-label="'+esc(s.name)+'"><header class="bo-sh">'+(c?catDot(s.name):'')+'<b>'+esc(s.name)+'</b><small data-si="'+s.id+'">'+boSecInfo(s)+'</small>'+(c?'<span class="bo-sb">'+(s.sub||s.ch===''?'':'<button type="button" onclick="boRenSec('+S+')" aria-label="Renommer « '+esc(s.name)+' »" title="Renommer">'+ic('edit')+'</button>')+'<button type="button" onclick="boSecMove('+S+',-1)" aria-label="Monter la partie « '+esc(s.name)+' »" title="Monter la partie"'+(i?'':' disabled')+'>'+ic('chev-up')+'</button><button type="button" onclick="boSecMove('+S+',1)" aria-label="Descendre la partie « '+esc(s.name)+' »" title="Descendre la partie"'+(i<cats.length-1?'':' disabled')+'>'+ic('chev-down')+'</button></span>':'')+'</header>'+
-      '<div class="bo-cs">'+(s.page&&has?boCard(s.page,true):'')+s.items.map(function(e){ return boCard(e); }).join('')+(s.items.length?'<div class="po-gap" data-e="'+s.id+'"><button type="button" class="po-plus" title="Ajouter à la fin" aria-label="Ajouter une page à la fin de « '+esc(s.name)+' »" onclick="boInsMenu(this,\'\','+S+')">'+ic('plus')+'</button></div>':'<div class="bo-em">'+(c?'Dépose une recette ici':'Dépose une page ici')+'</div>')+'</div></section>';
+    var i=cats.indexOf(s), c=s.kind==='cat', S='\''+s.id+'\'';
+    return '<section class="bo-sec '+s.kind+(s.items.length?'':' vide')+(s.kind==='end'&&!s.items.length&&BO.secs.some(function(x){ return x.kind==='anx'; })?' off':'')+'" data-s="'+s.id+'" aria-label="'+esc(s.name)+'"><header class="bo-sh">'+(c?catDot(s.name):'')+'<b>'+esc(s.name)+'</b><small data-si="'+s.id+'">'+boSecInfo(s)+'</small>'+(c?'<span class="bo-sb">'+(s.sub||s.ch===''?'':'<button type="button" onclick="boRenSec('+S+')" aria-label="Renommer « '+esc(s.name)+' »" title="Renommer">'+ic('edit')+'</button>')+'<button type="button" onclick="boSecMove('+S+',-1)" aria-label="Monter la partie « '+esc(s.name)+' »" title="Monter la partie"'+(i?'':' disabled')+'>'+ic('chev-up')+'</button><button type="button" onclick="boSecMove('+S+',1)" aria-label="Descendre la partie « '+esc(s.name)+' »" title="Descendre la partie"'+(i<cats.length-1?'':' disabled')+'>'+ic('chev-down')+'</button></span>':'')+'</header>'+
+      '<div class="bo-cs">'+(boPg(s)?boCard(s.page,true):'')+s.items.map(function(e){ return boCard(e); }).join('')+(s.items.length?'<div class="po-gap" data-e="'+s.id+'"><button type="button" class="po-plus" title="Ajouter à la fin" aria-label="Ajouter une page à la fin de « '+esc(s.name)+' »" onclick="boInsMenu(this,\'\','+S+')">'+ic('plus')+'</button></div>':'<div class="bo-em">'+(c?'Dépose une recette ici':'Dépose une page ici')+'</div>')+'</div></section>';
   }).join('');
   g.scrollTop=st;
   document.getElementById('bo-foot').innerHTML='<button class="btn btn-ghost" onclick="boClose()">Annuler</button><button class="btn btn-ghost" onclick="boSave(false)">'+ic('check')+' Enregistrer<span class="bo-lg"> l’ordre</span></button><button class="btn btn-gold" onclick="boSave(true)">'+ic('pdf')+' Créer le livre</button>';
@@ -238,12 +240,12 @@ function boMove(d){ var K=boSelK().filter(function(k){ return !boPin(k); }); if(
 function boToPage(keys,n){
   n=Math.max(1,Math.min(BO.np,Math.round(n)||1)); var P={}, p=1, t=null; keys.forEach(function(k){ P[k]=1; });
   BO.secs.forEach(function(s,si){ if(t) return; var L=s.items.filter(function(e){ return !P[e.key]; });
-    if(s.page&&boHasRec(s)){ if(p>=n&&si){ t=[si-1,BO.secs[si-1].items.length]; return; } p+=boSecN(s.page); }
+    if(boPg(s)){ if(p>=n&&si){ t=[si-1,BO.secs[si-1].items.length]; return; } p+=boSecN(s.page); }
     s.items.forEach(function(e,i){ if(t||P[e.key]) return; if(p>=n) t=[si,i]; else p+=boSecN(e); }); });
   if(!t) t=[BO.secs.length-1,BO.secs[BO.secs.length-1].items.length]; boMoveTo(keys,t[0],t[1],'changer de page');
 }
 // numéro qu'aurait la page posée à cet endroit
-function boFuture(keys,si,idx){ var P={}, p=1; keys.forEach(function(k){ P[k]=1; }); for(var i=0;i<=si;i++){ var s=BO.secs[i]; if(s.page&&(s.items.some(function(e){ return e.k==='rec'&&!P[e.key]; })||i===si&&keys.some(function(k){ return boE(k).k==='rec'; }))) p+=boSecN(s.page); s.items.forEach(function(e,j){ if(!P[e.key]&&(i<si||j<idx)) p+=boSecN(e); }); } return p; }
+function boFuture(keys,si,idx){ var P={}, p=1; keys.forEach(function(k){ P[k]=1; }); for(var i=0;i<=si;i++){ var s=BO.secs[i]; if(boPg(s,s.items.filter(function(e){ return !P[e.key]; }).concat(i===si?keys.map(boE):[]))) p+=boSecN(s.page); s.items.forEach(function(e,j){ if(!P[e.key]&&(i<si||j<idx)) p+=boSecN(e); }); } return p; }
 // ── glisser : souris tout de suite, doigt après un appui long ──
 var BOD=null, BO_SUP=0;
 function boDragInit(g){
@@ -270,7 +272,7 @@ function boDragOn(){
   (function loop(){ if(!BOD||!BOD.on) return; var r=g.getBoundingClientRect(), z=70, v=BOD.y<r.top+z?-(r.top+z-BOD.y):BOD.y>r.bottom-z?BOD.y-(r.bottom-z):0; if(v) g.scrollTop+=Math.max(-22,Math.min(22,v/3)); boAim(); BOD.f=requestAnimationFrame(loop); })();
 }
 function boAim(){
-  var g=document.getElementById('bo-grid'), G=g.getBoundingClientRect(), x=BOD.x, y=BOD.y, S=[].slice.call(g.querySelectorAll('.bo-sec')), b=null, bd=1e9;
+  var g=document.getElementById('bo-grid'), G=g.getBoundingClientRect(), x=BOD.x, y=BOD.y, S=[].slice.call(g.querySelectorAll('.bo-sec:not(.off)')), b=null, bd=1e9;
   BOD.h.classList.toggle('lf',x>innerWidth-200); BOD.h.style.transform='translate('+(x>innerWidth-200?x-12-BOD.h.offsetWidth:x+12)+'px,'+(y+(BOD.touch?-120:12))+'px)';
   S.forEach(function(s){ var r=s.getBoundingClientRect(), d=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0; if(d<bd){ bd=d; b=s; } }); if(!b) return;
   var si=BO.secs.findIndex(function(s){ return s.id===b.getAttribute('data-s'); }), t=boNorm(si,BO.secs[si].items.length,BOD.rec), idx=t[1], q;
@@ -297,7 +299,7 @@ function boMenu(k){
   var secs=BO.secs.filter(function(s){ return s.kind==='cat'||!rec; }), cur=M.length&&boSecOf(M[0]), same=cur&&M.every(function(x){ return boSecOf(x)===cur; }), s=pin&&boSecOf(K[0]);
   document.getElementById('bopg-b').innerHTML=(M.length?'<form class="bo-go" onsubmit="event.preventDefault();var v=+this.n.value;closeMod(\'m-bopg\');boToPage(BO.mk,v)"><label for="bo-go">Mettre à la page</label><input class="fi" id="bo-go" name="n" type="number" inputmode="numeric" min="1" max="'+BO.np+'" value="'+BO.pg[M[0]][0]+'"><button class="btn btn-gold btn-sm">Déplacer</button></form>'+
       '<div class="re-lb">'+(rec?bkChaps(BO.b).length?'Chapitre':'Catégorie dans ce livre':'Partie du livre')+'</div><div class="bk2-opts bo-to">'+secs.map(function(z){ var on=same&&z===cur; return '<button type="button" class="bkf-o bk2-o'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="closeMod(\'m-bopg\');boToSec(\''+z.id+'\')"><b>'+esc(z.name)+'</b></button>'; }).join('')+(rec?'<button type="button" class="bkf-o bk2-o" onclick="closeMod(\'m-bopg\');boNewSec(BO.mk)">'+ic('plus')+'<b>Nouvelle…</b></button>':'')+'</div>':'')+
-    (one?a(pin?'boSecMove(\''+s.id+'\',-1)':'boMoveOne('+i+',-1)','chev-left',pin?'Avancer toute la partie':'Avancer d’une place',!pin&&!boStep(K,-1))+a(pin?'boSecMove(\''+s.id+'\',1)':'boMoveOne('+i+',1)','chev-right',pin?'Reculer toute la partie':'Reculer d’une place',!pin&&!boStep(K,1)):'')+
+    (one&&!(pin&&s.kind==='anx')?a(pin?'boSecMove(\''+s.id+'\',-1)':'boMoveOne('+i+',-1)','chev-left',pin?'Avancer toute la partie':'Avancer d’une place',!pin&&!boStep(K,-1))+a(pin?'boSecMove(\''+s.id+'\',1)':'boMoveOne('+i+',1)','chev-right',pin?'Reculer toute la partie':'Reculer d’une place',!pin&&!boStep(K,1)):'')+
     a('boRotK(-90)','undo','Pivoter à gauche')+a('boRotK(90)','redo','Pivoter à droite')+(one&&!pin?a('boInsertBlank(\''+K[0]+'\')','file','Page blanche avant')+a('boInsertPdf(\''+K[0]+'\')','upload','Pages d’un PDF avant'):'')+a('boDelK()','trash',one?'Retirer du livre':'Retirer ces pages du livre');
   openMod('m-bopg');
 }
@@ -339,7 +341,7 @@ function boInsertPdf(k,sid){
   f.click();
 }
 // ── parties : ajouter, renommer, déplacer ──
-function boSecMove(id,d){ var i=BO.secs.findIndex(function(s){ return s.id===id; }), j=i+d; if(i<0||!BO.secs[j]||BO.secs[j].kind!=='cat') return; boSnap('déplacer la partie'); var t=BO.secs[i]; BO.secs[i]=BO.secs[j]; BO.secs[j]=t; boDone(); var h=document.querySelector('#bo-grid .bo-sec[data-s="'+id+'"]'); if(h) h.scrollIntoView({block:'nearest'}); }
+function boSecMove(id,d){ var i=BO.secs.findIndex(function(s){ return s.id===id; }), j=i+d; if(i<0||BO.secs[i].kind!=='cat'||!BO.secs[j]||BO.secs[j].kind!=='cat') return; boSnap('déplacer la partie'); var t=BO.secs[i]; BO.secs[i]=BO.secs[j]; BO.secs[j]=t; boDone(); var h=document.querySelector('#bo-grid .bo-sec[data-s="'+id+'"]'); if(h) h.scrollIntoView({block:'nearest'}); }
 function boAskName(t,v,ok,f){
   gfAsk({title:t,html:'<input class="fi" id="bo-nm" maxlength="60" value="'+esc(v)+'" aria-label="'+esc(t)+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();gfPick(0)}">',btn:[{t:ok,c:'btn-gold',f:function(){ var n=document.getElementById('bo-nm').value.trim(); if(n&&BO) f(n); }},{t:'Annuler'}]}); boTop('m-gf');
   setTimeout(function(){ var i=document.getElementById('bo-nm'); if(i){ i.focus(); i.select(); } },60);
@@ -347,17 +349,17 @@ function boAskName(t,v,ok,f){
 function boNewSec(keys){
   var ch=bkChaps(BO.b).length>0, K=keys&&keys.slice(); boAskName(ch?'Nouveau chapitre':'Nouvelle catégorie','',K?'Créer et y mettre la recette':'Créer',function(n){
     var s=BO.secs.find(function(x){ return x.kind==='cat'&&x.name===n; }); boSnap('nouvelle partie');
-    if(!s){ s=boSec('cat',n,ch?'c'+uid():null); if(ch?BO.b.chapPages!==false:BO.b.show&&BO.b.show.fam===true) s.page={k:ch?'chap':'fam',id:ch?s.ch:n,key:'e'+(++BO.k)}; BO.secs.splice(BO.secs.length-1,0,s); }
+    if(!s){ s=boSec('cat',n,ch?'c'+uid():null); if(ch?BO.b.chapPages!==false:BO.b.show&&BO.b.show.fam===true) s.page={k:ch?'chap':'fam',id:ch?s.ch:n,key:'e'+(++BO.k)}; BO.secs.splice(BO.secs.findIndex(function(x){ return x.kind==='end'; }),0,s); }
     var c=K?boPlace(K,BO.secs.indexOf(s),s.items.length):[]; boDone(); boTold(c); var h=document.querySelector('#bo-grid .bo-sec[data-s="'+s.id+'"]'); if(h) h.scrollIntoView({block:'center'});
   });
 }
 function boRenSec(id){ var s=BO.secs.find(function(x){ return x.id===id; }); if(!s) return; boAskName(s.ch?'Renommer le chapitre':'Renommer dans ce livre',s.name,'Renommer',function(n){ s=BO.secs.find(function(x){ return x.id===id; }); if(!s||n===s.name) return; boSnap('renommer'); s.name=n; s.sub=!s.ch&&n===BK_SUB; if(s.page&&s.page.k==='fam') s.page.id=n; boDone(); }); }
 function boSortCat(){
-  boSnap('ranger de A à Z'); var by={}, L=[], st=BO.secs[0], en=BO.secs[BO.secs.length-1];
-  BO.secs.slice(1,-1).forEach(function(s){ var o=by[s.name]; if(o){ o.items=o.items.concat(s.items); if(!o.page) o.page=s.page; } else { by[s.name]=s; L.push(s); } });
+  boSnap('ranger de A à Z'); var by={}, L=[], st=BO.secs[0], en=BO.secs.filter(function(s){ return s.kind==='end'||s.kind==='anx'; });
+  BO.secs.forEach(function(s){ if(s.kind!=='cat') return; var o=by[s.name]; if(o){ o.items=o.items.concat(s.items); if(!o.page) o.page=s.page; } else { by[s.name]=s; L.push(s); } });
   var ch=bkChaps(BO.b).length; if(!ch) L.sort(function(a,c){ return a.sub-c.sub||a.name.localeCompare(c.name,'fr'); });
   L.forEach(function(s){ var r=s.items.filter(function(e){ return e.k==='rec'; }).sort(function(a,c){ return boLabel(a).localeCompare(boLabel(c),'fr'); }), i=0; s.items=s.items.map(function(e){ return e.k==='rec'?r[i++]:e; }); });
-  BO.secs=[st].concat(L,[en]); boDone();
+  BO.secs=[st].concat(L,en); boDone();
 }
 // ── enregistrer ──
 // le livre tel qu'il est organisé à l'écran (sans l'enregistrer)

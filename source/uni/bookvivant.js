@@ -40,6 +40,7 @@ function bkvMask(im){
   var Q=new Uint8Array(N); for(i=0;i<N;i++) Q[i]=M[i]&&L2[i]<-3&&L2[i]>-40&&D2[i]<(dk?9:12.5)?1:0; Q=mor(mor(Q,0),1); var fr=[], G=new Uint8Array(N); for(i=0;i<N;i++) if(!M[i]) fr.push(i); for(var dep=0;dep<20;dep++){ var nx=[]; for(j=0;j<fr.length;j++){ k=fr[j]; [k-1,k+1,k-w2,k+w2].forEach(function(z){ if(z>=0&&z<N&&Q[z]&&M[z]&&!G[z]){ G[z]=1; nx.push(z); } }); } fr=nx; if(!fr.length) break; }
   var tot=0; for(i=0;i<N;i++) tot+=M[i]; var gl=label(G,1); for(i=0;i<N;i++) if(G[i]&&gl.s[gl.l[i]]<.09*tot) M[i]=0; M=mor(mor(M,0),1);
   var C=label(M,1), mx=Math.max.apply(null,C.s.slice(0,20000)); tot=0; for(i=0;i<N;i++) if(M[i]){ if(C.s[C.l[i]]<mx*.04) M[i]=0; else tot++; }
+  var H2=label(M,0); for(i=0;i<N;i++){ k=H2.l[i]; if(k&&k!==H2.l[0]&&H2.s[k]<.009*tot) M[i]=1; }   // petit décor clair dans le produit (étoile farinée…) : pas un trou
   var ed=0; for(i=0;i<w;i++) ed+=M[P*w2+i+P]+M[(P+h-1)*w2+i+P]; for(j=0;j<h;j++) ed+=M[(j+P)*w2+P]+M[(j+P)*w2+P+w-1];
   if(tot<.025*n||tot>.8*n||ed/(2*(w+h))>.13) return null;
   // bord adouci

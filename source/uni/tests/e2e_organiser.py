@@ -41,15 +41,15 @@ def drag(pg,mob,a,b,right=False):
 with sync_playwright() as p:
   for mob in (False,True):
     print('=====','téléphone' if mob else 'ordinateur'); pg=openo(p,mob); L=lambda: pg.evaluate(FL)
-    ok(L()=='[cover] [toc] [Boulangerie] cam sei tra [Pâtisserie] ecl gal tar [Viennoiserie] bri cro cho rai [Sous-recettes] cre lev [bon]','parties du livre '+L()); ok(pg.evaluate(NUM)==' '.join(map(str,range(1,20))),'un numéro sous chaque page')
-    ok(pg.evaluate("[...document.querySelectorAll('.bo-sh b')].map(e=>e.textContent).join()")=='Début du livre,Boulangerie,Pâtisserie,Viennoiserie,Sous-recettes,Fin du livre','titres des parties')
+    ok(L()=='[cover] [toc] [Boulangerie] cam sei tra [Pâtisserie] ecl gal tar [Viennoiserie] bri cro cho rai [Sous-recettes] cre lev [anx] [bon]','parties du livre '+L()); ok(pg.evaluate(NUM)==' '.join(map(str,range(1,21))),'un numéro sous chaque page')
+    ok(pg.evaluate("[...document.querySelectorAll('.bo-sh b')].map(e=>e.textContent).join()")=='Début du livre,Boulangerie,Pâtisserie,Viennoiserie,Sous-recettes,Fin du livre,Annexe','titres des parties')
     lab=drag(pg,mob,'tra','gal'); ok(lab=='Page 8 · Pâtisserie','pendant le glisser : futur numéro et catégorie ('+lab+')')
-    ok('[Pâtisserie] ecl tra gal tar' in L() and pg.evaluate("boNum(BO.lay.find(e=>e.id==='tra').key)")=='8','recette déposée dans une autre catégorie '+L()); ok(pg.evaluate(NUM)==' '.join(map(str,range(1,20))),'numéros recalculés tout de suite'); ok('Pâtisserie' in pg.inner_text('#toast') and '8' in pg.inner_text('#toast'),'message : '+pg.inner_text('#toast')); ok(pg.evaluate("Object.keys(BO.sel).length")==0,'glisser ne sélectionne pas')
+    ok('[Pâtisserie] ecl tra gal tar' in L() and pg.evaluate("boNum(BO.lay.find(e=>e.id==='tra').key)")=='8','recette déposée dans une autre catégorie '+L()); ok(pg.evaluate(NUM)==' '.join(map(str,range(1,21))),'numéros recalculés tout de suite'); ok('Pâtisserie' in pg.inner_text('#toast') and '8' in pg.inner_text('#toast'),'message : '+pg.inner_text('#toast')); ok(pg.evaluate("Object.keys(BO.sel).length")==0,'glisser ne sélectionne pas')
     ok(pg.evaluate("recipes.find(r=>r.id==='tra').cat")=='Boulangerie','la recette du carnet ne change pas')
     pg.wait_for_timeout(2500); ok(pg.evaluate("(async()=>{var k=BO.lay.find(e=>e.id==='tra').key;var t=await (await BO.doc.getPage(BO.src[k])).getTextContent();return BO.src[k]===8&&/P.TISSERIE/.test(t.items.map(x=>x.str).join(''))&&!!BO.th[k]})()"),'vraie page redessinée : numéro 8, Pâtisserie')
     pg.evaluate('boUndo()'); pg.wait_for_timeout(300); ok('cam sei tra [Pâtisserie]' in L(),'annuler'); pg.evaluate('boRedo()'); pg.wait_for_timeout(300); ok('ecl tra gal' in L(),'rétablir')
     drag(pg,mob,'cam','sei',True); ok('[Boulangerie] sei cam [Pâtisserie]' in L(),'même partie : ordre changé, catégorie gardée '+L())
-    drag(pg,mob,'cre','cro'); ok('bri cre cro' in L() and L().endswith('[Sous-recettes] lev [bon]'),'sous-recette posée dans une catégorie '+L())
+    drag(pg,mob,'cre','cro'); ok('bri cre cro' in L() and L().endswith('[Sous-recettes] lev [anx] [bon]'),'sous-recette posée dans une catégorie '+L())
     # recette vers le début ou la fin du livre : reste dans une catégorie
     pg.evaluate("boMoveTo([BO.lay.find(e=>e.id==='tar').key],0,1)"); ok('[Boulangerie] tar sei cam' in L(),'recette vers « Début du livre » : première catégorie '+L()); pg.evaluate('boUndo()')
     # menu : page précise, catégorie, nouvelle catégorie
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     def menu(i): pg.evaluate("k=>boMenu(k)",k(i)); pg.wait_for_timeout(200)
     menu('sei'); pg.fill('#bo-go','9'); pg.click('.bo-go button'); pg.wait_for_timeout(300); ok(pg.evaluate("boNum(BO.lay.find(e=>e.id==='sei').key)")=='9','« Mettre à la page 9 » '+L())
     menu('gal'); pg.click('.bo-to button:has-text("Viennoiserie")'); pg.wait_for_timeout(300); ok(pg.evaluate("boSecOf(BO.lay.find(e=>e.id==='gal').key).name")=='Viennoiserie','menu : changer de catégorie')
-    menu('gal'); pg.click('.bo-to button:has-text("Nouvelle")'); pg.wait_for_timeout(200); pg.fill('#bo-nm','Fêtes'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400); ok('[Fêtes] gal [bon]' in L(),'nouvelle catégorie avec son intercalaire '+L())
+    menu('gal'); pg.click('.bo-to button:has-text("Nouvelle")'); pg.wait_for_timeout(200); pg.fill('#bo-nm','Fêtes'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400); ok('[Fêtes] gal [anx] [bon]' in L(),'nouvelle catégorie avec son intercalaire '+L())
     pg.locator('.bo-sec:has(.bo-sh b:text-is("Fêtes")) button[aria-label^="Monter"]').click(); pg.wait_for_timeout(300); ok('[Fêtes] gal [Sous-recettes] lev' in L(),'partie entière déplacée '+L())
     pg.evaluate("boRenSec(BO.secs.find(s=>s.name==='Boulangerie').id)"); pg.wait_for_timeout(150); pg.fill('#bo-nm','Pains'); pg.click('#m-gf .btn-gold'); pg.wait_for_timeout(300); ok('[Pains] cam' in L(),'catégorie renommée dans le livre '+L())
     # sélection : plage de pages, plusieurs à la fois

@@ -51,7 +51,7 @@ function bksTable(X,G,label,W2){
   if(y+20*Q>X.BOTTOM){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; } row(G.foot,'f'); return y;
 }
 function bksDrawCmd(X,lay){ bksTable(X,bksCmdRows(X.b,lay),'COMMANDE',120); }
-function bksDrawBon(X){ var y=bksTable(X,bksBonRows(X.b),'BON D’ÉCONOMAT',74), doc=X.doc; if(y+60<X.BOTTOM){ y+=44; doc.setFont(X.F,'normal'); doc.setFontSize(9); X.rgb('setTextColor',X.GREY); var w=(X.R-X.L)/3; ['Préparé le','Par','Visa'].forEach(function(t,i){ var x=X.L+i*w; doc.text(t,x,y); X.rgb('setDrawColor',X.GREY); doc.setLineWidth(.5); doc.line(x+doc.getTextWidth(t)+6,y+1,x+w-16,y+1); }); } }
+function bksDrawBon(X){ var y=bksTable(X,bksBonRows(X.b),'ANNEXE',74), doc=X.doc; if(y+60<X.BOTTOM){ y+=44; doc.setFont(X.F,'normal'); doc.setFontSize(9); X.rgb('setTextColor',X.GREY); var w=(X.R-X.L)/3; ['Préparé le','Par','Visa'].forEach(function(t,i){ var x=X.L+i*w; doc.text(t,x,y); X.rgb('setDrawColor',X.GREY); doc.setLineWidth(.5); doc.line(x+doc.getTextWidth(t)+6,y+1,x+w-16,y+1); }); } }
 (function(){
   // place des pages : commande après le sommaire, intercalaires par catégorie, bon à la fin
   var _k=bkCanon; bkCanon=function(b,items){
@@ -107,7 +107,7 @@ bksSet=function(k,v){
   else if(k==='cost'){ if(v){ delete b.show.cost; if(b.fiche==='atelier') delete b.fiche; } else b.show.cost=false; }
   else if(k==='pct') b.show.pct=!!v;
   else if(v===true) delete b.show[k]; else b.show[k]=v;
-  if(v&&b.layout) b.layoutKnown=(b.layoutKnown||['cover:','toc:']).filter(function(x){ return x.split(':')[0]!==k; });   // page remise : à sa place habituelle
+  if(v&&b.layout) b.layoutKnown=(b.layoutKnown||['cover:','toc:']).filter(function(x){ var z=x.split(':')[0]; return z!==k&&!(z==='anx'&&(k==='fam'||k==='chap')); });   // page remise : à sa place habituelle
   bkSave(b); if(k==='chap') bk2Changed(b); bksRe0();
 };
 function bksRe0(){ var b=bkGet(), e=document.getElementById('bka-cnt'), a=document.activeElement; if(e&&!(a&&a.id==='bka-order')) e.innerHTML=bksCntHTML(b); e=document.getElementById('bk-fm'); if(e) e.innerHTML=bkFmHTML(b); }

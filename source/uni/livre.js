@@ -578,6 +578,8 @@ function bkCanon(b,items){
 // place d'une nouvelle fiche (ou intercalaire) parmi les recettes de sa catégorie déjà dans le plan
 function bkNear(out,C,i){
   var e=C[i]; function cat(x){ var r=x.k==='rec'&&bkR(x.id); return r?bkCatOf(r):null; } function at(x){ return out.findIndex(function(o){ return o.k==='rec'&&o.id===x.id; }); } var j, p, g;
+  // annexe : toujours après la dernière recette, même si les parties ont été déplacées
+  if(e.k==='bon'||e.k==='index'){ var a=out.map(function(o){ return o.k; }), z=Math.max(a.lastIndexOf('rec'),-1), o=a.lastIndexOf(e.k==='bon'?'index':'bon'); return o>z?(e.k==='bon'?o:o+1):out.length; }
   if(e.k==='fam'){ return out.findIndex(function(o){ return cat(o)===e.id; }); }
   if(e.k!=='rec'||(g=cat(e))===null) return -1;
   for(j=i-1;j>=0;j--) if(cat(C[j])===g&&(p=at(C[j]))>=0) return p+1;
@@ -596,14 +598,16 @@ function bkLayout(b,items){
       if(e.k==='blank'){ out.push(Object.assign({},e)); return; }
       var k=bkKey(e); if(!inC[k]||seen[k]) return; seen[k]=1; out.push(Object.assign({},e));
     });
+    var anx=null, ap;
     // nouveautés (recettes, chapitres, textes…) : à leur place, après l'élément qui les précède
     C.forEach(function(e,i){
-      var k=bkKey(e); if(seen[k]||(known[k]&&e.k!=='rec')) return;
+      var k=bkKey(e); if(seen[k]||(known[k]&&e.k!=='rec')) return; if(e.k==='anx'){ anx=e; return; }
       var pos=0, near=bkNear(out,C,i); if(near>=0){ out.splice(near,0,Object.assign({},e)); seen[k]=1; return; }   // avec les recettes de sa catégorie
       for(var j=i-1;j>=0;j--){ var pk=bkKey(C[j]), idx=-1; for(var q=0;q<out.length;q++){ if(out[q].k!=='ext'&&out[q].k!=='blank'&&bkKey(out[q])===pk){ idx=q; break; } } if(idx>=0){ pos=idx+1; break; } }
       out.splice(pos,0,Object.assign({},e)); seen[k]=1;
     });
   }
+  if(anx&&(ap=bkAnxAt(out))<out.length) out.splice(ap,0,Object.assign({},anx));
   return out.filter(function(e){ return !(e.k==='rec'&&b.hideAuto&&b.hideAuto[e.id]&&BK_AUTO[e.id]); });
 }
 // opt.ret : renvoie {bytes, ranges} au lieu d'enregistrer ; opt.ext : images des pages d'autres PDF
@@ -646,11 +650,13 @@ function bkPdf(b,items,opt){
     doc.text(nRec+' recette'+(nRec>1?'s':'')+(who?' · '+who:'')+' · '+fDate(today()),cx,PH-70,{align:'center'});
   }
   // sommaire : lignes dans l'ordre des fiches du livre
-  var lines=[], lastCat=null, EXT=typeof bk2Ext==='function'?bk2Ext(b,lay,items):{};
+  var lines=[], lastCat=null, AN=bkAnxAt(lay), EXT=typeof bk2Ext==='function'?bk2Ext(b,lay,items):{};
   lay.forEach(function(e,ei){
     if(e.k==='chap'){ var ch=(b.chapters||[]).find(function(c){ return c.id===e.id; }); if(ch){ lines.push({cat:ch.name,ent:ei}); lastCat=ch.name; } return; }
     if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(t) lines.push({txt:t.title||'Texte',ent:ei}); return; }
     if(e.k==='plan'){ lines.push({txt:'Planning de fabrication',ent:ei}); return; }
+    if(e.k==='anx'){ lines.push({cat:BK_ANX,ent:ei}); lastCat=BK_ANX; return; }
+    if((e.k==='index'||e.k==='bon')&&ei>=AN&&lastCat!==BK_ANX){ lines.push({cat:BK_ANX}); lastCat=BK_ANX; }
     if(e.k==='index'){ lines.push({txt:'Index',ent:ei}); return; }
     if(e.k==='cmd'){ lines.push({txt:'Commande',ent:ei}); return; }
     if(e.k==='bon'){ lines.push({txt:'Bon d’économat',ent:ei}); return; }
@@ -677,6 +683,7 @@ function bkPdf(b,items,opt){
     else if(e.k==='chap'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawChap(X2,e.id,lay); }
     else if(e.k==='text'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawText(X2,e.id); }
     else if(e.k==='fam'){ np(); entPage[ei]=doc.getNumberOfPages(); bksDrawFam(X2,e.id,lay); }
+    else if(e.k==='anx'){ np(); entPage[ei]=doc.getNumberOfPages(); bkAnxDraw(X2,lay); }
     else if(e.k==='cmd'){ np(); entPage[ei]=doc.getNumberOfPages(); bksDrawCmd(X2,lay); }
     else if(e.k==='bon'){ np(); entPage[ei]=doc.getNumberOfPages(); bksDrawBon(X2); }
     else if(e.k==='plan'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawPlan(X2,items); }

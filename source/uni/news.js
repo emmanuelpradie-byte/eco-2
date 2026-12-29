@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29g',date:'29 décembre 2026',items:[
+    ['sparkle','Le style « Marbre », en sept coloris','Le style Pétrole devient Marbre : pétrole, blanc, noir, vert, bordeaux, rose ou sable. Un produit photographié sur un fond uni est posé directement sur le marbre.'],
+    ['folder','Une partie « Annexe »','Dans tes livres, le bon d’économat et l’index sont rangés dans « Annexe », à la fin et dans le sommaire.']
+  ]},
   {id:'2026-12-29f',date:'29 décembre 2026',items:[
     ['grid','Organiser les pages, en mieux','Le bouton « Organiser » est au-dessus de l’aperçu du livre. Glisse une page (au téléphone : appui long) : son numéro et ceux des autres changent tout de suite, et le sommaire suit.'],
     ['folder','La catégorie suit la page','Pose une recette dans une autre partie : elle change de catégorie, seulement dans ce livre. Tu peux aussi créer, renommer ou déplacer une partie entière.'],

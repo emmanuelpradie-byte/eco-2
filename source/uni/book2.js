@@ -311,7 +311,7 @@ function bk2DrawIndex(X,data,first,pageOf,num){
   if(!data||!data.lines.length) return;
   var doc=X.doc, F=X.F, W=X.R-X.L, C2=Math.round(W*.34), P=bonPal();
   bk2IdxPages(X,data).forEach(function(ops,k){
-    doc.setPage(first+k); X.chrome('INDEX',num(first+k));
+    doc.setPage(first+k); X.chrome('ANNEXE',num(first+k));
     bkTF(doc,F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(k?'Index (suite)':'Index',X.L,56);
     X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,72,X.R,72);
     ops.forEach(function(o){

@@ -352,7 +352,7 @@ function exBook(id,fmt){
   var plan=[];   // pages dans l'ordre du livre : intercalaires, textes, fiches
   try{ fiches=bkWith(b,function(){ var all=bkExpand(b,items), byId={}; all.forEach(function(x){ byId[x.id]=x; }); var lay=bkLayout(b,all), out=[];
       lay.forEach(function(e){ if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(r&&it){ var f=bkFiche(b,r,it); f.subt=ficheSubtitle(f); out.push(f); plan.push({f:f}); } }
-        else if(e.k==='fam') plan.push({chap:e.id});
+        else if(e.k==='fam'||e.k==='anx') plan.push({chap:e.id||BK_ANX});
         else if(e.k==='cmd') plan.push({grid:bksCmdRows(b,lay)});
         else if(e.k==='bon') plan.push({grid:bksBonRows(b)});
         else if(e.k==='chap'){ var c=(b.chapters||[]).find(function(x){ return x.id===e.id; }); if(c) plan.push({chap:c.name}); }

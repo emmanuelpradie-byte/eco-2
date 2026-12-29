@@ -92,7 +92,7 @@ function bkFiche(b,r,it){
 // ── dessin : pages sans bandeau latéral, image recadrée, couvertures ──
 function bksImg(doc,src,x,y,w,h,ent){
   try{ var p=doc.getImageProperties(src), s=Math.max(w/p.width,h/p.height), iw=p.width*s, ih=p.height*s;
-    var z=typeof BKD_SZ!=='undefined'&&BKD_SZ[src]; if(ent&&z&&z.fd&&BK_ST&&BK_ST.print!=='l'){ s=Math.min(w/p.width,h/p.height); iw=p.width*s; ih=p.height*s; doc.addImage(src,p.fileType,x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,'FAST'); return true; }   // fond = fond de page : le produit entier
+    var z=typeof BKD_SZ!=='undefined'&&BKD_SZ[src]; if(ent&&z&&z.fd&&BK_ST){ s=Math.min(w/p.width,h/p.height); iw=p.width*s; ih=p.height*s; doc.addImage(src,p.fileType,x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,'FAST'); return true; }   // fond = fond de page : le produit entier
     doc.saveGraphicsState(); doc.rect(x,y,w,h,null); doc.clip(); doc.discardPath(); var fo=(typeof BKD_FO!=='undefined'&&BKD_FO[src])||[.5,.5]; doc.addImage(src,p.fileType,x+(w-iw)*fo[0],y+(h-ih)*fo[1],iw,ih,undefined,'FAST'); doc.restoreGraphicsState(); return true; }catch(e){ return false; }
 }
 function bksLogo(doc,x,y){ var S=BK_ST; if(!S||!S.logo) return 0; try{ var z=bkImgSize(S.logo,60,20); doc.addImage(S.logo,/^data:image\/png/.test(S.logo)?'PNG':'JPEG',x,y-z.h/2,z.w,z.h,'bkFootLogo','FAST'); return z.w+8; }catch(e){ return 0; } }
