@@ -1,7 +1,6 @@
 // ══ SOIN DU DESIGN ═════════════════════════════════════════════════════
-// - couvertures : photo en pleine page, banque de photos, étagère de vraies couvertures
+// - couverture : ta photo en pleine page si tu en mets une, étagère de vraies couvertures
 // - dossiers vides rangés à la fin, accueil sans doublon
-var SOIN_PH=[['croissants','Croissants',1],['campagne','Pains de campagne',0],['charbon','Pains au charbon',0],['croute','Croûte',0]];
 (function(){
   var _c=bkCov; bkCov=function(b){ var c=_c.apply(this,arguments); c.full=!!(b&&b.cover&&b.cover.full); c.light=!!(b&&b.cover&&b.cover.light); c.solo=c.full&&b.cover.full==='seul'; return c; };
   // photo en pleine page : titre dans le bas de l'image, sur un voile qui assure la lecture
@@ -18,18 +17,13 @@ var SOIN_PH=[['croissants','Croissants',1],['campagne','Pains de campagne',0],['
     if(I.foot){ doc.setFont(F,'bold'); doc.setFontSize(12); doc.text(I.foot.replace(/\s+·\s+/g,'   '),x,PH-52,al); } doc.setFont(F,'normal'); doc.setFontSize(9); doc.text(foot,x,PH-34,al);
     if(CV.logo) try{ var z=bkImgSize(CV.logo,96,58); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',PW-z.w-40,38,z.w,z.h,undefined,'FAST'); }catch(e){}
   };
-  // étape Couverture : photos prêtes et place de la photo
+  // étape Couverture : place de la photo
   var _h=bkCovHTML; bkCovHTML=function(b){
-    var c=bkCov(b), h=_h.apply(this,arguments), bank='';
-    if(/^https?:/.test(location.protocol)) bank='<div class="re-lb">Photos prêtes à l’emploi</div><div class="so-bk">'+SOIN_PH.map(function(p){ return '<button type="button" onclick="soinPick(\''+p[0]+'\')" aria-label="Mettre la photo : '+p[1]+'"><img src="photos/'+p[0]+'-m.jpg" alt="" loading="lazy" width="90" height="127"><span>'+p[1]+'</span></button>'; }).join('')+'</div>';
+    var c=bkCov(b), h=_h.apply(this,arguments);
     var pos=c.img?'<div class="re-lb">Place de la photo</div><div class="seg bka-seg" role="group" aria-label="Place de la photo"><button type="button" class="'+(c.full?'':'on')+'" aria-pressed="'+!c.full+'" onclick="bkCovSet(\'full\',\'\')">Dans le style</button><button type="button" class="'+(c.full&&!c.solo?'on':'')+'" aria-pressed="'+(c.full&&!c.solo)+'" onclick="bkCovSet(\'full\',true)">Pleine page</button><button type="button" class="'+(c.solo?'on':'')+'" aria-pressed="'+!!c.solo+'" onclick="bkCovSet(\'full\',\'seul\')">Image seule</button></div>'+(c.solo?'<div class="bka-hint">L’image remplace toute la couverture, sans texte ajouté. Pratique pour une couverture faite dans Canva.</div>':''):'';
-    return h.replace('<div class="re-lb">Logo</div>',pos+bank+'<div class="re-lb">Logo</div>');
+    return h.replace('<div class="re-lb">Logo</div>',pos+'<div class="re-lb">Logo</div>');
   };
 })();
-function soinPick(k){
-  var P=SOIN_PH.find(function(p){ return p[0]===k; }); if(!P||bk2Frozen()) return;
-  fetch('photos/'+k+'.jpg').then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ return attReadFile(b); }).then(function(d){ var b=bkGet(); if(!b.id) return; b.cover=Object.assign({},b.cover||{},{img:d,imgW:1040,imgH:1471,full:true}); if(P[2]) b.cover.light=true; else delete b.cover.light; bkSave(b); bkCovRefresh(); toast('Photo posée sur la couverture','ok'); }).catch(function(){ toast('Photo indisponible : connecte-toi à Internet une première fois','err'); });
-}
 (function(){
   // une photo choisie par l'utilisateur : claire ou foncée ? mesuré sur le bas de l'image
   var _f=bkSave; bkSave=function(b){

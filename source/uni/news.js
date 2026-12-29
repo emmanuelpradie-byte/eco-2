@@ -4,9 +4,13 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29b',date:'29 décembre 2026',items:[
+    ['book','Styles de livre refaits','Plus de dessins ni de motifs : neuf styles sobres, avec une police, des filets et du blanc, comme de vrais livres de boulangerie. Tes livres déjà faits passent tout seuls au style le plus proche.'],
+    ['image','Couvertures sans photo toute faite','Les quatre photos proposées sont retirées. La couverture est en texte seul, et tu peux toujours y mettre ta propre photo.']
+  ]},
   {id:'2026-12-29a',date:'29 décembre 2026',items:[
-    ['image','Couverture photo en pleine page','Dans l’étape Couverture : mets ta photo en pleine page, ou choisis une des quatre photos prêtes à l’emploi. Le titre reste lisible, sur une photo claire comme foncée. « Image seule » accepte une couverture déjà faite, dans Canva par exemple.'],
-    ['sparkle','Des fiches plus lisibles','Le texte prend la plus grande taille qui tient sur la page, le procédé se lit en étapes et les pages de catégorie passent en pleine couleur avec une de tes photos.'],
+    ['image','Couverture photo en pleine page','Dans l’étape Couverture : mets ta photo en pleine page. Le titre reste lisible, sur une photo claire comme foncée. « Image seule » accepte une couverture déjà faite, dans Canva par exemple.'],
+    ['sparkle','Des fiches plus lisibles','Le texte prend la plus grande taille qui tient sur la page, et le procédé se lit en étapes.'],
     ['book','Tes livres sur une étagère','La liste montre la vraie couverture de chaque livre. Les dossiers vides sont rangés à la fin, et les filtres tiennent sur une ligne.']
   ]},
   {id:'2026-12-28h',date:'28 décembre 2026',items:[

@@ -8,20 +8,9 @@ var BK_ST=null;                                   // style du livre en cours de 
 var BKS_STEPS=[['rec','book','Recettes'],['cnt','list','Contenu'],['sty','sparkle','Style'],['cov','image','Couverture'],['fin','check-circle','Finir']];
 function bksUi(){ try{ LS.setItem('v4_bkstudio',JSON.stringify(BKS.ui)); }catch(e){} }
 
-// ── styles : palette, bandeau (side | top | none), titre de fiche (plain | bar), couverture (rules | full | panel | frame) ──
+// ── styles : « Mon thème » ici, les autres dans bookdesigns.js ──
 var BK_STYLES=[
-  {k:'',g:'Simples',n:'Mon thème',d:'Bandeau et couleurs de tes Réglages',band:'side',head:'plain',cover:'rules'},
-  {k:'epure',g:'Simples',n:'Épure',d:'Blanc, filets fins, grande photo',band:'none',head:'plain',cover:'frame',photo:'b',info:'row',pal:{ink:[24,24,24],beige:[243,243,243],alt:[250,250,250],sep:[226,226,226],acc:[24,24,24]}},
-  {k:'ardoise',g:'Simples',n:'Ardoise',d:'Titre dans un bloc foncé, net',band:'none',head:'bar',cover:'full',motif:'diag',info:'row',pal:{ink:[38,50,56],beige:[225,232,234],alt:[245,248,248],sep:[212,220,223],acc:[0,112,100]}},
-  {k:'concours',g:'Simples',n:'Concours',d:'Bleu nuit et or, bandeau latéral',band:'side',head:'plain',cover:'frame',tf:'times',pal:{ink:[24,40,72],beige:[231,235,244],alt:[246,248,252],sep:[216,222,234],acc:[142,102,26]}},
-  {k:'fournil',g:'Boulangerie',n:'Fournil',d:'Papier kraft, titres à empattements',band:'top',head:'plain',cover:'panel',motif:'cercles',tf:'times',pal:{ink:[74,48,28],beige:[239,228,208],alt:[250,245,236],sep:[224,210,186],acc:[166,88,30]}},
-  {k:'moisson',g:'Boulangerie',n:'Moisson',d:'Épis de blé et ocre',band:'top',head:'plain',cover:'panel',motif:'epis',tf:'times',info:'row',pal:{ink:[92,66,20],beige:[250,237,200],alt:[254,249,234],sep:[236,220,176],acc:[158,104,10]}},
-  {k:'moulin',g:'Boulangerie',n:'Moulin',d:'Bleu de travail et blé, classique',band:'top',head:'plain',cover:'full',motif:'epis',tf:'times',pal:{ink:[44,66,94],beige:[240,233,214],alt:[250,247,238],sep:[222,214,194],acc:[150,108,28]}},
-  {k:'bistrot',g:'Boulangerie',n:'Bistrot',d:'Nappe à carreaux, brique',band:'top',head:'plain',cover:'panel',motif:'vichy',info:'row',pal:{ink:[128,44,34],beige:[250,232,226],alt:[254,247,244],sep:[240,216,208],acc:[60,60,60]}},
-  {k:'marche',g:'En couleur',n:'Marché',d:'Vert potager, grande photo',band:'none',head:'bar',cover:'panel',motif:'damier',photo:'b',info:'row',pal:{ink:[38,82,50],beige:[225,236,218],alt:[245,249,242],sep:[210,224,202],acc:[182,74,34]}},
-  {k:'agrumes',g:'En couleur',n:'Agrumes',d:'Miel et orange, lumineux',band:'top',head:'plain',cover:'full',motif:'cercles',pal:{ink:[132,72,0],beige:[255,236,194],alt:[255,249,236],sep:[245,222,176],acc:[190,88,0]}},
-  {k:'plan',g:'En couleur',n:'Plan de travail',d:'Quadrillage bleu, esprit technique',band:'none',head:'bar',cover:'full',motif:'grille',info:'row',pal:{ink:[18,74,122],beige:[221,234,245],alt:[243,248,252],sep:[200,218,234],acc:[196,92,16]}},
-  {k:'vitrine',g:'En couleur',n:'Vitrine',d:'Prune et rose poudré, grande photo',band:'side',head:'plain',cover:'panel',motif:'diag',photo:'b',tf:'times',pal:{ink:[84,40,84],beige:[246,230,240],alt:[252,246,250],sep:[234,214,226],acc:[176,64,104]}}
+  {k:'',g:'Simples',n:'Mon thème',d:'Bandeau et couleurs de tes Réglages',band:'side',head:'plain',cover:'rules'}
 ];
 var BK_PRINTS=[['c','Couleur'],['l','Clair'],['n','Noir et blanc']];
 function bksDef(b){ var k=(b&&b.style)||''; return BK_STYLES.concat(bksMine()).find(function(s){ return s.k===k; })||(b&&b.styleDef&&b.styleDef.k===k?b.styleDef:BK_STYLES[0]); }
@@ -81,7 +70,7 @@ function bkFiche(b,r,it){
   if(own) f.hid=r.id; var n=0, rs=f.sections[0].rows; (r.items||[]).forEach(function(x,i){ if(x.type!=='ingredient'&&!recipes.some(function(y){ return y.id===x.refId; })) return; if(rs[n]) rs[n].ix=i; n++; });
   f.photo=bksPhoto(b); if(f.photo==='n') f.image='';
   if(b.print==='n'&&f.image) f.image=BKS.gray[f.image]||f.image;
-  if(bksShow(b,'pct')||bksShow(b,'th')){ try{ var L=bpLines(r.items,M).filter(function(l){ return !l.missing; }), bp=bpCalc(L); if(bp&&bpOn(bp)){ if(bksShow(b,'th')) f.bp=bp; if(bksShow(b,'pct')) rs.forEach(function(x,i){ if(bp.rows[i]!=null) x.pct=bpF(bp.rows[i]); }); } }catch(e){} }
+  if(bksPct(b)||bksShow(b,'th')){ try{ var L=bpLines(r.items,M).filter(function(l){ return !l.missing; }), bp=bpCalc(L); if(bp&&bpOn(bp)){ if(bksShow(b,'th')) f.bp=bp; if(bksPct(b)) rs.forEach(function(x,i){ if(bp.rows[i]!=null) x.pct=bpF(bp.rows[i]); }); } }catch(e){} }
   if(!bksShow(b,'proc')) f.process=[];
   if(!bksShow(b,'alg')) f.noAlg=true;
   var S=BK_SUMS&&BK_SUMS[r.id];
@@ -128,16 +117,7 @@ function bksCover(doc,F,b,foot){
     return y;
   }
   function low(c,soft,y){ if(I.foot){ doc.setFont(F,'bold'); doc.setFontSize(11); col(c); doc.text(I.foot,cx,y,{align:'center'}); } doc.setFont(F,'normal'); doc.setFontSize(9); col(soft); doc.text(foot,cx,y+17,{align:'center'}); }
-  var W=[255,255,255], dk=bksDark(C), on=dk?W:[30,30,30], onS=dk?C.map(function(v){ return Math.round(v+(255-v)*.72); }):[80,80,80];
-  if(S.cover==='full'){
-    fill(C); doc.rect(0,0,PW,PH,'F'); if(S.motif) bksMotif(doc,S.motif,0,PH*.62,PW,PH*.38,C,dk?.15:-.1); doc.setDrawColor.apply(doc,onS); doc.setLineWidth(.9); doc.rect(28,28,PW-56,PH-56,'S');
-    logo(62,70); var y=PH/2-60; if(CV.img&&bksImg(doc,CV.img,cx-150,170,300,220)) y=450;
-    block(y,on,onS,PW-140); low(on,onS,PH-78);
-  } else if(S.cover==='panel'){
-    var h=Math.round(PH*.54); if(!(CV.img&&bksImg(doc,CV.img,0,0,PW,h))){ fill(P.beige); doc.rect(0,0,PW,h,'F'); bksMotif(doc,S.motif||'cercles',0,0,PW,h,P.beige,-.16); }
-    fill(C); doc.rect(0,h,PW,PH-h,'F'); fill(P.acc); doc.rect(0,h,PW,5,'F');
-    if(!CV.img) logo(h/2-45,90); block(h+(I.tag?54:86),on,onS,PW-110); low(on,onS,PH-62);
-  } else {
+  {
     if(S.band==='side'){ fill(P.beige); doc.rect(539,0,PW-539,PH,'F'); cx=(24+539)/2; }
     var x1=S.band==='side'?515:PW-24;
     doc.setDrawColor.apply(doc,C); doc.setLineWidth(2.2); doc.rect(24,24,x1-24,PH-48,'S'); doc.setDrawColor.apply(doc,P.acc); doc.setLineWidth(.8); doc.rect(32,32,x1-40,PH-64,'S');

@@ -27,5 +27,4 @@ h=h.replace('__DL__','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 open(os.path.join(root,'installer.html'),'w',encoding='utf-8').write(h)
 os.makedirs(os.path.join(root,'icons'),exist_ok=True)
 for f in os.listdir(site+'icons'): shutil.copy(site+'icons/'+f,os.path.join(root,'icons',f))
-shutil.copytree(site+'photos',os.path.join(root,'photos'),dirs_exist_ok=True)
 print('Site mis à jour : index.html, sw.js, manifest.json, icons/')

@@ -3,20 +3,6 @@ var BK_HITS=null;                                 // zones modifiables, notées 
 function bksHit(doc,t,x,y,w,h,v){ if(BK_HITS) BK_HITS.push({p:doc.getNumberOfPages(),t:t,x:x,y:y,w:w,h:h,v:v||''}); }
 function bksMix(a,b,k){ return a.map(function(v,i){ return Math.max(0,Math.min(255,Math.round(v+(b[i]-v)*k))); }); }
 
-// ── motifs dessinés (couvertures et intercalaires) : k>0 plus clair, k<0 plus foncé que le fond ──
-function bksMotif(doc,kind,x,y,w,h,bg,k){
-  var c=bksMix(bg,k>0?[255,255,255]:[0,0,0],Math.abs(k)), c2=bksMix(bg,k>0?[255,255,255]:[0,0,0],Math.abs(k)*1.9), i, j;
-  doc.saveGraphicsState(); doc.rect(x,y,w,h,null); doc.clip(); doc.discardPath();
-  doc.setDrawColor.apply(doc,c); doc.setFillColor.apply(doc,c); doc.setLineWidth(1.2);
-  if(kind==='vichy'){ var s=26; for(i=0;i*s<w;i+=2) doc.rect(x+i*s,y,s,h,'F'); for(j=0;j*s<h;j+=2){ doc.rect(x,y+j*s,w,s,'F'); } doc.setFillColor.apply(doc,c2); for(i=0;i*s<w;i+=2) for(j=0;j*s<h;j+=2) doc.rect(x+i*s,y+j*s,s,s,'F'); }
-  else if(kind==='damier'){ var d=34; for(i=0;i*d<w;i++) for(j=0;j*d<h;j++) if((i+j)%2) doc.rect(x+i*d,y+j*d,d,d,'F'); }
-  else if(kind==='grille'){ for(i=0;i<w;i+=14){ doc.setLineWidth(i%70?.4:1.1); doc.line(x+i,y,x+i,y+h); } for(j=0;j<h;j+=14){ doc.setLineWidth(j%70?.4:1.1); doc.line(x,y+j,x+w,y+j); } }
-  else if(kind==='diag'){ doc.setLineWidth(9); doc.setLineCap('round'); for(j=-20;j<h+40;j+=52) for(i=(Math.round(j/52)%2?0:44)-20;i<w+40;i+=88) doc.line(x+i,y+j+26,x+i+30,y+j); doc.setLineCap('butt'); }
-  else if(kind==='epis'){ for(i=46;i<w+30;i+=92){ var b=y+h+6, top=y+h*.16+((i/92)%2|0)*26; doc.setLineWidth(1.8); doc.line(x+i,b,x+i,top+20);
-      for(j=0;j<7;j++){ var q=top+20+j*17; [1,-1].forEach(function(z){ doc.lines([[z*13,-2,z*15,-13,z*9,-22],[-z*9,6,-z*10,16,-z*9,22]],x+i,q,[1,1],'F',true); }); } doc.lines([[7,-7,5,-20,0,-27],[-5,7,-7,20,0,27]],x+i,top+12,[1,1],'F',true); } }
-  else { for(i=0;i<9;i++) doc.circle(x+w/2,y+h,60+i*46,'S'); }
-  doc.restoreGraphicsState();
-}
 // ligne d'informations sous le titre d'une fiche : cases séparées par des filets
 function bksInfoRow(doc,F,f,x,y,x2,np){
   var P=bonPal(), C=[['Poids',fQtyNice(f.weight)]], b=f.bp;
@@ -32,26 +18,11 @@ function bksInfoRow(doc,F,f,x,y,x2,np){
   return y+h;
 }
 // ── pages intercalaires ──
-function bksSection(X,n,name,recs){
-  var doc=X.doc, F=X.F, S=BK_ST, P=S.pal, PW=595.28, W=S.band==='side'?(S.tbl?533:539):PW, H=360, light=S.print==='l', C=light?[238,238,238]:S.page||P[S.sec]||P.ink, on=light||!bksDark(C)||S.page?P.ink:[255,255,255];
-  if(S.tbl&&!light){
-    var K2=bksMix(on,C,.18), y1=recs.length<=9&&bksPhoto(X.b)!=='n'&&recs.some(function(r){ return r.image; })?196:recs.length>14?190:318, big=S.up?name.toUpperCase():name; doc.setFillColor.apply(doc,C); doc.rect(0,0,PW,X.PH,'F'); bksMotif(doc,S.motif||'cercles',0,0,PW,X.PH,C,bksDark(C)?.07:.28); var lx=S.al==='c'?PW/2:56, al={align:S.al==='c'?'center':'left'}, fs=big.length>22?40:54;
-    doc.setFont(F,'medium'); doc.setFontSize(13); doc.setTextColor.apply(doc,K2); doc.text('Partie '+n,lx,y1-62,al); bkTF(doc,F,'bold',big); for(;fs>22;fs-=2){ doc.setFontSize(fs); if(big.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=PW-112; })) break; } doc.setTextColor.apply(doc,on); doc.splitTextToSize(big,PW-112).slice(0,3).forEach(function(t){ doc.text(t,lx,y1,al); y1+=fs*1.08; });
-    y1+=2; doc.setDrawColor.apply(doc,on); doc.setLineWidth(1.4); if(S.al==='c') doc.line(PW/2-44,y1-18,PW/2+44,y1-18); else doc.line(56,y1-18,144,y1-18); y1+=20; var nb=recs.length, z=nb>22?10.5:nb>12?12.5:15, st=z*1.72, mx=Math.floor((X.PH-60-y1)/st), tw=nb>mx, hf=Math.ceil(Math.min(nb,mx*2)/2); doc.setFont(F,'normal'); doc.setFontSize(z); doc.setTextColor.apply(doc,on);
-    recs.slice(0,tw?mx*2:mx).forEach(function(r,i){ var c=tw&&i>=hf?1:0; doc.text(doc.splitTextToSize(r.name,tw?(PW-130)/2:PW-112)[0],tw?56+c*((PW-112)/2+8):lx,y1+(i-(c?hf:0))*st,tw?{}:al); });
-    var ph=recs.find(function(r){ return r.image; }), yb=y1+(tw?hf:Math.min(nb,mx))*st+8, hh=Math.min(310,X.PH-56-yb); if(ph&&hh>170&&bksPhoto(X.b)!=='n') bksImg(doc,S.print==='n'?BKS.gray[ph.image]||ph.image:ph.image,56,X.PH-56-hh,PW-112,hh); return; }
-  X.chrome('',0); doc.setFillColor.apply(doc,C); doc.rect(0,0,W,H,'F'); if(!light) bksMotif(doc,S.motif||'cercles',0,0,W,H,C,.09);
-  doc.setFillColor.apply(doc,P.acc); doc.rect(0,H,W,4,'F'); var cx=W/2, y=H/2+10;
-  doc.setFont(F,'bold'); doc.setFontSize(11); doc.setTextColor.apply(doc,bksMix(on,C,.25)); doc.text('PARTIE '+n,cx,y-52,{align:'center'});
-  bkTF(doc,F,'bold',name); doc.setFontSize(name.length>26?30:38); doc.setTextColor.apply(doc,on); doc.splitTextToSize(name,W-120).slice(0,3).forEach(function(t){ doc.text(t,cx,y,{align:'center'}); y+=42; });
-  y=H+46; doc.setFont(F,'normal'); doc.setFontSize(12); var two=recs.length>16, half=Math.ceil(recs.length/2);
-  recs.slice(0,36).forEach(function(r,i){ var col=two&&i>=half?1:0, yy=y+(i-(col?half:0))*22, x=two?(X.L+col*(X.R-X.L)/2):cx; doc.setTextColor.apply(doc,P.ink); doc.text(doc.splitTextToSize(r.name,two?(X.R-X.L)/2-14:X.R-X.L)[0],x,yy,two?{}:{align:'center'}); });
-}
 function bksDrawFam(X,cat,lay){
-  var L=lay.filter(function(e){ return e.k==='fam'; }), n=L.findIndex(function(e){ return e.id===cat; })+1, recs=lay.filter(function(e){ return e.k==='rec'; }).map(function(e){ return bkR(e.id); }).filter(function(r){ return r&&bkCatOf(r)===cat; });
-  if(BK_ST&&BK_ST.k){ bksSection(X,n,cat,recs); return; }
+  var recs=lay.filter(function(e){ return e.k==='rec'; }).map(function(e){ return bkR(e.id); }).filter(function(r){ return r&&bkCatOf(r)===cat; });
+  if(BK_ST&&BK_ST.tbl){ bkdSection(X,cat,recs); return; }
   var doc=X.doc, F=X.F, y=X.PH/2-120; X.chrome(cat.toUpperCase().slice(0,28),0);
-  doc.setFont(F,'bold'); doc.setFontSize(11); X.rgb('setTextColor',X.GREY); doc.text('PARTIE '+n,X.cx,y,{align:'center',charSpace:2}); y+=40;
+  doc.setFont(F,'bold');
   doc.setFontSize(30); X.rgb('setTextColor',X.INK); doc.splitTextToSize(cat,X.R-X.L-40).forEach(function(t){ doc.text(t,X.cx,y,{align:'center'}); y+=38; });
   X.rgb('setDrawColor',X.INK); doc.setLineWidth(2); doc.line(X.cx-40,y-14,X.cx+40,y-14); y+=18; doc.setFont(F,'normal'); doc.setFontSize(11); recs.slice(0,24).forEach(function(r){ doc.text(r.name,X.cx,y,{align:'center'}); y+=17; });
 }
@@ -68,11 +39,11 @@ function bksBonRows(b){
   return {title:'Bon d’économat',info:list.length+' recette'+(list.length>1?'s':'')+' · '+rows.length+' ingrédient'+(rows.length>1?'s':''),head:['Ingrédient','Quantité'].concat(np?[]:['Coût TTC']),uses:rows.map(function(x){ return x.u; }),rows:rows.map(function(x){ return x.r; }),foot:['TOTAL',fQtyNice(kg)].concat(np?[]:[fEur(cost)])};
 }
 function bksTable(X,G,label,W2){
-  var doc=X.doc, F=X.F, P=bonPal(), HF=P.hf||X.INK, HT=P.ht||[255,255,255], xs, y=BK_ST&&BK_ST.foot==='bandeau'?76:66, n=0, W=X.R-X.L, Q=BK_ST&&BK_ST.tbl?Math.max(1,Math.min(1.28,560/((G.rows.length+3)*17))):1; if(G.uses&&Q>1.14) Q=1.14; W2*=Q;
-  X.chrome(label,doc.getNumberOfPages()); bkTF(doc,F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(G.title,X.L,y); X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,y+14,X.R,y+14); y+=34;
-  if(G.info){ var l=doc.setFont(F,'normal').setFontSize(10).splitTextToSize(G.info,W-24).slice(0,14); if(G.title==='Commande'){ X.rgb('setFillColor',P.beige); doc.rect(X.L,y-8,W,l.length*14+16,'F'); X.rgb('setFillColor',P.acc||X.INK); doc.rect(X.L,y-8,3,l.length*14+16,'F'); X.rgb('setTextColor',X.INK); doc.text(l,X.L+14,y+8,{lineHeightFactor:1.4}); y+=l.length*14+22; } else { X.rgb('setTextColor',X.GREY); doc.text(l,X.L,y+2); y+=16; } }
+  var doc=X.doc, F=X.F, P=bonPal(), HF=P.hf||X.INK, LX=!!(BK_ST&&BK_ST.tbl), HT=LX?X.INK:P.ht||[255,255,255], xs, y=LX?86:66, n=0, W=X.R-X.L, Q=BK_ST&&BK_ST.tbl?Math.max(1,Math.min(1.28,560/((G.rows.length+3)*17))):1; if(G.uses&&Q>1.14) Q=1.14; W2*=Q;
+  X.chrome(label,doc.getNumberOfPages()); if(LX&&BK_ST.up) G.title=G.title.toUpperCase(); bkTF(doc,F,'bold',G.title); doc.setFontSize(LX?Math.max(20,BK_ST.ts):24); X.rgb('setTextColor',X.INK); doc.text(G.title,X.L,y); X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,y+14,X.R,y+14); y+=34;
+  if(G.info){ var l=doc.setFont(F,'normal').setFontSize(10).splitTextToSize(G.info,W-24).slice(0,14); if(LX){ X.rgb('setTextColor',X.INK); doc.text(l,X.L,y+2,{lineHeightFactor:1.4}); y+=l.length*14+8; } else if(G.title==='Commande'){ X.rgb('setFillColor',P.beige); doc.rect(X.L,y-8,W,l.length*14+16,'F'); X.rgb('setFillColor',P.acc||X.INK); doc.rect(X.L,y-8,3,l.length*14+16,'F'); X.rgb('setTextColor',X.INK); doc.text(l,X.L+14,y+8,{lineHeightFactor:1.4}); y+=l.length*14+22; } else { X.rgb('setTextColor',X.GREY); doc.text(l,X.L,y+2); y+=16; } }
   xs=G.head.map(function(_,i){ return i?X.R-4-(G.head.length-1-i)*W2:X.L+4; });
-  function row(c,st,alt){ var hd=st==='h'||st==='f', h=(hd?20:17)*Q; if(hd){ X.rgb('setFillColor',HF); doc.rect(X.L,y,W,h,'F'); } else if(alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,y,W,h,'F'); }
+  function row(c,st,alt){ var hd=st==='h'||st==='f', h=(hd?20:17)*Q; if(LX){ if(hd){ X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.1); var ly=st==='h'?y+h:y+2; doc.line(X.L,ly,X.R,ly); } } else if(hd){ X.rgb('setFillColor',HF); doc.rect(X.L,y,W,h,'F'); } else if(alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,y,W,h,'F'); }
     doc.setFontSize((hd?9:9.5)*Q); X.rgb('setTextColor',hd?HT:X.INK); c.forEach(function(t,i){ doc.setFont(F,hd||i===c.length-1?'bold':'normal'); if(i) doc.text(String(t),xs[i],y+h-6*Q,{align:'right'}); else doc.text(doc.splitTextToSize(String(t),xs[1]-xs[0]-W2+(G.uses?-108:0))[0]||'',xs[0],y+h-6*Q); }); y+=h; }
   row(G.head,'h'); if(G.uses){ X.rgb('setTextColor',HT); doc.text('Utilisé dans',xs[1]-W2-96,y-6*Q); }
   G.rows.forEach(function(r,i){ if(y+17*Q>X.BOTTOM-10){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; row(G.head,'h'); } var y0=y; row(r,'',i%2===1);
@@ -119,7 +90,7 @@ bksCntHTML=function(b){
   return '<h4 class="bka-h">Quantités à réaliser</h4>'+seg('round',[[0,'Exact'],[10,'Aux 10 g'],[100,'Aux 100 g']],rd,'Arrondir la pâte au-dessus')+
       ck('dec',def('dec'),'Une décimale','327,3 g au lieu de 327 g')+ck('base',def('base'),'Garder la recette de base','Colonne « Base » à côté de « À réaliser »')+ck('sep',opt('sep'),'Détailler les préparations communes','Une crème utilisée par trois recettes : une colonne par recette')+
     '<h4 class="bka-h">Sur les fiches</h4>'+(bksStyle(b).tbl?seg('size',[['','Le plus grand possible'],['n','Normal']],sh.size||'','Taille du texte'):'')+seg('photo',[['n','Aucune'],['s','Petite'],['b','Grande']],ph,'Photo de la recette')+
-      ck('pct',def('pct'),'Pourcentages du boulanger','La farine vaut 100 %')+ck('th',def('th'),'Hydratation','Eau ÷ farine, pour les pâtes')+ck('proc',def('proc'),'Procédé','Les étapes de fabrication')+ck('alg',def('alg'),'Allergènes','Sous le tableau des ingrédients')+ck('cost',def('cost')&&bkFm(b)!=='atelier','Prix et coûts','À enlever pour des stagiaires')+
+      ck('pct',bksPct(b),'Pourcentages du boulanger','La farine vaut 100 %')+ck('th',def('th'),'Hydratation','Eau ÷ farine, pour les pâtes')+ck('proc',def('proc'),'Procédé','Les étapes de fabrication')+ck('alg',def('alg'),'Allergènes','Sous le tableau des ingrédients')+ck('cost',def('cost')&&bkFm(b)!=='atelier','Prix et coûts','À enlever pour des stagiaires')+
     '<h4 class="bka-h">Pages du livre</h4>'+ck('toc',def('toc'),'Sommaire','Avec les numéros de page')+
       ck(ch?'chap':'fam',ch?b.chapPages!==false:opt('fam'),'Pages intercalaires',ch?'Une avant chaque chapitre':'Une avant chaque catégorie')+
       ck('cmd',opt('cmd'),'Page « Commande »','Au début : ce qu’il faut produire, recette par recette')+
@@ -134,6 +105,7 @@ bksSet=function(k,v){
   else if(k==='size'){ if(v) b.show.size=v; else delete b.show.size; }
   else if(k==='round'){ if(v) b.show.round=v; else delete b.show.round; }
   else if(k==='cost'){ if(v){ delete b.show.cost; if(b.fiche==='atelier') delete b.fiche; } else b.show.cost=false; }
+  else if(k==='pct') b.show.pct=!!v;
   else if(v===true) delete b.show[k]; else b.show[k]=v;
   if(v&&b.layout) b.layoutKnown=(b.layoutKnown||['cover:','toc:']).filter(function(x){ return x.split(':')[0]!==k; });   // page remise : à sa place habituelle
   bkSave(b); if(k==='chap') bk2Changed(b); bksRe0();
