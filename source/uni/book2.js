@@ -325,7 +325,7 @@ function bk2DrawIndex(X,data,first,pageOf,num){
 
 // ── 8. contrôle avant le PDF ──
 function bk2Check(b){
-  var out=[], np=bkFm(b)==='atelier'||!bksShow(b,'cost');
+  var AU={}, out=[], np=bkFm(b)==='atelier'||!bksShow(b,'cost');
   try{ bkWith(b,function(){
     var items=bkExpand(b,bkSorted(b)), auto=Object.assign({},BK_AUTO);
     items.forEach(function(x){
@@ -340,9 +340,11 @@ function bk2Check(b){
       if(subMiss) out.push({lvl:'err',txt:'« '+nm+' » : '+subMiss+' sous-recette'+(subMiss>1?'s':'')+' supprimée'+(subMiss>1?'s':''),fix:fix});
       if(noP&&!np) out.push({lvl:'warn',txt:'« '+nm+' » : '+noP+' ingrédient'+(noP>1?'s':'')+' sans prix',fix:fix});
       try{ var f=ficheData(r,x.m,true); if(f.allergens&&f.allergens.unknown&&f.allergens.unknown.length) out.push({lvl:'warn',txt:'« '+nm+' » : allergènes non renseignés ('+f.allergens.unknown.slice(0,3).join(', ')+(f.allergens.unknown.length>3?'…':'')+')',fix:''});
+        if(f.allergens&&(f.allergens.auto||[]).length&&bksShow(b,'alg')) AU[x.id]=f.allergens.auto;
         var rows=f.sections.reduce(function(s,z){ return s+z.rows.length; },0); if(rows>34) out.push({lvl:'info',txt:'« '+nm+' » : fiche longue, sur 2 pages',fix:fix}); }catch(e){}
       if(!auto[x.id]&&bkGone(x.id)&&!(b.frozen||b.sid)) out.push({lvl:'info',txt:'« '+nm+' » a été supprimée de ton carnet (elle reste dans le livre)',fix:''});
     });
+    var ks=Object.keys(AU), ns={}; ks.forEach(function(k){ AU[k].forEach(function(n){ ns[n]=1; }); }); ns=Object.keys(ns); if(ns.length) out.push({lvl:'info',txt:'Allergènes déduits du nom de l’ingrédient, à vérifier : '+ns.slice(0,8).join(', ')+(ns.length>8?' et '+(ns.length-8)+' autre'+(ns.length>9?'s':''):''),fix:''});
     BK_AUTO={};
   }); }catch(e){ if(window.console) console.error(e); }
   var cnt={}; b.items.forEach(function(x){ cnt[bkGroupOf(b,x.id)]=1; if(x.day) cnt['d:'+x.day]=1; });

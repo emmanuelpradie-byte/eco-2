@@ -14,14 +14,16 @@ var MB_C=[
   {k:'sable',n:'Sable',b:[241,231,213],c:[216,198,168],d:[146,114,80],a:[186,146,90],o:.35,pal:{ink:[74,50,30],beige:[232,218,194],alt:[237,225,204],sep:[160,126,88],acc:[74,50,30]}}
 ];
 var MB={im:[],out:{},cv:{},st:{},soft:false,al:{},mix:{}};
-function mbCol(k){ return MB_C.find(function(c){ return c.k===k; })||MB_C[0]; }
+function mbCol(k){ return MB.my&&MB.my[k]||MB_C.find(function(c){ return c.k===k; })||MB_C[0]; }
 (function(){
   var N=BKD_L.find(function(s){ return s.k==='nuit'; }), T=BKD_TONE.nuit; N.n='Marbre'; N.d='Fond marbré en sept coloris, deux colonnes';
-  MB_C.forEach(function(c){
+  MB_C.forEach(mbMk);
+  function mbMk(c){
     var lt=!bksDark(c.b), p=Object.assign({ht:c.b},c.pal), i=lt?c.pal.ink:c.b;
     MB.st[c.k]=Object.assign({},N,{mar:c.k,page:c.b,pal:p,palL:{ink:i,beige:[245,243,239],alt:[250,249,246],sep:lt?c.pal.sep:[160,160,160],acc:i}});
-    BKD_BG['nuit_'+c.k]=c.b; BKD_TONE['nuit_'+c.k]=lt?{sh:c.pal.ink,hi:[255,252,248],mix:.1,mixA:.36,ct:.05}:{sh:c.b.map(function(v){ return v*.5; }),hi:[255,244,224],mix:c.k==='petrole'?T.mix*.55:.16,mixA:.44,ct:.08};
-  });
+    BKD_BG['nuit_'+c.k]=c.b; BKD_TONE['nuit_'+c.k]=lt?{sh:c.pal.ink,hi:[255,252,248],mix:.1,mixA:.36,ct:.05}:{sh:c.b.map(function(v){ return v*.5; }),hi:[255,244,224],mix:c.k==='petrole'?T.mix*.55:.16,mixA:.44,ct:.08}; return MB.st[c.k];
+  }
+  MB.mk=mbMk;
   var _d=bksDef; bksDef=function(b){ var s=_d.apply(this,arguments); return s===N||s&&s.k==='nuit'&&!s.mar?MB.st[mbCol(b&&b.show&&b.show.mar).k]:s; };
   var _k=bkdTk; bkdTk=function(s){ var r=_k.apply(this,arguments); return r&&s.mar&&s.k==='nuit'?r.replace(/^nuit/,'nuit_'+s.mar):r; };
   // le marbre remplace l'aplat de couleur, partout où une page est remplie
@@ -75,9 +77,9 @@ function mbAlpha(c,im,m){
 // pose le produit sur le morceau de marbre qui se trouve derrière lui
 function mbPose(doc,src,x,y,w,h,ent){
   var P=doc.__mbw, pg, A=MB.al[src]; try{ pg=P&&P[doc.getCurrentPageInfo().pageNumber]; }catch(e){} if(!pg||!MB.cv[pg.id]) return false;
-  var PW=595.28, PH=841.89, r=A.width/A.height, iw, ih, X, Y, s, fo=BKD_FO[src]||[.5,.5]; if(ent){ s=Math.min(w/r,h); iw=s*r; ih=s; X=x+(w-iw)/2; Y=y+(h-ih)/2; x=X; y=Y; w=iw; h=ih; } else { s=Math.max(w/r,h); iw=s*r; ih=s; X=x+(w-iw)*fo[0]; Y=y+(h-ih)*fo[1]; }
+  var PW=595.28, PH=841.89, r=A.width/A.height, iw, ih, X, Y, s, fo=BKD_FO[src]||[.5,.5], Z=BKC.z; if(Z){ s=(ent?Math.min(w/r,h):Math.max(w/r,h))*(Z.s||1); iw=s*r; ih=s; X=x+(w-iw)*(ent?.5:fo[0])+(Z.x||0)*w; Y=y+(h-ih)*(ent?.5:fo[1])+(Z.y||0)*h; if(ent){ x=0; w=PW; if(y>PH/6) h=PH-y; else { h+=y; y=0; } } } else if(ent){ s=Math.min(w/r,h); iw=s*r; ih=s; X=x+(w-iw)/2; Y=y+(h-ih)/2; x=X; y=Y; w=iw; h=ih; } else { s=Math.max(w/r,h); iw=s*r; ih=s; X=x+(w-iw)*fo[0]; Y=y+(h-ih)*fo[1]; }
   var x2=Math.min(PW,x+w), y2=Math.min(PH,y+h); x=Math.max(0,x); y=Math.max(0,y); w=x2-x; h=y2-y; if(w<4||h<4) return false;
-  var key=[pg.id,pg.rot,src.length,src.slice(-60),x,y,w,h,X].map(function(v){ return typeof v==='number'?v.toFixed(1):v; }).join('|');
+  var key=[pg.id,pg.rot,src.length,src.slice(-60),x,y,w,h,X,Y,iw].map(function(v){ return typeof v==='number'?v.toFixed(1):v; }).join('|');
   if(!MB.mix[key]){ var z=Math.min(2.6,1100/Math.max(w,h),Math.max(1.6,A.width/iw)), c=document.createElement('canvas'), g=c.getContext('2d'), v=MB.cv[pg.id]; c.width=Math.round(w*z); c.height=Math.round(h*z); g.imageSmoothingQuality='high'; var kx=c.width/w, ky=c.height/h;
     g.save(); g.scale(kx,ky); g.translate(-x,-y); if(pg.rot){ g.translate(PW,PH); g.rotate(Math.PI); } g.drawImage(v,0,0,PW,PH); g.restore(); g.drawImage(A,(X-x)*kx,(Y-y)*ky,iw*kx,ih*ky); if(Object.keys(MB.mix).length>90) MB.mix={}; MB.mix[key]=c.toDataURL('image/jpeg',.88); c.width=1; }
   doc.addImage(MB.mix[key],'JPEG',x,y,w,h,undefined,'FAST'); return true;

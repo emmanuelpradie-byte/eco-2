@@ -964,8 +964,8 @@ function ficheDrawPDF(doc,F,f,first){
     if(!f.noAlg){
     heading('Allergènes');
     para(a.keys.length?a.keys.map(algLabel).join(', '):(a.unknown.length?'—':'Aucun des 14 allergènes réglementaires.'),a.keys.length?'bold':'normal');
-    if(a.unknown.length) para('Non renseignés pour : '+a.unknown.join(', ')+'.','italic',GREY,8.5);
-    if(a.auto.length) para('Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.','italic',GREY,8.5);
+    if(a.unknown.length&&!f.inBook) para('Non renseignés pour : '+a.unknown.join(', ')+'.','italic',GREY,8.5);
+    if(a.auto.length&&!f.inBook) para('Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.','italic',GREY,8.5);
     }
     if(f.process.length){
       heading('Procédé'); var P0=doc.getNumberOfPages(), Y0=y;

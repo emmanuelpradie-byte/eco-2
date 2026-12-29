@@ -232,10 +232,10 @@ function bksDraw(){
   var js=window.jspdf?Promise.resolve():loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   js.then(poLibs).then(function(){ return bkExtImages(b); }).then(function(ext){
     if(sq!==BKS.seq) return; t0=performance.now();
-    window.BK_HITS=[]; try{ var rr=bkWith(b,function(){ return bkPdf(b,bkExpand(b,bkSorted(b)),{ret:true,final:true,ext:ext}); }); BKS.nh=window.BK_HITS; return rr; } finally { BK_AUTO={}; window.BK_HITS=null; }
+    window.BK_HITS=[]; try{ var rr=bkWith(b,function(){ return bkPdf(b,bkExpand(b,bkSorted(b)),{ret:true,final:true,ext:ext}); }); BKS.nh=window.BK_HITS; BKS.au=Object.assign({},BK_AUTO); return rr; } finally { BK_AUTO={}; window.BK_HITS=null; }
   }).then(function(r){ if(!r||sq!==BKS.seq) return; BKS.ms=performance.now()-t0; return pdfjsLib.getDocument({data:r.bytes,disableAutoFetch:true,disableStream:true}).promise.then(function(doc){
       if(sq!==BKS.seq||!document.getElementById('bka-pg')){ doc.destroy(); return; }
-      return doc.getPage(1).then(function(p1){ var old=BKS.doc; BKS.doc=doc; BKS.lay=r.layout; BKS.ranges=r.ranges; BKS.fm=bkFm(b); BKS.hits=BKS.fm==='duo'||r.ranges.some(function(x){ return x.rot; })?[]:BKS.nh; bksPages(doc,p1.getViewport({scale:1})); if(old) setTimeout(function(){ try{ old.destroy(); }catch(e){} },1500); }); });
+      return doc.getPage(1).then(function(p1){ var old=BKS.doc; BKS.doc=doc; BKS.lay=r.layout; BKS.ranges=r.ranges; BKS.auto=BKS.au||{}; BKS.drawn=BKS.seq; BKS.fm=bkFm(b); BKS.hits=BKS.fm==='duo'||r.ranges.some(function(x){ return x.rot; })?[]:BKS.nh; bksPages(doc,p1.getViewport({scale:1})); if(old) setTimeout(function(){ try{ old.destroy(); }catch(e){} },1500); }); });
   }).catch(function(e){ if(sq!==BKS.seq) return; if(window.console) console.warn('Aperçu du livre :',e); bksMsg('<b>Aperçu indisponible</b><span>Il a besoin d’internet la première fois. Ton livre est bien enregistré.</span><button type="button" class="btn btn-ghost btn-sm" onclick="bksLive(true)">Réessayer</button>'); });
 }
 function bksEntry(p){ if(BKS.fm==='duo'||!BKS.ranges) return null; var g=BKS.ranges.find(function(x){ return p>=x.from&&p<=x.to; }); return g&&BKS.lay[g.e]; }

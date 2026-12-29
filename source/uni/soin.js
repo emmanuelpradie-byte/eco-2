@@ -8,14 +8,14 @@
     var CV=bkCov(b), S=BK_ST; if(!CV.img||!CV.full||!S) return _k.apply(this,arguments);
     var PW=595.28, PH=841.89, lt=CV.light, ink=lt?[24,22,20]:[255,255,255], veil=lt?[255,252,246]:[8,10,14], I=bksCoverInfo(b), T=S.up?S.title.toUpperCase():S.title, c=S.al==='c', x=c?PW/2:48, al={align:c?'center':'left'}, sub=(b.sub||'').trim(), i;
     bksPaper(doc); doc.setFillColor.apply(doc,veil); doc.rect(0,0,PW,PH,'F'); if(!bksImg(doc,CV.img,0,0,PW,PH)) return _k.apply(this,arguments); if(CV.solo) return;   // image déjà finie (couverture faite dans Canva, par exemple)
-    doc.setFillColor.apply(doc,veil); for(i=0;i<44;i++){ var t=i/43; doc.setGState(new doc.GState({opacity:Math.pow(t,1.25)*(lt?.9:.82)})); doc.rect(0,PH*.46+i*PH*.54/44,PW,PH*.54/44+.4,'F'); } doc.setGState(new doc.GState({opacity:1}));
+    var TP=bkvTp(b), op=lt?.9:.82; if(TP!=='b'){ if(TP==='h') bkvVeil(doc,veil,0,PH*.54,op,1); else { bkvVeil(doc,veil,PH*.12,PH*.36,op*.95,0); bkvVeil(doc,veil,PH*.48,PH*.36,op*.95,1); } bkvVeil(doc,veil,PH-170,171,op*.8,0); } else { doc.setFillColor.apply(doc,veil); } if(TP==='b') for(i=0;i<44;i++){ var t=i/43; doc.setGState(new doc.GState({opacity:Math.pow(t,1.25)*(lt?.9:.82)})); doc.rect(0,PH*.46+i*PH*.54/44,PW,PH*.54/44+.4,'F'); } doc.setGState(new doc.GState({opacity:1}));
     var fs=58, L; bkTF(doc,F,'bold',T); for(;;fs-=2){ doc.setFontSize(fs); L=doc.splitTextToSize(T,PW-96); if(fs<=22||(L.length<=3&&T.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=PW-96; }))) break; } L=L.slice(0,4);
-    doc.setFont(F,'normal'); doc.setFontSize(17); var sl=sub?doc.splitTextToSize(sub,PW-110).slice(0,3):[], y=PH-96-sl.length*23-(L.length-1)*fs*1.06-(I.foot?14:0), y0=y;
+    doc.setFont(F,'normal'); doc.setFontSize(17); var sl=sub?doc.splitTextToSize(sub,PW-110).slice(0,3):[], y=TP==='h'?(I.tag?74:52)+fs*.8:TP==='m'?(PH-sl.length*23-(L.length-2)*fs*1.06)/2:PH-96-sl.length*23-(L.length-1)*fs*1.06-(I.foot?14:0), y0=y;
     if(I.tag){ doc.setFont(F,'medium'); doc.setFontSize(12.5); doc.setTextColor.apply(doc,ink); doc.text(I.tag,x,y-fs*.95-8,al); }
     bkTF(doc,F,'bold',T); doc.setFontSize(fs); doc.setTextColor.apply(doc,ink); L.forEach(function(t){ doc.text(t,x,y,al); y+=fs*1.06; }); bksHit(doc,'bt',48,y0-fs*.85,PW-96,y-y0,b.title);
     y+=17-fs*.72; var y1=y; doc.setFont(F,'normal'); doc.setFontSize(17); doc.setTextColor.apply(doc,ink); sl.forEach(function(t){ doc.text(t,x,y+6,al); y+=23; }); if(sub) bksHit(doc,'bs',48,y1-12,PW-96,y-y1+4,b.sub);
     if(I.foot){ doc.setFont(F,'bold'); doc.setFontSize(12); doc.text(I.foot.replace(/\s+·\s+/g,'   '),x,PH-52,al); } doc.setFont(F,'normal'); doc.setFontSize(9); doc.text(foot,x,PH-34,al);
-    if(CV.logo) try{ var z=bkImgSize(CV.logo,96,58); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',PW-z.w-40,38,z.w,z.h,undefined,'FAST'); }catch(e){}
+    if(CV.logo) try{ var z=bkImgSize(CV.logo,96,58); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',PW-z.w-40,TP==='h'?PH-z.h-34:38,z.w,z.h,undefined,'FAST'); }catch(e){}
   };
   // étape Couverture : place de la photo
   var _h=bkCovHTML; bkCovHTML=function(b){
@@ -34,9 +34,13 @@ var SO={lum:'',cv:{},q:Promise.resolve()};
 function soinKey(b){ var c=b.cover||{}; return b.id+'|'+[b.title,b.sub,b.style,b.print,JSON.stringify(b.styleDef||''),c.color,(c.img||'').length,c.full,c.light,(c.logo||'').length,c.tag,c.team,c.year,c.shop,(b.items||[]).length,bonHex(bonPal().ink)].join('|'); }
 function soinCover(b){
   var k=soinKey(b); if(SO.cv[k]) return Promise.resolve(SO.cv[k]);
-  return SO.q=SO.q.catch(function(){}).then(function(){ if(SO.cv[k]) return SO.cv[k]; return poLibs().then(function(){ return window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); }).then(function(){ return bkExtImages(Object.assign({},b,{covOnly:true})); }).then(function(){
+  return SO.q=SO.q.catch(function(){}).then(function(){ return SO.cv[k]||soinDraw(b,.46).then(function(u){ return SO.cv[k]=u; }); });
+}
+// dessine la couverture d'un livre, sans l'enregistrer
+function soinDraw(b,sc){
+  return poLibs().then(function(){ return window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); }).then(function(){ return bkExtImages(Object.assign({},b,{covOnly:true})); }).then(function(){
     var z=Object.assign({},b,{show:Object.assign({},b.show||{},{toc:false,cmd:false,bon:false,fam:false}),chapters:[],texts:[],layout:null,index:null,plan:false,atts:[],fiche:''}); delete z.layout; var n=(b.items||[]).length;
-    return bkWith(z,function(){ return bkPdf(Object.assign(z,{nCov:n}),[],{ret:true}); }); }).then(function(r){ return pdfjsLib.getDocument({data:r.bytes}).promise; }).then(function(d){ return d.getPage(1).then(function(p){ var v=p.getViewport({scale:.46}), c=document.createElement('canvas'); c.width=v.width; c.height=v.height; return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){ d.destroy(); return SO.cv[k]=c.toDataURL('image/jpeg',.86); }); }); }); });
+    return bkWith(z,function(){ return bkPdf(Object.assign(z,{nCov:n}),[],{ret:true}); }); }).then(function(r){ return pdfjsLib.getDocument({data:r.bytes}).promise; }).then(function(d){ return d.getPage(1).then(function(p){ var v=p.getViewport({scale:sc}), c=document.createElement('canvas'); c.width=v.width; c.height=v.height; return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){ d.destroy(); return c.toDataURL('image/jpeg',.86); }); }); });
 }
 function soinShelf(){ document.querySelectorAll('#bk-wrap .so-cv[data-b]').forEach(function(e){ var b=bkAll().find(function(x){ return x.id===e.getAttribute('data-b'); }); if(!b) return; soinCover(bkNorm(b)).then(function(u){ if(e.isConnected){ e.style.backgroundImage='url('+u+')'; e.classList.add('ok'); } }).catch(function(x){ if(window.console) console.warn('couverture',x); }); }); }
 (function(){

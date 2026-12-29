@@ -291,6 +291,7 @@ function exBon(o,fmt){
 function exProcText(p){ var t=p.text||''; if(!t&&p.html){ var div=document.createElement('div'); div.innerHTML=p.html; t=div.innerText||div.textContent||''; } return String(t).trim(); }
 // allergènes : mêmes phrases que le PDF [{t, b|i}]
 function exAlg(f){ var a=f.allergens; if(!a) return []; var k=a.keys||[], u=a.unknown||[], L=[{t:k.length?k.map(algLabel).join(', '):(u.length?'—':'Aucun des 14 allergènes réglementaires.'),b:!!k.length}];
+  if(f.inBook) return L;   // livre : signalés dans le contrôle, pas sur la page
   if(u.length) L.push({t:'Non renseignés pour : '+u.join(', ')+'.',i:true});
   if((a.auto||[]).length) L.push({t:'Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.',i:true});
   return L; }

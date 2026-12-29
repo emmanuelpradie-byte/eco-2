@@ -5,7 +5,7 @@
 // - partager le livre : dans Partage (un dossier) ou dans une conversation
 // - organiser les pages au téléphone : un seul bouton « ⋯ » par page
 var BK_COLORS=[['#231F20','Encre'],['#7A1F2B','Bordeaux'],['#1F5A3A','Vert'],['#1F3F6E','Bleu'],['#9A6B1F','Or'],['#5A5A5A','Gris']];
-function bkCov(b){ var c=(b&&b.cover)||{}; return {color:c.color||'',img:c.img||'',imgW:c.imgW||0,imgH:c.imgH||0,logo:c.logo||'',logoW:c.logoW||0,logoH:c.logoH||0,shop:!!c.shop}; }
+function bkCov(b){ var c=(b&&b.cover)||{}; return {color:c.color||'',img:c.img||'',imgW:c.imgW||0,imgH:c.imgH||0,logo:c.logo||'',logoW:c.logoW||0,logoH:c.logoH||0,shop:!!c.shop,tp:c.tp||''}; }
 function bkHex(h){ var m=/^#?([0-9a-f]{6})$/i.exec(h||''); if(!m) return null; var n=parseInt(m[1],16); return [n>>16&255,n>>8&255,n&255]; }
 function bkFm(b){ var f=b&&b.fiche; return f==='atelier'||f==='duo'?f:'full'; }
 // taille d'une image de couverture dans un cadre (dimensions gardées à l'envoi)

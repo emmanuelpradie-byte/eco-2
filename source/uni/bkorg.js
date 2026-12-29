@@ -209,7 +209,7 @@ function boSnap(l){ BO.hist.push({l:l||'modification',s:boState()}); if(BO.hist.
 function boBack(from,to){ if(!BO||!from.length) return; var h=from.pop(); to.push({l:h.l,s:boState()}); var s=JSON.parse(h.s); BO.secs=s.secs; BO.sel=s.sel; boDone(); }
 function boUndo(){ if(BO) boBack(BO.hist,BO.fut); }
 function boRedo(){ if(BO) boBack(BO.fut,BO.hist); }
-function boDone(){ boFlat(); BO.anim=true; boRender(); boRegen(); }
+function boDone(){ boFlat(); if(BO.hl) return; BO.anim=true; boRender(); boRegen(); }
 // ── déplacer ──
 // une recette ne va que dans une catégorie ou un chapitre : début → première partie, fin → dernière
 function boNorm(si,idx,rec){ var s=BO.secs[si]; if(!rec||s.kind==='cat') return [si,idx]; var c=BO.secs.map(function(x,i){ return x.kind==='cat'?i:-1; }).filter(function(i){ return i>=0; }); if(!c.length) return [si,idx]; return s.kind==='start'?[c[0],0]:[c[c.length-1],BO.secs[c[c.length-1]].items.length]; }
@@ -227,7 +227,7 @@ function boMoveTo(keys,si,idx,lab){
   boDone(); boTold(ch); boShow(keys[0]);
 }
 function boTold(ch){ if(!ch.length) return; var n=boSecOf(ch[0].key).name; toast(ch.length===1?'« '+boLabel(ch[0])+' » passe dans « '+n+' », page '+BO.pg[ch[0].key][0]:ch.length+' recettes passent dans « '+n+' »','ok'); }
-function boShow(k){ var c=document.querySelector('#bo-grid .po-pg[data-k="'+k+'"]'), g=document.getElementById('bo-grid'); if(!c) return; var t=c.offsetTop, h=c.offsetHeight; if(t<g.scrollTop+46||t+h>g.scrollTop+g.clientHeight) g.scrollTop=t-Math.max(50,(g.clientHeight-h)/2); }
+function boShow(k){ if(BO.hl) return; var c=document.querySelector('#bo-grid .po-pg[data-k="'+k+'"]'), g=document.getElementById('bo-grid'); if(!c) return; var t=c.offsetTop, h=c.offsetHeight; if(t<g.scrollTop+46||t+h>g.scrollTop+g.clientHeight) g.scrollTop=t-Math.max(50,(g.clientHeight-h)/2); }
 // avancer / reculer d'une place : au bord d'une partie, passe dans la partie voisine
 function boStep(keys,d){
   var P={}; keys.forEach(function(k){ P[k]=1; }); var f=d<0?keys[0]:keys[keys.length-1], si=BO.secs.indexOf(boSecOf(f)), s=BO.secs[si], i=s.items.findIndex(function(e){ return e.key===f; }), rec=keys.some(function(k){ return boE(k).k==='rec'; }), j=i+d;
