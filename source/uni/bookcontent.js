@@ -89,7 +89,7 @@ bksCntHTML=function(b){
   var def=function(k){ return bksShow(b,k); }, opt=function(k){ return sh[k]===true; };
   return '<h4 class="bka-h">Quantités à réaliser</h4>'+seg('round',[[0,'Exact'],[10,'Aux 10 g'],[100,'Aux 100 g']],rd,'Arrondir la pâte au-dessus')+
       ck('dec',def('dec'),'Une décimale','327,3 g au lieu de 327 g')+ck('base',def('base'),'Garder la recette de base','Colonne « Base » à côté de « À réaliser »')+ck('sep',opt('sep'),'Détailler les préparations communes','Une crème utilisée par trois recettes : une colonne par recette')+
-    '<h4 class="bka-h">Sur les fiches</h4>'+(bksStyle(b).tbl?seg('size',[['','Le plus grand possible'],['n','Normal']],sh.size||'','Taille du texte'):'')+seg('photo',[['n','Aucune'],['s','Petite'],['b','Grande']],ph,'Photo de la recette')+
+    '<h4 class="bka-h">Sur les fiches</h4>'+(bksStyle(b).tbl?seg('size',[['','Le plus grand possible'],['n','Normal']],sh.size||'','Taille du texte'):'')+seg('photo',[['n','Aucune'],['s','Petite'],['b','Grande']].concat(bksStyle(b).tbl?[['p','Page entière']]:[]),ph,'Photo de la recette')+
       ck('pct',bksPct(b),'Pourcentages du boulanger','La farine vaut 100 %')+ck('th',def('th'),'Hydratation','Eau ÷ farine, pour les pâtes')+ck('proc',def('proc'),'Procédé','Les étapes de fabrication')+ck('alg',def('alg'),'Allergènes','Sous le tableau des ingrédients')+ck('cost',def('cost')&&bkFm(b)!=='atelier','Prix et coûts','À enlever pour des stagiaires')+
     '<h4 class="bka-h">Pages du livre</h4>'+ck('toc',def('toc'),'Sommaire','Avec les numéros de page')+
       ck(ch?'chap':'fam',ch?b.chapPages!==false:opt('fam'),'Pages intercalaires',ch?'Une avant chaque chapitre':'Une avant chaque catégorie')+

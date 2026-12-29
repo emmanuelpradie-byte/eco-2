@@ -663,7 +663,7 @@ function bkPdf(b,items,opt){
     var from=first?1:doc.getNumberOfPages()+1;
     if(e.k==='cover'){ np(); drawCover(); }
     else if(e.k==='toc'){ perPage.forEach(function(_,i){ np(); if(!i) tocFirst=doc.getNumberOfPages(); }); }
-    else if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return; var f0=first; first=false; pageOf[r.id]=f0?1:doc.getNumberOfPages()+1; ficheDrawPDF(doc,F,bkFiche(b,r,it),f0); }
+    else if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return; var f0=first; first=false; pageOf[r.id]=f0?1:doc.getNumberOfPages()+1; ficheDrawPDF(doc,F,bkFiche(b,r,it),f0); if(typeof BKD_DEC!=='undefined'&&BKD_DEC) pageOf[r.id]++; }
     else if(e.k==='blank'){ np(); }
     else if(e.k==='chap'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawChap(X2,e.id,lay); }
     else if(e.k==='text'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawText(X2,e.id); }

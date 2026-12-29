@@ -34,7 +34,7 @@ var SO={lum:'',cv:{},q:Promise.resolve()};
 function soinKey(b){ var c=b.cover||{}; return b.id+'|'+[b.title,b.sub,b.style,b.print,JSON.stringify(b.styleDef||''),c.color,(c.img||'').length,c.full,c.light,(c.logo||'').length,c.tag,c.team,c.year,c.shop,(b.items||[]).length,bonHex(bonPal().ink)].join('|'); }
 function soinCover(b){
   var k=soinKey(b); if(SO.cv[k]) return Promise.resolve(SO.cv[k]);
-  return SO.q=SO.q.catch(function(){}).then(function(){ if(SO.cv[k]) return SO.cv[k]; return poLibs().then(function(){ return window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); }).then(function(){ return bkExtImages(b); }).then(function(){
+  return SO.q=SO.q.catch(function(){}).then(function(){ if(SO.cv[k]) return SO.cv[k]; return poLibs().then(function(){ return window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); }).then(function(){ return bkExtImages(Object.assign({},b,{covOnly:true})); }).then(function(){
     var z=Object.assign({},b,{show:Object.assign({},b.show||{},{toc:false,cmd:false,bon:false,fam:false}),chapters:[],texts:[],layout:null,index:null,plan:false,atts:[],fiche:''}); delete z.layout; var n=(b.items||[]).length;
     return bkWith(z,function(){ return bkPdf(Object.assign(z,{nCov:n}),[],{ret:true}); }); }).then(function(r){ return pdfjsLib.getDocument({data:r.bytes}).promise; }).then(function(d){ return d.getPage(1).then(function(p){ var v=p.getViewport({scale:.46}), c=document.createElement('canvas'); c.width=v.width; c.height=v.height; return p.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){ d.destroy(); return SO.cv[k]=c.toDataURL('image/jpeg',.86); }); }); }); });
 }

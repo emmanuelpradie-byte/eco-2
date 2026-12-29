@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29c',date:'29 décembre 2026',items:[
+    ['image','Tes photos dans les livres','La couverture, les pages de catégorie et les fiches prennent les photos de tes recettes. Dans Contenu, « Photo de la recette » permet la page entière. Dans Couverture, choisis la photo ou aucune. Une recette sans photo reste en texte.'],
+    ['sparkle','Trois nouveaux styles','Cosmos : tes produits détourés en planètes dans un ciel de farine. Carnet : titres et cuissons écrits à la main sur la photo. Deux encres : photos tramées en rouge et bleu, comme une affiche.']
+  ]},
   {id:'2026-12-29b',date:'29 décembre 2026',items:[
     ['book','Styles de livre refaits','Plus de dessins ni de motifs : neuf styles sobres, avec une police, des filets et du blanc, comme de vrais livres de boulangerie. Tes livres déjà faits passent tout seuls au style le plus proche.'],
     ['image','Couvertures sans photo toute faite','Les quatre photos proposées sont retirées. La couverture est en texte seul, et tu peux toujours y mettre ta propre photo.']
