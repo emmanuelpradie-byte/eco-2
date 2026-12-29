@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29e',date:'29 décembre 2026',items:[
+    ['sub','Range tes sous-recettes dans le livre','Dans l’étape Recettes, carte « Sous-recettes » : pour chacune, choisis si sa fiche va dans « Sous-recettes » à la fin ou si elle reste dans sa catégorie. Avec des chapitres, elle suit la recette qui l’utilise.']
+  ]},
   {id:'2026-12-29d',date:'29 décembre 2026',items:[
     ['image','Choisis la place de la photo','Dans Contenu : en haut, en bas, à gauche ou à droite de la recette. Pour une seule recette, touche « Placer la photo » dans l’aperçu : tu choisis aussi la partie à garder visible.'],
     ['sparkle','Des photos dans le ton du livre','Quand le produit est sur un fond uni, ce fond prend la couleur du style. Sinon la photo est teintée comme le livre. « Naturelles » remet les vraies couleurs.'],
