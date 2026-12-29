@@ -206,7 +206,7 @@ function bkTab(t){
   if(t==='prev') bkPrev();
 }
 function bkListHTML(b){
-  var sorted=bkSorted(b), cats={}, order=[];
+  var sorted=bkManual(b,bkSorted(b)), cats={}, order=[];
   sorted.forEach(function(it){ var r=bkR(it.id), c=bkCatOf(r); if(!cats[c]){ cats[c]=[]; order.push(c); } cats[c].push({r:r,it:it}); });
   var body=order.map(function(c){
     return '<div class="bk-cat">'+catDot(c)+esc(c)+' <small>'+cats[c].length+'</small></div>'+cats[c].map(function(o){
@@ -575,6 +575,15 @@ function bkCanon(b,items){
   if(b.index&&(b.index.ing||b.index.alg)) out.push({k:'index'});
   return out;
 }
+// place d'une nouvelle fiche (ou intercalaire) parmi les recettes de sa catégorie déjà dans le plan
+function bkNear(out,C,i){
+  var e=C[i]; function cat(x){ var r=x.k==='rec'&&bkR(x.id); return r?bkCatOf(r):null; } function at(x){ return out.findIndex(function(o){ return o.k==='rec'&&o.id===x.id; }); } var j, p, g;
+  if(e.k==='fam'){ return out.findIndex(function(o){ return cat(o)===e.id; }); }
+  if(e.k!=='rec'||(g=cat(e))===null) return -1;
+  for(j=i-1;j>=0;j--) if(cat(C[j])===g&&(p=at(C[j]))>=0) return p+1;
+  for(j=i+1;j<C.length;j++) if(cat(C[j])===g&&(p=at(C[j]))>=0) return p;
+  return -1;
+}
 function bkLayout(b,items){
   var C=bkCanon(b,items), out;
   if(!b.layout) out=C;
@@ -590,7 +599,7 @@ function bkLayout(b,items){
     // nouveautés (recettes, chapitres, textes…) : à leur place, après l'élément qui les précède
     C.forEach(function(e,i){
       var k=bkKey(e); if(seen[k]||(known[k]&&e.k!=='rec')) return;
-      var pos=0;
+      var pos=0, near=bkNear(out,C,i); if(near>=0){ out.splice(near,0,Object.assign({},e)); seen[k]=1; return; }   // avec les recettes de sa catégorie
       for(var j=i-1;j>=0;j--){ var pk=bkKey(C[j]), idx=-1; for(var q=0;q<out.length;q++){ if(out[q].k!=='ext'&&out[q].k!=='blank'&&bkKey(out[q])===pk){ idx=q; break; } } if(idx>=0){ pos=idx+1; break; } }
       out.splice(pos,0,Object.assign({},e)); seen[k]=1;
     });

@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29f',date:'29 décembre 2026',items:[
+    ['grid','Organiser les pages, en mieux','Le bouton « Organiser » est au-dessus de l’aperçu du livre. Glisse une page (au téléphone : appui long) : son numéro et ceux des autres changent tout de suite, et le sommaire suit.'],
+    ['folder','La catégorie suit la page','Pose une recette dans une autre partie : elle change de catégorie, seulement dans ce livre. Tu peux aussi créer, renommer ou déplacer une partie entière.'],
+    ['undo','Annuler et rétablir','Chaque changement peut être annulé. Tu peux aussi envoyer une recette à une page précise avec le bouton « ⋯ ».']
+  ]},
   {id:'2026-12-29e',date:'29 décembre 2026',items:[
     ['sub','Range tes sous-recettes dans le livre','Dans l’étape Recettes, carte « Sous-recettes » : pour chacune, choisis si sa fiche va dans « Sous-recettes » à la fin ou si elle reste dans sa catégorie. Avec des chapitres, elle suit la recette qui l’utilise.']
   ]},

@@ -216,7 +216,7 @@ function bksPcDel(id,i){ bksPcPut(id,function(l){ l.splice(i,1); }); }
 function bksPane(){
   if(!BKS.node){
     var d=document.createElement('section'); d.className='bka-pv'; d.id='bka-pv'; d.setAttribute('aria-label','Aperçu du livre');
-    d.innerHTML='<div class="bka-ph"><b>Aperçu</b><span id="bka-n" aria-live="polite"></span><label class="bka-z">'+ic('search')+'<input type="range" id="bka-z" min="50" max="200" step="10" aria-label="Zoom de l’aperçu" oninput="bksZoom(this.value)"><output id="bka-zo"></output></label></div><div class="bka-pg" id="bka-pg" tabindex="0"></div>';
+    d.innerHTML='<div class="bka-ph"><b>Aperçu</b><span id="bka-n" aria-live="polite"></span><button type="button" class="btn btn-ghost btn-sm bka-og" onclick="bkOrgOpen()">'+ic('grid')+' Organiser</button><label class="bka-z">'+ic('search')+'<input type="range" id="bka-z" min="50" max="200" step="10" aria-label="Zoom de l’aperçu" oninput="bksZoom(this.value)"><output id="bka-zo"></output></label></div><div class="bka-pg" id="bka-pg" tabindex="0"></div>';
     BKS.node=d; BKS.book=null;
   }
   var z=BKS.ui.z||100; BKS.node.querySelector('#bka-z').value=z; BKS.node.querySelector('#bka-zo').textContent=z+' %'; return BKS.node;

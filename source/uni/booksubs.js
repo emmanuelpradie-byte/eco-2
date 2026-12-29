@@ -3,6 +3,8 @@
 // la recette qui l'utilise), s = rangée dans « Sous-recettes ». Sans choix :
 // les sous-recettes sont dans « Sous-recettes », comme avant.
 function bkSubPick(b,id){ var m=b&&b.subCat; return m&&(m[id]==='c'||m[id]==='s')?m[id]:''; }
+// catégorie choisie pour ce livre seulement (« Organiser les pages ») : b.recCat = {id:nom}
+function bkCatPick(b,id){ var m=b&&b.recCat; return m&&typeof m[id]==='string'?m[id]:''; }
 // recettes du livre qui utilisent cette sous-recette (tous niveaux) : ids, dans l'ordre du livre
 function bkSubHosts(b,id){
   return (b.items||[]).filter(function(x){ if(x.id===id) return false; var seen={}; return (function walk(z,d){ if(seen[z]||d>6) return false; seen[z]=1; var r=bkR(z), its=z===x.id&&x.ov&&x.ov.items||r&&r.items||[]; return its.some(function(i){ return i.type!=='ingredient'&&(i.refId===id||walk(i.refId,d+1)); }); })(x.id,0); }).map(function(x){ return x.id; });
@@ -12,8 +14,12 @@ function bkSubHosts(b,id){
   var _g=bkGroupOf; bkGroupOf=function(b,id){
     var c=bkSubPick(b,id); if(c==='s') return '__sub'; var g=_g.apply(this,arguments);
     if(c!=='c'||!bkChaps(b).length||g.charAt(0)!=='_') return g;
+    var q=(b.subCh||{})[id]; if(q!==undefined&&(!q||bkChaps(b).some(function(x){ return x.id===q; }))) return q||'__none';   // chapitre choisi à la main
     var h=bkSubHosts(b,id).map(function(x){ return _g(b,x); }).filter(function(x){ return x.charAt(0)!=='_'; })[0]; return h||'__none';
   };
+  var _k=bkCatOf; bkCatOf=function(r){ var b=BK_CTX, c=r&&b&&!bkChaps(b).length?bkCatPick(b,r.id):''; return c&&!bkIsSub(r)?c:_k.apply(this,arguments); };
+  var _f=bkFiche; bkFiche=function(b,r){ var f=_f.apply(this,arguments), c=!bkChaps(b).length&&bkCatPick(b,r.id); if(c) f.cat=c; return f; };
+  var _t=bkToggle; bkToggle=function(id){ var b=bkGet(); if(b.recCat&&b.recCat[id]&&bkHas(b,id)){ delete b.recCat[id]; bkSave(b); } return _t.apply(this,arguments); };
   var _c=bkCard; bkCard=function(b){ var p=BK_CTX; BK_CTX=b; try{ return _c.apply(this,arguments); } finally{ BK_CTX=p; } };
   var _a=bkAutoSubs; bkAutoSubs=function(){ var r=_a.apply(this,arguments); bkSubsPaint(); return r; };
   // fiches ajoutées ou retirées du livre : la liste suit
@@ -28,7 +34,7 @@ function bkSubList(b){
       var r=bkR(x.id), by=bkSubHosts(b,x.id); if(!r||!(auto[x.id]||r.image==='⊛'||by.length)) return;
       var on=bkIsSub(r)?'s':'c', z=Object.assign({},b,{subCat:Object.assign({},b.subCat||{})}), g; z.subCat[x.id]='c'; g=bkGroupOf(z,x.id);
       var ch=bkChaps(b).find(function(c){ return c.id===g; });
-      out.push({id:x.id,name:r.name,on:on,cat:bkChaps(b).length?ch?ch.name:'Autres recettes':r.cat||'Sans catégorie',by:by.map(function(i){ return (bkR(i)||{}).name; }).filter(Boolean)});
+      out.push({id:x.id,name:r.name,on:on,cat:bkChaps(b).length?ch?ch.name:'Autres recettes':bkCatPick(b,x.id)||r.cat||'Sans catégorie',by:by.map(function(i){ return (bkR(i)||{}).name; }).filter(Boolean)});
     });
     BK_AUTO={}; return out.sort(function(a,c){ return a.name.localeCompare(c.name,'fr'); });
   });

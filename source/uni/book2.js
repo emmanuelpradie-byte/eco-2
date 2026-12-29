@@ -74,9 +74,15 @@ function bk2Merge(list,map,over){
 })();
 
 // ── garder l'ordre organisé quand la structure change ──
+// recettes dans l'ordre choisi à la main : parties, puis places dans la partie
+function bkManual(b,items){
+  if(!b.layout) return items; var at={}, first={}, ch=bkChaps(b).length; b.layout.forEach(function(e,i){ if(e.k==='rec') at[e.id]=i; });
+  var L=items.map(function(x,i){ var g=bkCatOf(bkR(x.id)), p=at[x.id]===undefined?1e6:at[x.id]; if(first[g]===undefined||p<first[g]) first[g]=p; return {x:x,i:i,g:g,p:p}; });
+  return L.sort(function(a,c){ return a.g===c.g?a.p-c.p||a.i-c.i:(ch?0:first[a.g]-first[c.g])||bkCmpCat(a.g,c.g)||a.i-c.i; }).map(function(o){ return o.x; });
+}
 function bkRelayout(b){
   if(!b.layout) return;
-  var items=bkWith(b,function(){ var x=bkExpand(b,bkSorted(b)); return x; }), C=bkCanon(b,items); BK_AUTO={};
+  var C=bkWith(b,function(){ return bkCanon(b,bkManual(b,bkExpand(b,bkSorted(b)))); }); BK_AUTO={};
   var old=b.layout, known={}; (b.layoutKnown||['cover:','toc:']).forEach(function(k){ known[k]=1; });
   var oldK={}, rot={}; old.forEach(function(e){ if(e.k!=='ext'&&e.k!=='blank'){ oldK[bkKey(e)]=1; if(e.rot) rot[bkKey(e)]=e.rot; } });
   var out=C.filter(function(e){ var k=bkKey(e); return !(known[k]&&!oldK[k]&&e.k!=='rec'); }).map(function(e){ var o=Object.assign({},e), k=bkKey(e); if(rot[k]) o.rot=rot[k]; return o; });
@@ -113,7 +119,7 @@ function bk2ChMove(id,d){ if(bk2Frozen()) return; var b=bkGet(), l=bkChaps(b), i
 function bk2ChDel(id){ if(bk2Frozen()) return; var b=bkGet(); b.chapters=bkChaps(b).filter(function(x){ return x.id!==id; }); b.items.forEach(function(x){ if(x.ch===id) x.ch=''; }); (b.texts||[]).forEach(function(t){ if(t.pos===id) t.pos='end'; }); if(BK2.addCh===id) BK2.addCh=''; bk2Changed(b); toast('Chapitre supprimé : ses recettes restent dans le livre','info'); }
 function bk2ChAuto(){
   if(bk2Frozen()) return; var b=bkGet(), by={}, chs=bkChaps(b).slice();
-  b.items.forEach(function(x){ var r=bkR(x.id); if(!r) return; var c=(r.cat||'Sans catégorie'); var ch=chs.find(function(y){ return y.name===c; }); if(!ch){ ch={id:'c'+uid(),name:c}; chs.push(ch); } x.ch=ch.id; });
+  b.items.forEach(function(x){ var r=bkR(x.id); if(!r) return; var c=bkCatPick(b,r.id)||r.cat||'Sans catégorie'; var ch=chs.find(function(y){ return y.name===c; }); if(!ch){ ch={id:'c'+uid(),name:c}; chs.push(ch); } x.ch=ch.id; });
   b.chapters=chs; bk2Changed(b); toast(chs.length+' chapitre'+(chs.length>1?'s':'')+' : une par catégorie','ok');
 }
 // ranger une recette : chapitre + jour de fabrication
@@ -453,12 +459,6 @@ function bk2NewEd(){
     if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); return 'Texte · '+(t?t.title:'?'); }
     if(e.k==='plan') return 'Planning'; if(e.k==='index') return 'Index';
     return _lab.apply(this,arguments);
-  }; }
-  if(typeof boSave==='function'){ var _bs=boSave; boSave=function(build){
-    var id=BK.cur, r;
-    try{ var b0=bkGet(), items=bkWith(b0,function(){ return bkExpand(b0,bkSorted(b0)); }), C=bkCanon(b0,items); BK_AUTO={}; var keys=C.map(bkKey); r=_bs.apply(this,arguments); var b=bkAll().find(function(x){ return x.id===id; }); if(b){ b.layoutKnown=keys; var l=bkAll(); var i=l.findIndex(function(x){ return x.id===id; }); l[i]=b; bkPutAll(l); } }
-    catch(e){ if(window.console) console.error(e); if(r===undefined) r=_bs.apply(this,arguments); }
-    return r;
   }; }
 })();
 

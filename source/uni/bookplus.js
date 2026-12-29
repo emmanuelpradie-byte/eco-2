@@ -132,23 +132,4 @@ function bkShareGo(where){
   if(typeof goPage==='function'){ var _g=goPage; goPage=function(p){ if(p!=='chat') BK_CHAT_FILE=null; return _g.apply(this,arguments); }; }
   // aperçu en mode atelier : pas de « coût matière » dans les sous-titres
   if(typeof bkPrev==='function'){ var _p=bkPrev; bkPrev=function(){ var w=window.FICHE_NOPRICE; try{ window.FICHE_NOPRICE=bkFm(bkGet())==='atelier'; return _p.apply(this,arguments); } finally { window.FICHE_NOPRICE=w; } }; }
-  // organiser les pages : au téléphone, un bouton « ⋯ » par page
-  if(typeof boRender==='function'){
-    var _r=boRender; boRender=function(){
-      var r=_r.apply(this,arguments);
-      try{ document.querySelectorAll('#bo-side .po-act').forEach(function(b){ var t=(b.textContent||'').trim(); if(t&&!b.getAttribute('aria-label')){ b.setAttribute('aria-label',t); b.title=t; } }); }catch(e){}
-      try{ document.querySelectorAll('#bo-grid .po-pg').forEach(function(el,i){ var pa=el.querySelector('.po-pa'); if(pa&&!pa.querySelector('.bo-more')) pa.insertAdjacentHTML('beforeend','<button type="button" class="bo-more" onclick="boPgMenu('+i+')" aria-label="Actions sur cette page">'+ic('dots')+'</button>'); }); }catch(e){}
-      return r;
-    };
-  }
 })();
-function boPgMenu(i){
-  if(!BO||!BO.lay[i]) return; var L=BO.lay.length, lab=boLabel(BO.lay[i]);
-  var m=document.getElementById('m-bopg');
-  if(!m){ var d=document.createElement('div'); d.innerHTML='<div class="ov" id="m-bopg"><div class="modal" style="max-width:380px"><div class="m-grip"></div><div class="m-hdr"><h3 id="bopg-t"></h3><button type="button" class="m-x" onclick="closeMod(\'m-bopg\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body" id="bopg-b"></div></div></div>'; m=d.firstChild; document.body.appendChild(m); }
-  document.getElementById('bopg-t').textContent=lab;
-  function a(fn,icn,l,dis){ return '<button type="button" class="bks-o"'+(dis?' disabled':'')+' onclick="closeMod(\'m-bopg\');'+fn+'">'+ic(icn)+'<span><b>'+l+'</b></span></button>'; }
-  document.getElementById('bopg-b').innerHTML=a('boMoveOne('+i+',-1)','chev-left','Avancer d’une place',!i)+a('boMoveOne('+i+',1)','chev-right','Reculer d’une place',i>=L-1)+
-    a('boRotOne('+i+',-90)','undo','Pivoter à gauche')+a('boRotOne('+i+',90)','redo','Pivoter à droite')+a('boInsMenu('+i+')','plus-circle','Insérer une page avant')+a('boDelOne('+i+')','trash','Retirer du livre');
-  openMod('m-bopg');
-}
