@@ -14,7 +14,7 @@ with sync_playwright() as p:
     fake_draft = {
         "name": "Test IA", "cat": "Boulangerie", "emoji": "📖",
         "lines": [], "subs": [], "process": [], "blocks": [],
-        "aiWarning": "⚠️ Écart entre l'IA et l'analyse locale : IA = 2 recette(s) / 20 ingrédient(s), analyse locale = 1 / 9 — vérifiez attentivement avant d'enregistrer.",
+        "aiWarning": "⚠️ Écart entre l'IA et l'analyse locale : IA = 2 recette(s) / 20 ingrédient(s), analyse locale = 1 / 9 — vérifie attentivement avant d'enregistrer.",
         "src": {"thumb": None, "fileName": "test.pdf", "ts": 0}, "raw": ""
     }
     page.evaluate("(d) => (LS.setItem('v4_ridraft', JSON.stringify(d)), LS.flush())", fake_draft)

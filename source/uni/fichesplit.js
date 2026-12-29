@@ -46,7 +46,7 @@ function ficheSplit(rec,mult){
   };
   ficheFromCard=function(id){ var r=recipes.find(function(x){ return x.id===id; }); if(r) ficheShow(ficheSplit(r)); };
   ficheFromEditor=function(mode){
-    if(!recItems.length){ toast('Ajoutez au moins un ingrédient','err'); return; }
+    if(!recItems.length){ toast('Ajoute au moins un ingrédient','err'); return; }
     var tmp={id:editRecId||'__fiche__', name:document.getElementById('r-name').value.trim()||'Recette', cat:document.getElementById('r-cat').value, sub:(document.getElementById('r-sub')||{}).value||'',
       image:curRecImg||document.getElementById('r-img').value.trim(), notes:document.getElementById('r-notes').value.trim(), notesHtml:(typeof rteGet==='function'?rteGet('r-notes-rte'):''), items:recItems, pcs:(typeof REC_ED!=='undefined'&&REC_ED.pcs)||0, time:(typeof REC_ED!=='undefined'&&REC_ED.time)||0};
     var orig=recipes; recipes=orig.filter(function(x){ return x.id!==tmp.id; }).concat([tmp]);

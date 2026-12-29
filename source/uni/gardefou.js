@@ -52,7 +52,7 @@ function gbAsk(){
   // un bon en brouillon suit les prix du catalogue ; un bon validé garde les siens
   var _oe=openEditBon; openEditBon=function(id){ var o=orders.find(function(x){ return x.id===id; }); if(o&&o.status!=='validated') (o.items||[]).forEach(function(i){ var g=ingredients.find(function(x){ return x.id===i.ingId; }); if(g) i.cost=rnd((Number(i.qty)||0)*(g.price||0)); }); return _oe.apply(this,arguments); };
   // on ne valide pas un bon vide
-  var _v=validateBon; validateBon=function(){ if(curBon&&!(curBon.items||[]).length){ toast('Ajoutez au moins un article avant de valider','err'); return; } return _v.apply(this,arguments); };
+  var _v=validateBon; validateBon=function(){ if(curBon&&!(curBon.items||[]).length){ toast('Ajoute au moins un article avant de valider','err'); return; } return _v.apply(this,arguments); };
   function rec(){ try{ return CUR==='rec-edit'&&!document.getElementById('imp-bar')&&!!reDirty(); }catch(e){ return false; } }
   window.addEventListener('beforeunload',function(e){ if((CUR==='edit'&&gbDirty())||rec()){ gbKeep(); e.preventDefault(); e.returnValue=''; } });
   window.addEventListener('pagehide',function(){ gbKeep(); LS.flush(); });

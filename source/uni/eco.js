@@ -169,7 +169,7 @@ function ecoPickIngFor(kind,id){ openMod('m-ing'); ECO_PICK={kind:kind,id:id}; t
   window.confirmIng=function(){
     if(ECO_PICK&&CUR!=='livre') ECO_PICK=null;
     if(!ECO_PICK) return _c.apply(this,arguments);
-    if(!selIng){ toast('Sélectionnez un ingrédient','err'); return; }
+    if(!selIng){ toast('Sélectionne un ingrédient','err'); return; }
     var qty=parseFloat(String(document.getElementById('ing-q').value).replace(',','.'))||0, unit=document.getElementById('ing-u').value, P=ECO_PICK, g=selIng;
     if(P.kind==='book'){ var l=bkiItems(P.id); l.push({type:'ingredient',refId:g.id,qty:qty,unit:unit}); bkiPut(P.id,l,true); }
     else if(P.kind==='bke'&&window.BKE){ BKE.items.push({type:'ingredient',refId:g.id,qty:qty,unit:unit}); bkeRender(); }
@@ -285,7 +285,7 @@ function bkmSkip(){ if(!BKM) return; BKM.i++; bkmShow(); }
   var _c=window.confirmRec, _o=window.openMod, _x=window.closeMod;
   window.confirmRec=function(){
     if(!BKM) return _c.apply(this,arguments);
-    if(!selRec){ toast('Sélectionnez une recette','err'); return; }
+    if(!selRec){ toast('Sélectionne une recette','err'); return; }
     var b=bkGet(), e=bkItem(b,selRec.id), m=curMult>0?curMult:1;
     if(e) e.m=m; else b.items.push({id:selRec.id,m:m});
     bkSave(b); BKM.added++; BKM.i++;

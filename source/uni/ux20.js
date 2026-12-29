@@ -28,7 +28,7 @@ function u20TodayHTML(){
   if(live) chips.push('<button type="button" class="td-c'+(un?' hot':'')+'" onclick="goPage(\'chat\')"><span class="td-i">'+ic('chat')+(un?'<i class="td-n">'+(un>9?'9+':un)+'</i>':'')+'</span><span class="td-t"><small>Messages</small><b>'+(un?un+' non lu'+(un>1?'s':''):'Aucun message non lu')+'</b><em>Ouvrir la messagerie</em></span></button>');
   var bks=[]; try{ bks=(typeof bkAll==='function'?bkAll():[]).slice().sort(function(a,b){ return String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')); }); }catch(e){}
   var bk=bks[0];
-  if(bk) chips.push('<button type="button" class="td-c" onclick="bkOpen(\''+bk.id+'\')"><span class="td-i">'+ic('book')+'</span><span class="td-t"><small>Dernier livre</small><b>'+esc(bk.title||'Livre sans titre')+'</b><em>'+(bk.items||[]).length+' recette'+((bk.items||[]).length>1?'s':'')+(bk.updatedAt?' · '+u20Ago(bk.updatedAt):'')+'</em></span></button>');
+  if(bk) chips.push('<button type="button" class="td-c" onclick="bkOpen(\''+bk.id+'\')"><span class="td-i">'+ic('book')+'</span><span class="td-t"><small>Dernier livre</small><b>'+esc(bk.title||'Livre sans titre')+'</b><em>'+(function(n){ return n+' recette'+(n>1?'s':''); })((bk.items||[]).filter(function(x){ return !recipes.length||recipes.some(function(r){ return r.id===x.id; }); }).length)+(bk.updatedAt?' · '+u20Ago(bk.updatedAt):'')+'</em></span></button>');
   return '<div class="td-h">Aujourd’hui</div><div class="td-row">'+chips.join('')+'</div>';
 }
 (function(){

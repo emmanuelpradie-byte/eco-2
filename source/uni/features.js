@@ -91,7 +91,7 @@ function renderAlgPicker(pfx){
     return '<div class="alg-t'+(on?' on':'')+'" onclick="toggleAlg(\''+pfx+'\',\''+a.k+'\')"><span class="ck">'+(on?ic('check'):'')+'</span>'+esc(a.n)+'</div>';
   }).join('')+'</div>'+
   '<label class="alg-none"><input type="checkbox" '+(st.none?'checked':'')+' onchange="toggleAlgNone(\''+pfx+'\')"> Ne contient aucun des 14 allergènes</label>'+
-  (st.auto?'<div class="alg-note warn">'+ic('alert')+' Déduits automatiquement du nom — vérifiez la fiche produit du fournisseur.</div>':
+  (st.auto?'<div class="alg-note warn">'+ic('alert')+' Déduits automatiquement du nom — vérifie la fiche produit du fournisseur.</div>':
    (!st.keys.length&&!st.none?'<div class="alg-note">Non renseigné : la recette signalera cet ingrédient comme « à compléter ».</div>':''));
 }
 function toggleAlg(pfx,k){ var st=ALG_EDIT[pfx]; var i=st.keys.indexOf(k); if(i>=0) st.keys.splice(i,1); else st.keys.push(k); st.keys=algSort(st.keys); st.none=false; st.auto=false; st.touched=true; renderAlgPicker(pfx); }
@@ -131,12 +131,12 @@ function recAllergens(id){ return allergensOfFlat(flatten(id)); }
 function algChips(keys,cls){ return keys.map(function(k){ return '<span class="alg'+(cls?' '+cls:'')+'">'+esc(algLabel(k))+'</span>'; }).join(''); }
 function algBlock(a){
   return '<div class="alg-box">'+(a.keys.length?algChips(a.keys):(a.unknown.length?'':'<span class="alg" style="background:#E5F2EA;border-color:#CBE3D3;color:var(--gr)">'+ic('check')+' Aucun allergène</span>'))+'</div>'+
-    (a.unknown.length?'<div class="alg-note warn">'+ic('alert')+' Non renseignés : '+esc(a.unknown.join(', '))+'. Complétez-les dans le catalogue.</div>':'')+
+    (a.unknown.length?'<div class="alg-note warn">'+ic('alert')+' Non renseignés : '+esc(a.unknown.join(', '))+'. Complète-les dans le catalogue.</div>':'')+
     (a.auto.length?'<div class="alg-note">Déduits automatiquement (à vérifier) : '+esc(a.auto.join(', '))+'.</div>':'');
 }
 function renderRecAllergens(){
   var box=document.getElementById('r-allerg'); if(!box) return;
-  if(!recItems.length){ box.innerHTML='<div class="alg-note">Ajoutez des ingrédients pour voir les allergènes de la recette.</div>'; return; }
+  if(!recItems.length){ box.innerHTML='<div class="alg-note">Ajoute des ingrédients pour voir les allergènes de la recette.</div>'; return; }
   var tmp={id:'__alg__',name:'',cat:'',image:'',notes:'',items:recItems}, orig=recipes;
   recipes=orig.concat([tmp]);
   var a; try{ a=recAllergens('__alg__'); } finally { recipes=orig; }
@@ -264,7 +264,7 @@ function renderSuppliers(){
         '<button class="cat-d" onclick="openEditIng(\''+i.id+'\')" title="Modifier">'+ic('edit')+'</button></div>';
     }).join(''):'<div class="hc-empty">Aucun ingrédient associé.</div>';
   }
-  box.innerHTML=(suppliers.length?'':'<div class="empty" style="padding:30px 10px"><span class="empty-i">'+ic('truck')+'</span><div class="empty-t">Aucun fournisseur</div><div class="empty-s">Ajoutez vos fournisseurs, puis associez-les à vos ingrédients.<br>Le bon pourra alors être regroupé et imprimé par fournisseur.</div></div>')+
+  box.innerHTML=(suppliers.length?'':'<div class="empty" style="padding:30px 10px"><span class="empty-i">'+ic('truck')+'</span><div class="empty-t">Aucun fournisseur</div><div class="empty-s">Ajoute tes fournisseurs, puis associe-les à tes ingrédients.<br>Le bon pourra alors être regroupé et imprimé par fournisseur.</div></div>')+
     supSorted().map(function(s){
       var list=ingredients.filter(function(i){ return i.supplierId===s.id; });
       return '<div class="sup-card'+(supOpen[s.id]?' open':'')+'" id="sup-'+s.id+'"><div class="sup-hd" onclick="toggleSup(\''+s.id+'\')">'+
@@ -516,7 +516,7 @@ function groupBonItems(items,mode){
 function withJsPDF(cb){
   if(window.jspdf){ cb(); return; }
   var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-  s.onload=cb; s.onerror=function(){ toast('PDF indisponible : connectez-vous une première fois à Internet','err'); };
+  s.onload=cb; s.onerror=function(){ toast('PDF indisponible : connecte-toi une première fois à Internet','err'); };
   document.head.appendChild(s);
 }
 function printBonBySupplier(){
@@ -539,12 +539,12 @@ function snoozeBackup(){ LS.setItem('v4_bksnooze',String(Date.now()+3*864e5)); u
 function agoTxt(ts){ var d=Math.floor((Date.now()-ts)/864e5); return d<=0?'aujourd’hui':(d===1?'hier':'il y a '+d+' jours'); }
 function renderHome(){
   var d=new Date(), p=loadProfile();
-  document.getElementById('h-hi').innerHTML=p.name?'Bonjour <b>'+esc(p.name)+'</b>':'Bonjour <button class="lnk" onclick="goPage(\'backup\')">'+ic('user')+' Indiquer votre prénom</button>';
-  document.getElementById('h-date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(p.shop?' · '+p.shop:'');
+  document.getElementById('h-hi').innerHTML=p.name?'Bonjour <b>'+esc(p.name)+'</b>':'Bonjour <button class="lnk" onclick="goPage(\'backup\')">'+ic('user')+' Indiquer ton prénom</button>';
+  document.getElementById('h-date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,function(c){ return c.toUpperCase(); })+(p.shop?' · '+p.shop:'');
   var sd=document.getElementById('sb-date'); if(sd) sd.textContent=d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   // Rappel de sauvegarde
   var t=lastBackupTs(), bk=document.getElementById('h-backup');
-  bk.innerHTML=backupDue()?'<div class="bk-rem">'+ic('shield')+'<div class="tx"><b>'+(t?'Dernière sauvegarde '+agoTxt(t):'Aucune sauvegarde pour l’instant')+'</b>Gardez une copie de vos recettes et de vos bons en dehors de l’application.</div><button class="btn btn-gold btn-sm" onclick="exportBackup()">'+ic('download')+' Sauvegarder</button><button class="btn btn-ghost btn-sm" onclick="snoozeBackup()">Plus tard</button></div>':'';
+  bk.innerHTML=backupDue()?'<div class="bk-rem">'+ic('shield')+'<div class="tx"><b>'+(t?'Dernière sauvegarde '+agoTxt(t):'Aucune sauvegarde pour l’instant')+'</b>Garde une copie de tes recettes et de tes bons en dehors de l’application.</div><button class="btn btn-gold btn-sm" onclick="exportBackup()">'+ic('download')+' Sauvegarder</button><button class="btn btn-ghost btn-sm" onclick="snoozeBackup()">Plus tard</button></div>':'';
   // Bon en cours
   var drafts=orders.filter(function(o){return o.status!=='validated';}).sort(function(a,b){return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));});
   var cur=drafts[0];
@@ -552,7 +552,7 @@ function renderHome(){
     (cur?'<div class="hc-big" style="font-size:19px;letter-spacing:-.2px">'+esc(cur.name)+'</div><div class="hc-sub">'+fDate(cur.date)+' · '+cur.items.length+' article'+(cur.items.length>1?'s':'')+((cur.recipesUsed||[]).length?' · '+cur.recipesUsed.length+' recette'+(cur.recipesUsed.length>1?'s':''):'')+'</div>'+
       '<div class="hc-big" style="margin-top:10px">'+fEur(orderCost(cur))+'</div>'+
       '<div class="hc-foot"><button class="btn btn-gold btn-sm" onclick="openEditBon(\''+cur.id+'\')">'+ic('arrow-right')+' Reprendre</button><button class="btn btn-ghost btn-sm" onclick="openNewBon()">'+ic('plus')+' Nouveau</button></div>'
-     :'<div class="hc-empty">Aucun bon en cours. Composez votre prochain bon d’économat à partir de vos recettes.</div><div class="hc-foot"><button class="btn btn-gold btn-sm" onclick="openNewBon()">'+ic('plus')+' Nouveau bon</button></div>');
+     :'<div class="hc-empty">Aucun bon en cours. Compose ton prochain bon d’économat à partir de tes recettes.</div><div class="hc-foot"><button class="btn btn-gold btn-sm" onclick="openNewBon()">'+ic('plus')+' Nouveau bon</button></div>');
   // Coût de la semaine (lundi → dimanche) et 8 dernières semaines
   var ws=weekStart(d), weeks=[];
   for(var k=7;k>=0;k--){ var a=new Date(ws); a.setDate(a.getDate()-7*k); var b=new Date(a); b.setDate(b.getDate()+7); weeks.push({a:a,b:b,sum:0,n:0}); }
@@ -569,13 +569,13 @@ function renderHome(){
   var noAlg=ingredients.filter(function(i){ return !i.allergensSet; }).length;
   document.getElementById('h-todo').innerHTML='<div class="hc-h">'+ic('alert')+' Ingrédients sans prix<span class="sp"></span>'+(noPrice.length?'<span class="badge" style="background:#FFF1DC;color:var(--warn)">'+noPrice.length+'</span>':'')+'</div>'+
     (noPrice.length?noPrice.slice(0,5).map(function(i){ return '<div class="hc-row"><span class="nm">'+esc(i.name)+'</span><span class="mt">'+(use[i.id]?use[i.id]+' recette'+(use[i.id]>1?'s':''):esc(i.cat||''))+'</span><button class="btn btn-ghost btn-xs" onclick="openEditIng(\''+i.id+'\')">'+ic('edit')+' Prix</button></div>'; }).join('')+(noPrice.length>5?'<div class="hc-sub">… et '+(noPrice.length-5)+' autre'+(noPrice.length-5>1?'s':'')+'</div>':'')
-      :'<div class="hc-empty">'+ic('check-circle')+' Tous vos ingrédients ont un prix : les coûts des recettes et des bons sont complets.</div>')+
+      :'<div class="hc-empty">'+ic('check-circle')+' Tous tes ingrédients ont un prix : les coûts des recettes et des bons sont complets.</div>')+
     (noAlg?'<div class="hc-foot"><button class="lnk" onclick="goPage(\'catalogue\')">'+ic('wheat')+' '+noAlg+' ingrédient'+(noAlg>1?'s':'')+' sans allergènes renseignés</button></div>':'');
   // Recettes récentes
   var rr=recipes.slice().sort(function(a,b){ return String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')); }).slice(0,4);
   document.getElementById('h-recrec').innerHTML='<div class="hc-h">'+ic('book')+' Recettes récentes<span class="sp"></span><span class="sh-m" onclick="goPage(\'recettes\')" style="text-transform:none;letter-spacing:0">Tout voir '+ic('arrow-right')+'</span></div>'+
     (rr.length?rr.map(function(r){ return '<div class="hc-row"><span class="rpe" style="width:30px;height:30px;font-size:15px;border-radius:8px">'+recThumb(r)+'</span><span class="nm" style="cursor:pointer" onclick="openEditRec(\''+r.id+'\')">'+esc(r.name)+'</span><span class="mt">'+fEur(recCost(r.id))+'</span><button class="btn btn-ghost btn-xs" onclick="quickAddRec(\''+r.id+'\')" title="Ajouter au bon">'+ic('plus')+' Bon</button></div>'; }).join('')
-      :'<div class="hc-empty">Aucune recette. Créez-en une ou importez vos fiches (PDF, photo, Excel).</div><div class="hc-foot"><button class="btn btn-ghost btn-sm" onclick="goPage(\'rec-import\')">'+ic('upload')+' Importer</button></div>');
+      :'<div class="hc-empty">Aucune recette. Crées-en une ou importe tes fiches (PDF, photo, Excel).</div><div class="hc-foot"><button class="btn btn-ghost btn-sm" onclick="goPage(\'rec-import\')">'+ic('upload')+' Importer</button></div>');
   var rec=orders.slice(0,4);
   document.getElementById('h-recents').innerHTML=rec.length?rec.map(function(o){ return bonCard(o,false); }).join(''):'<div class="hc-empty" style="padding:10px 2px">Aucun bon pour l’instant.</div>';
 }
@@ -601,7 +601,7 @@ function renderBackup(){
   var box=document.getElementById('bk-body'); if(!box) return;
   var p=loadProfile(), t=lastBackupTs();
   box.insertAdjacentHTML('afterbegin', themeCardHTML()+clCardHTML()+(window.aiSettingsCard?aiSettingsCard():'')+
-    '<div class="cw"><div class="cw-t">'+ic('user')+' Profil</div><div class="frow"><div class="field"><div class="fl">Prénom</div><input class="fi" id="pf-name" value="'+esc(p.name||'')+'" placeholder="Votre prénom"></div>'+
+    '<div class="cw"><div class="cw-t">'+ic('user')+' Profil</div><div class="frow"><div class="field"><div class="fl">Prénom</div><input class="fi" id="pf-name" value="'+esc(p.name||'')+'" placeholder="Ton prénom"></div>'+
     '<div class="field"><div class="fl">Établissement</div><input class="fi" id="pf-shop" value="'+esc(p.shop||'')+'" placeholder="Nom de la boulangerie"></div></div>'+
     '<button class="btn btn-gold btn-sm" onclick="saveProfileUI()">'+ic('check')+' Enregistrer</button></div>'+
     '<div class="cw"><div class="cw-t">'+ic('shield')+' Stockage</div>'+
@@ -671,7 +671,7 @@ function fillStorageInfo(){
         var used=(est.usage||0)/1048576, q=(est.quota||0)/1048576;
         lines.push('Espace utilisé : <b>'+fNum(used,1)+' Mo</b>'+(q?' sur '+fNum(q>10240?q/1024:q,0)+(q>10240?' Go':' Mo')+' disponibles':''));
         if(navigator.storage.persisted) return navigator.storage.persisted().then(function(ok){
-          lines.push(ok?'Stockage <b>protégé</b> : le navigateur ne l’effacera pas pour libérer de la place.':'Stockage non protégé : le navigateur peut l’effacer s’il manque de place — <b>pensez aux sauvegardes</b>.');
+          lines.push(ok?'Stockage <b>protégé</b> : le navigateur ne l’effacera pas pour libérer de la place.':'Stockage non protégé : le navigateur peut l’effacer s’il manque de place — <b>pense aux sauvegardes</b>.');
         });
       }).then(function(){ e.innerHTML=lines.join('<br>'); }).catch(function(){});
     }
@@ -832,7 +832,7 @@ function ficheShow(f){ FICHE_CUR=f; document.getElementById('fiche-body').innerH
 function ficheDownload(){ if(!FICHE_CUR) return; var f=FICHE_CUR; toast('Génération du PDF…','info'); withJsPDF(function(){ ficheDoPDF(f); }); }
 function ficheFromCard(id){ var r=recipes.find(function(x){return x.id===id;}); if(r) ficheShow(ficheData(r)); }
 function ficheFromEditor(mode){
-  if(!recItems.length){ toast('Ajoutez au moins un ingrédient','err'); return; }
+  if(!recItems.length){ toast('Ajoute au moins un ingrédient','err'); return; }
   var tmp={id:editRecId||'__fiche__', name:document.getElementById('r-name').value.trim()||'Recette', cat:document.getElementById('r-cat').value, sub:(document.getElementById('r-sub')||{}).value||'',
     image:curRecImg||document.getElementById('r-img').value.trim(), notes:document.getElementById('r-notes').value.trim(), notesHtml:(typeof rteGet==='function'?rteGet('r-notes-rte'):''), items:recItems, pcs:(typeof REC_ED!=='undefined'&&REC_ED.pcs)||0, time:(typeof REC_ED!=='undefined'&&REC_ED.time)||0};
   var orig=recipes; recipes=orig.filter(function(x){return x.id!==tmp.id;}).concat([tmp]);
@@ -1068,9 +1068,9 @@ function recInclAll(v){
   refreshRecPrev();
 }
 function confirmRec(){
-  if(!selRec){ toast('Sélectionnez une recette','err'); return; }
+  if(!selRec){ toast('Sélectionne une recette','err'); return; }
   var plan=ecoPlan([{id:selRec.id,m:curMult}]), flat=plan.flat, keep=flat.filter(function(_,i){ return !recSkip[i]; });
-  if(!keep.length){ toast('Cochez au moins un ingrédient','err'); return; }
+  if(!keep.length){ toast('Coche au moins un ingrédient','err'); return; }
   var partial=keep.length<flat.length;
   keep.forEach(function(fi){
     var ing=ingredients.find(function(i){return i.id===fi.ingId;});

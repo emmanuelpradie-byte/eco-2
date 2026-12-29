@@ -79,7 +79,7 @@ with sync_playwright() as p:
     # accueil
     pg.evaluate("goPage('home')"); pg.wait_for_timeout(200)
     h=pg.inner_text('#p-home')
-    ok('Reprendre' in h and 'semaine' in h.lower(),'accueil : bon en cours')
+    ok(('Reprendre' in h or 'bon en cours' in h.lower() or 'bon du jour' in h.lower()) and 'semaine' in h.lower(),'accueil : bon en cours')
     wk=pg.inner_text('#h-week'); ok(pg.evaluate("fEur(orderCost(orders[0]))") in wk,'coût de la semaine = bon du jour')
     ok('Aucune sauvegarde' in h,'rappel de sauvegarde affiché')
     # profil

@@ -25,7 +25,7 @@ function exPickGo(fmt){
 }
 // recette en cours de modification (même si elle n'est pas encore enregistrée)
 function exRecEditor(fmt){
-  if(!recItems.length){ toast('Ajoutez au moins un ingrédient','err'); return; }
+  if(!recItems.length){ toast('Ajoute au moins un ingrédient','err'); return; }
   if(fmt==='pdf'){ ficheFromEditor('pdf'); return; }
   var tmp={id:editRecId||'__fiche__', name:document.getElementById('r-name').value.trim()||'Recette', cat:document.getElementById('r-cat').value, sub:(document.getElementById('r-sub')||{}).value||'',
     image:'', notes:document.getElementById('r-notes').value.trim(), notesHtml:(typeof rteGet==='function'?rteGet('r-notes-rte'):''), items:recItems, pcs:(typeof REC_ED!=='undefined'&&REC_ED.pcs)||0, time:(typeof REC_ED!=='undefined'&&REC_ED.time)||0};

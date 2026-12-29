@@ -69,14 +69,14 @@ function impPasteOpen(){
   var ov=document.getElementById('m-paste');
   if(!ov){ ov=document.createElement('div'); ov.className='ov'; ov.id='m-paste';
     ov.innerHTML='<div class="modal"><div class="m-grip"></div><div class="m-hdr"><h3>Coller un texte</h3><button type="button" class="m-x" onclick="closeMod(\'m-paste\')" aria-label="Fermer">'+ic('x')+'</button></div>'+
-      '<div class="m-body"><div class="lot-h">Collez une ou plusieurs recettes copiées d’un message, d’un site ou d’une note : le nom, puis un ingrédient par ligne.</div>'+
+      '<div class="m-body"><div class="lot-h">Colle une ou plusieurs recettes copiées d’un message, d’un site ou d’une note : le nom, puis un ingrédient par ligne.</div>'+
       '<textarea class="fi" id="paste-t" rows="11" placeholder="Brioche&#10;Farine T45 1 kg&#10;500 g d’œufs&#10;Sel 20 g&#10;&#10;Pétrir 12 minutes."></textarea></div>'+
       '<div class="m-foot"><button type="button" class="btn btn-ghost" onclick="closeMod(\'m-paste\')">Annuler</button><button type="button" class="btn btn-gold btn-full" onclick="RIMP.pasteGo()">Analyser</button></div></div>';
     document.body.appendChild(ov); }
   document.getElementById('paste-t').value=''; openMod('m-paste'); setTimeout(function(){ var t=document.getElementById('paste-t'); if(t) t.focus(); },80);
 }
 function impPasteGo(){
-  var t=document.getElementById('paste-t').value; if(t.trim().length<8){ toast('Collez d’abord le texte de la recette','err'); return; }
+  var t=document.getElementById('paste-t').value; if(t.trim().length<8){ toast('Colle d’abord le texte de la recette','err'); return; }
   closeMod('m-paste'); runImport([{name:'Texte collé',lpRes:impTextRes(t,'Texte collé')}]);
 }
 
@@ -85,7 +85,7 @@ function isWordDoc(f){ return /\.(docx|docm|doc|dotx)$/i.test(f.name||'')||/word
 function readWord(file){
   step('lecture du document Word'); logLine('  '+esc(file.name)+' : document Word');
   return file.arrayBuffer().then(function(buf){
-    var h=new Uint8Array(buf,0,2); if(h[0]!==0x50||h[1]!==0x4B) throw new Error('Ancien format Word (.doc) : ouvrez-le dans Word et enregistrez-le en .docx ou en PDF, puis réimportez-le.');
+    var h=new Uint8Array(buf,0,2); if(h[0]!==0x50||h[1]!==0x4B) throw new Error('Ancien format Word (.doc) : ouvre-le dans Word et enregistre-le en .docx ou en PDF, puis réimporte-le.');
     var z=__impT.zipReader(buf); return Promise.all([z.get('word/document.xml'),z.get('word/styles.xml')]);
   }).then(function(r){
     if(!r[0]) throw new Error('Document Word illisible');
@@ -175,7 +175,7 @@ function impMissing(d){ var o=[]; d.lines.forEach(function(l){ var t=l.sel&&!l.u
     return _i(l);
   };
 })();
-function impCheckTxt(c,sh){ if(!c) return ''; var f=function(g){ return fQtyNice(g/1000); }; return c.ok?(sh?'Total vérifié':'La somme des ingrédients tombe juste avec le total du document ('+f(c.total)+').'):(sh?'Total : '+f(c.sum)+' au lieu de '+f(c.total):'Le document annonce '+f(c.total)+', la somme des ingrédients lus fait '+f(c.sum)+' : vérifiez les quantités.'); }
+function impCheckTxt(c,sh){ if(!c) return ''; var f=function(g){ return fQtyNice(g/1000); }; return c.ok?(sh?'Total vérifié':'La somme des ingrédients tombe juste avec le total du document ('+f(c.total)+').'):(sh?'Total : '+f(c.sum)+' au lieu de '+f(c.total):'Le document annonce '+f(c.total)+', la somme des ingrédients lus fait '+f(c.sum)+' : vérifie les quantités.'); }
 
 // ── la liste ──
 var LOT={on:null,cat:'',busy:false};
@@ -212,7 +212,7 @@ function lotDraw(){
         '<button type="button" class="lot-b"'+(d.queueDone?' disabled':'')+' onclick="RIMP.lotOpen('+i+')"><span class="lot-n">'+esc(impPretty(d.name)||'Recette sans nom')+'</span>'+
         '<span class="lot-s">'+(main.length||!d.subs.length?main.length+' ingrédient'+(main.length>1?'s':''):d.subs.length+' préparation'+(d.subs.length>1?'s':''))+(kg>0?' · '+fQtyNice(kg):'')+(d.pcs?' · '+d.pcs+' pièces':'')+(d.subs.length?(main.length?' · avec ':' · ')+esc(d.subs.map(function(s){ return impPretty(s.name); }).join(', ')):'')+(use.length?' · utilise '+esc(use.join(', ')):'')+'</span>'+
         (b?'<span class="lot-g">'+b+'</span>':'')+'</button>'+(d.queueDone?'':ic('chev-right'))+'</div>'; }).join('')+'</div>'+
-    (n?'<div class="lot-h">'+n+' ingrédient'+(n>1?'s':'')+' absent'+(n>1?'s':'')+' de votre catalogue '+(n>1?'seront ajoutés':'sera ajouté')+', sans prix. Touchez une recette pour la vérifier avant d’enregistrer.</div>':'<div class="lot-h">Touchez une recette pour la vérifier avant d’enregistrer.</div>')+
+    (n?'<div class="lot-h">'+n+' ingrédient'+(n>1?'s':'')+' absent'+(n>1?'s':'')+' de ton catalogue '+(n>1?'seront ajoutés':'sera ajouté')+', sans prix. Touche une recette pour la vérifier avant d’enregistrer.</div>':'<div class="lot-h">Touche une recette pour la vérifier avant d’enregistrer.</div>')+
     '<div class="lot-f"><button type="button" class="btn btn-gold btn-full" id="lot-go"'+(sel.length?'':' disabled')+' onclick="RIMP.lotSave()">'+ic('check')+' Enregistrer '+(sel.length>1?'les '+sel.length+' recettes':sel.length?'la recette':'')+'</button>'+
     '<div class="lot-f2"><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.lotPause()">Mettre de côté</button><button type="button" class="btn btn-ghost btn-sm" onclick="RIMP.abandon()">Abandonner</button></div></div>';
 }
@@ -257,7 +257,7 @@ RIMP.lotAll=function(v){ draftQueue.forEach(function(d){ if(!d.queueDone) d.pick
 RIMP.lotPick=function(i,v){ draftQueue[i].pick=v; lotDraw(); persistDraft(); };
 RIMP.lotCat=function(c){ LOT.cat=c; };
 RIMP.lotOpen=lotOpen; RIMP.lotSave=lotSave; RIMP.lotNeeds=lotNeeds; RIMP.lotShow=impLot;
-RIMP.lotPause=function(){ persistDraft(); lotHide(); goPage('recettes'); toast('Import mis de côté — reprenez-le depuis « Importer une recette »','info'); };
+RIMP.lotPause=function(){ persistDraft(); lotHide(); goPage('recettes'); toast('Import mis de côté — reprends-le depuis « Importer une recette »','info'); };
 RIMP.pasteOpen=impPasteOpen; RIMP.pasteGo=impPasteGo;
 
 // ── boutons de l'écran d'import ──

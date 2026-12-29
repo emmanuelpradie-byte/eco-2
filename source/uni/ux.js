@@ -92,7 +92,7 @@
       var rows=favR.slice(0,4).map(function(x){ return '<div class="hc-row"><span class="rpe" style="width:30px;height:30px;font-size:15px;border-radius:8px">'+recThumb(x)+'</span><button type="button" class="nm lnk-row" onclick="openEditRec(\''+x.id+'\')">'+esc(x.name)+'</button><span class="mt">'+esc(x.cat||'')+'</span></div>'; })
         .concat(favI.slice(0,3).map(function(x){ return '<div class="hc-row"><span class="rpe" style="width:30px;height:30px;font-size:15px;border-radius:8px">'+ic('wheat')+'</span><button type="button" class="nm lnk-row" onclick="goPage(\'catalogue\');openEditIng(\''+x.id+'\')">'+esc(x.name)+'</button><span class="mt">'+esc(x.cat||'')+'</span></div>'; }));
       f.innerHTML='<div class="hc-h">'+ic('star')+' Favoris<span class="sp"></span>'+((favR.length+favI.length)?'<span class="badge bd-d">'+(favR.length+favI.length)+'</span>':'')+'</div>'+
-        (rows.length?rows.join(''):'<div class="hc-empty ux-hint">Touchez l’étoile sur une recette ou un ingrédient pour la retrouver ici en un geste.</div>');
+        (rows.length?rows.join(''):'<div class="hc-empty ux-hint">Touche l’étoile sur une recette ou un ingrédient pour la retrouver ici en un geste.</div>');
     }
     if(pr){
       var use={}; recipes.forEach(function(r){ r.items.forEach(function(it){ if(it.type==='ingredient') use[it.refId]=(use[it.refId]||0)+1; }); });
@@ -101,7 +101,7 @@
       pr.innerHTML='<div class="hc-h">'+ic('chart')+' Variations de prix</div>'+
         (ch.length?ch.map(function(x){ var n=use[x.i.id]||0;
           return '<div class="hc-row"><button type="button" class="nm lnk-row" onclick="goPage(\'catalogue\');openEditIng(\''+x.i.id+'\')">'+esc(x.i.name)+'</button><span class="mt">'+(n?n+' recette'+(n>1?'s':''):'')+'</span>'+trendHtml(x.t)+'</div>'; }).join('')
-          :'<div class="hc-empty ux-hint">Aucune variation pour l’instant. Elles apparaissent quand vous changez le prix d’un ingrédient.</div>');
+          :'<div class="hc-empty ux-hint">Aucune variation pour l’instant. Elles apparaissent quand tu changes le prix d’un ingrédient.</div>');
     }
   }
 

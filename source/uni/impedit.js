@@ -147,7 +147,7 @@ function impBar(){
   if(nChk) msg.push('<b>'+nChk+'</b> ligne'+(nChk>1?'s':'')+' à vérifier.');
   if(nIgn) msg.push(nIgn+' ligne'+(nIgn>1?'s':'')+' peu fiable'+(nIgn>1?'s':'')+' ignorée'+(nIgn>1?'s':'')+' — <a href="#" onclick="RIMP.addIgnored();return false">les ajouter</a>.');
   if(d.check) msg.push((d.check.ok?'✓ ':'')+esc(impCheckTxt(d.check)));
-  if(!q&&d.ai) msg.push('Lue par l’IA : comparez les quantités avec le document.'); else if(!q&&d.ocr&&!aiKey()) msg.push('Photo mal lue ? <a href="#" onclick="RIMP.aiOpen();return false">Activer la lecture par IA</a>, puis réimportez-la.');
+  if(!q&&d.ai) msg.push('Lue par l’IA : compare les quantités avec le document.'); else if(!q&&d.ocr&&!aiKey()) msg.push('Photo mal lue ? <a href="#" onclick="RIMP.aiOpen();return false">Activer la lecture par IA</a>, puis réimporte-la.');
   var dup=typeof impDup==='function'&&impDup(d); if(dup) msg.push('Une recette « '+esc(dup.name)+' » existe déjà.');
   var miss=q?impMissing(d):[]; if(miss.length) msg.push('Elle utilise '+esc(miss.map(function(x){ return '« '+impPretty(x.name)+' »'; }).join(', '))+', du même document : <a href="#" onclick="RIMP.lotNeeds();return false">l’enregistrer d’abord et la relier</a>.');
   var done=q?q.filter(function(x){ return x.queueDone; }).length:0;
@@ -268,7 +268,7 @@ function impAddIgnored(){
     if(!l.useRecipeId&&(!l.name||l.name.length<2)) return;
     l.sel=true; recItems.push(impItem(l));
   });
-  renderRItems(); toast('Lignes ajoutées — vérifiez-les','info');
+  renderRItems(); toast('Lignes ajoutées — vérifie-les','info');
 }
 function impFinalize(){
   var keepI={}, keepR={};
@@ -292,7 +292,7 @@ function impLeave(){
   if(sb&&IMPQ.saveBtn!=null) sb.innerHTML=IMPQ.saveBtn;
   IMPQ.saveBtn=null;
 }
-function impPause(){ persistDraft(); impLeave(); goPage('recettes'); toast('Import mis de côté — reprenez-le depuis « Importer une recette »','info'); }
+function impPause(){ persistDraft(); impLeave(); goPage('recettes'); toast('Import mis de côté — reprends-le depuis « Importer une recette »','info'); }
 function impAbandon(){
   if(!confirm('Abandonner l’import ? Les recettes pas encore enregistrées seront perdues.')) return;
   draft=null; draftQueue=null; draftQueueIdx=0; persistDraft(); impLeave(); goPage('recettes'); toast('Import abandonné','info');
@@ -305,7 +305,7 @@ function impAbandon(){
     if(!IMPQ.active) return _s();
     var name=document.getElementById('r-name').value.trim();
     if(!name){ toast('Nom requis','err'); return; }
-    if(!recItems.length){ toast('Ajoutez au moins un ingrédient','err'); return; }
+    if(!recItems.length){ toast('Ajoute au moins un ingrédient','err'); return; }
     var d=draft, ids={}; recipes.forEach(function(r){ ids[r.id]=1; });
     var made=impFinalize();
     IMPQ.hold=true;

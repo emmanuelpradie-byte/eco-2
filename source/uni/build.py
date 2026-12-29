@@ -87,6 +87,7 @@ targets={
  'economat-mobile-new.html':(None,None),
 }
 os.makedirs(O+'economat-pro/icons',exist_ok=True)
+shutil.copytree('photos',O+'economat-pro/photos',dirs_exist_ok=True)
 for t,(m,i) in targets.items():
     open(O+t,'w',encoding='utf-8').write(page(m,i))
     print('wrote',t,os.path.getsize(O+t))

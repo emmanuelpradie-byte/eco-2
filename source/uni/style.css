@@ -2874,3 +2874,26 @@ html.lay-mob .tb-inst{display:none}
 @media(pointer:coarse){.bka-hs .h-in{font-size:16px!important;min-height:36px;min-width:110px}.bka-tl input{font-size:16px;height:38px;width:68px}}
 .bka-th.im{height:auto;aspect-ratio:1.414;padding:0}.bka-th.im img{display:block;width:100%;height:100%;object-fit:cover}
 .bka-s{display:flex;flex-direction:column;justify-content:flex-start}.bka-s .bka-th{width:100%;box-sizing:border-box}
+
+/* soin du design */
+#h-date{text-transform:none}
+#p-catalogue .cat-top .cat-srch{flex:1 1 auto;min-height:42px}
+@media(max-width:700px){#p-catalogue .cat-top .cat-srch{flex:none;width:100%;height:42px}}
+#h-cur.so-dup{display:none}
+.so-v{margin-top:14px}.so-v summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:13px;font-weight:600;color:var(--i3);cursor:pointer;list-style:none;border-radius:9px}.so-v summary::-webkit-details-marker{display:none}.so-v summary .ic:last-child{transition:transform .16s}.so-v[open] summary .ic:last-child{transform:rotate(90deg)}.so-v summary:hover{color:var(--i)}.so-v .rf-grid{margin-top:6px}
+/* supprimer : discret, rouge seulement quand on y va */
+.bc-btns .btn-red,.bc-btns .btn-del{background:transparent;border-color:var(--bd2);color:var(--i3)}.bc-btns .btn-red:hover,.bc-btns .btn-red:focus-visible{background:var(--re-bg);border-color:var(--re-bd);color:var(--re)}
+/* étagère des livres */
+#bk-wrap .bgrid:has(.so-bc){grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.so-bc{display:grid;grid-template-columns:112px 1fr;grid-template-rows:1fr auto;column-gap:16px;padding:14px!important}
+.so-bc .bc-img{display:contents}.so-bc .so-cv{grid-row:1/span 2;width:112px;aspect-ratio:.707;border-radius:3px 6px 6px 3px;background:var(--p2) center/cover;box-shadow:0 1px 2px var(--sh),0 10px 22px -8px rgba(0,0,0,.35);overflow:hidden;display:grid;position:relative}
+.so-bc .so-cv:after{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0))}.so-bc .so-cv .bka-mini{width:auto;height:auto;margin:0;border:0;border-radius:0;box-shadow:none;font-size:13px;line-height:1.2}.so-bc .so-cv.ok .bka-mini{display:none}
+.so-bc .bc-name{font-size:16px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.so-bc .bc-body{padding:0;border:0;align-self:end}.so-bc .bc-row{flex-wrap:wrap;gap:8px}.so-bc .bc-cost{display:none}
+@media(max-width:700px){.so-bc{grid-template-columns:96px 1fr;column-gap:14px}.so-bc .so-cv{width:96px}#bk-wrap .bgrid:has(.so-bc){grid-template-columns:1fr}}
+/* photos de couverture prêtes */
+.so-bk{display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}.so-bk button{border:0;background:none;padding:0;color:var(--i3);font:600 11px/1.25 Poppins,sans-serif;text-align:center;cursor:pointer}.so-bk img{display:block;width:92px;height:130px;object-fit:cover;border-radius:4px;margin-bottom:5px;box-shadow:0 2px 8px var(--sh)}.so-bk button:hover img,.so-bk button:focus-visible img{outline:2px solid var(--i);outline-offset:2px}
+@media(min-width:821px){html:not(.lay-mob) .cn-row{flex-wrap:wrap}html:not(.lay-mob) .cn-row .cn-cnt{margin-right:auto}html:not(.lay-mob) .cn-row .cn-filters{order:3;flex:1 0 100%;justify-content:flex-start}html:not(.lay-mob) .cn-bar .cn-srch,html:not(.lay-mob) .cn-az{margin-left:0;max-width:none}}
+#p-catalogue>.narrow.wide{max-width:none}
+@media(min-width:821px){html:not(.lay-mob) #p-bons .cn-srch,html:not(.lay-mob) #p-livre .cn-srch{margin-left:0;max-width:none}html:not(.lay-mob) .bons-f{justify-content:flex-start}}
+.rf-ft b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.so-bk button{align-self:start}

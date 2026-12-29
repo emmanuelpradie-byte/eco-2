@@ -511,7 +511,7 @@ function printBon(){
 var selIng=null;
 function filterIng(){var s=document.getElementById('ing-s').value.toLowerCase();var f=ingredients.filter(function(i){return!s||i.name.toLowerCase().indexOf(s)>=0||i.cat.toLowerCase().indexOf(s)>=0;});var list=document.getElementById('ing-list'),emp=document.getElementById('ing-empty');if(!f.length){list.innerHTML='';emp.style.display='block';return;}emp.style.display='none';list.innerHTML=f.map(function(i){return'<div class="pi2'+(selIng&&selIng.id===i.id?' sel':'')+'" onclick="pickIng(\''+i.id+'\')"><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+i.cat+' · '+unitLabel(i)+' · '+dispPrice(i)+'</div></div><span class="badge bd-g">'+i.unit+'</span></div>';}).join('');}
 function pickIng(id){selIng=ingredients.find(function(i){return i.id===id;});filterIng();document.getElementById('ing-qty').style.display='block';var u=document.getElementById('ing-u');u.innerHTML=ALLUNITS.map(function(x){return'<option>'+x+'</option>';}).join('');for(var j=0;j<u.options.length;j++){if(u.options[j].value===selIng.unit){u.selectedIndex=j;break;}}document.getElementById('ing-q').focus();}
-function confirmIng(){if(!selIng){toast('Sélectionnez un ingrédient','err');return;}var qty=parseFloat(document.getElementById('ing-q').value)||0,unit=document.getElementById('ing-u').value;if(!qty){toast('Quantité requise','err');return;}var kgQty=toKg(qty,unit,selIng);var ex=curBon.items.find(function(oi){return oi.ingId===selIng.id;});if(ex){ex.qty=rnd(ex.qty+kgQty);ex.cost=rnd((ex.cost||0)+kgQty*selIng.price);bonAddUse(ex,'Ajout direct',kgQty);addLog('Mis à jour: '+selIng.name);}else{curBon.items.push({id:uid(),ingId:selIng.id,qty:kgQty,cost:rnd(kgQty*selIng.price),uses:[{n:'Ajout direct',q:kgQty}]});addLog('Ajouté: '+selIng.name);}closeMod('m-ing');renderItems();toast('✓ '+selIng.name+' ajouté','ok');}
+function confirmIng(){if(!selIng){toast('Sélectionne un ingrédient','err');return;}var qty=parseFloat(document.getElementById('ing-q').value)||0,unit=document.getElementById('ing-u').value;if(!qty){toast('Quantité requise','err');return;}var kgQty=toKg(qty,unit,selIng);var ex=curBon.items.find(function(oi){return oi.ingId===selIng.id;});if(ex){ex.qty=rnd(ex.qty+kgQty);ex.cost=rnd((ex.cost||0)+kgQty*selIng.price);bonAddUse(ex,'Ajout direct',kgQty);addLog('Mis à jour: '+selIng.name);}else{curBon.items.push({id:uid(),ingId:selIng.id,qty:kgQty,cost:rnd(kgQty*selIng.price),uses:[{n:'Ajout direct',q:kgQty}]});addLog('Ajouté: '+selIng.name);}closeMod('m-ing');renderItems();toast('✓ '+selIng.name+' ajouté','ok');}
 
 // ── MODAL RECETTE (bon) ───────────────────────────────────────
 var selRec=null,curMult=1;
@@ -520,9 +520,9 @@ function buildRecList(){var s=(document.getElementById('rec-mod-s')&&document.ge
 function pickRec(id){selRec=recipes.find(function(r){return r.id===id;});buildRecList();var ks=document.getElementById('rec-kg-custom');if(ks&&selRec)ks.value=fQ(recWeight(selRec.id)*curMult);refreshRecPrev();}
 function setMult(v,btn){curMult=parseFloat(v)||1;document.getElementById('mult-custom').value=curMult;var ks=document.getElementById('rec-kg-custom');if(ks&&selRec)ks.value=fQ(recWeight(selRec.id)*curMult);document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');refreshRecPrev();}
 function setMultC(v){curMult=parseFloat(v)||1;var ks=document.getElementById('rec-kg-custom');if(ks&&selRec)ks.value=fQ(recWeight(selRec.id)*curMult);document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('on');});refreshRecPrev();}
-function setRecKg(v){if(!selRec){toast('Sélectionnez une recette','err');return;}var base=recWeight(selRec.id);var kg=parseFloat(v)||0;if(!base){toast('Poids de base inconnu pour cette recette','err');return;}curMult=kg>0?(kg/base):1;document.getElementById('mult-custom').value=fQ(curMult);document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('on');});refreshRecPrev();}
+function setRecKg(v){if(!selRec){toast('Sélectionne une recette','err');return;}var base=recWeight(selRec.id);var kg=parseFloat(v)||0;if(!base){toast('Poids de base inconnu pour cette recette','err');return;}curMult=kg>0?(kg/base):1;document.getElementById('mult-custom').value=fQ(curMult);document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('on');});refreshRecPrev();}
 function refreshRecPrev(){if(!selRec||!curBon)return;var items=prevRec(selRec.id,curBon,curMult);document.getElementById('rec-prev-w').style.display='block';document.getElementById('rec-prev-b').innerHTML=items.map(function(item){return'<div class="pbr"><span>'+esc(item.name)+'</span><div class="pbr-r"><span class="pq">'+fQ(item.qty)+' kg</span>'+(item.status==='merge'?'<span class="tm">FUSION</span>':'<span class="tn">NOUVEAU</span>')+'</div></div>';}).join('')||'<div class="empty-s">Aucun composant</div>';}
-function confirmRec(){if(!selRec){toast('Sélectionnez une recette','err');return;}addRecToOrder(selRec.id,curBon,curMult);addLog('Recette: '+selRec.name+' ×'+curMult);closeMod('m-rec');renderItems();toast('⊛ '+selRec.name+' ×'+curMult+' ajouté','ok');}
+function confirmRec(){if(!selRec){toast('Sélectionne une recette','err');return;}addRecToOrder(selRec.id,curBon,curMult);addLog('Recette: '+selRec.name+' ×'+curMult);closeMod('m-rec');renderItems();toast('⊛ '+selRec.name+' ×'+curMult+' ajouté','ok');}
 
 // ── BONS LIST ─────────────────────────────────────────────────
 function renderBons(){var s=(document.getElementById('bon-srch').value||'').toLowerCase();var total=orders.length,drafts=orders.filter(function(o){return o.status==='draft';}).length,valid=orders.filter(function(o){return o.status==='validated';}).length,amt=orders.reduce(function(s,o){return s+o.items.reduce(function(ss,i){return ss+i.cost;},0);},0);document.getElementById('bons-sbar').innerHTML='<div class="sb2"><span class="sb2-v">'+total+'</span><div class="sb2-l">Bons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i4)">'+drafts+'</span><div class="sb2-l">Brouillons</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr2)">'+valid+'</span><div class="sb2-l">Validés</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">'+fEur(amt)+'</span><div class="sb2-l">Total TTC</div></div>';var filtered=orders.filter(function(o){return!s||o.name.toLowerCase().indexOf(s)>=0;});var list=document.getElementById('bons-list'),emp=document.getElementById('bons-empty');if(!filtered.length){list.innerHTML='';emp.style.display='block';return;}emp.style.display='none';list.innerHTML=filtered.map(function(o){var cost=o.items.reduce(function(s,i){return s+i.cost;},0);var imgC=o.image?'<img src="'+o.image+'" alt="">':'<span>'+(o.status==='validated'?'✅':'📋')+'</span>';return'<div class="bc" onclick="openEditBon(\''+o.id+'\')" ><div class="bc-img">'+imgC+'</div><div class="bc-body"><div class="bc-name">'+esc(o.name)+'</div><div class="bc-meta">'+fDate(o.date)+' · '+o.items.length+' art.'+(o.recipesUsed&&o.recipesUsed.length?' · ⊛'+o.recipesUsed.length:'')+'</div><div class="bc-row"><span class="badge '+(o.status==='validated'?'bd-ok':'bd-d')+'">'+(o.status==='validated'?'✓ Validé':'Brouillon')+'</span><div class="bc-btns" onclick="event.stopPropagation()"><button class="btn btn-ghost btn-xs" onclick="openEditBon(\''+o.id+'\')">✎ Éditer</button><button class="btn btn-ghost btn-xs" onclick="dupBonById(\''+o.id+'\')">⧉</button><button class="btn btn-red btn-xs" onclick="askDel(\'order\',\''+o.id+'\',\''+escJS(o.name)+'\')">✕</button></div></div><div class="bc-cost">'+fEur(cost)+'</div></div></div>';}).join('');}
@@ -542,7 +542,7 @@ function updRIkg(idx,val,el){var it=recItems[idx];if(!it)return;var b=recWeight(
 function updRI(idx,val){if(recItems[idx]){recItems[idx].qty=Math.max(0,parseFloat(String(val).replace(',','.'))||0);}calcRecTots();}
 function remRI(idx){recItems.splice(idx,1);renderRItems();}
 function calcRecTots(){var tmp={id:'__tmp__',name:'',cat:'',image:'',notes:'',items:recItems};var orig=recipes;recipes=orig.concat([tmp]);var w=recWeight('__tmp__'),c=recCost('__tmp__');recipes=orig;document.getElementById('r-w').textContent=fQ(w)+' kg';document.getElementById('r-c').textContent=fEur(c);}
-function saveRecipe(){var name=document.getElementById('r-name').value.trim();if(!name){toast('Nom requis','err');return;}if(!recItems.length){toast('Ajoutez au moins un ingrédient','err');return;}var rec={id:editRecId||uid(),name:name,cat:document.getElementById('r-cat').value,sub:(document.getElementById('r-sub')||{}).value||'',image:curRecImg||document.getElementById('r-img').value.trim(),notes:document.getElementById('r-notes').value.trim(),items:recItems.map(function(i){return Object.assign({},i,{id:i.id||uid()});}),createdAt:editRecId?(function(){var r=recipes.find(function(x){return x.id===editRecId;});return r?r.createdAt:now();})():now()};if(editRecId){var i=recipes.findIndex(function(r){return r.id===editRecId;});if(i>=0)recipes[i]=rec;else recipes.unshift(rec);}else recipes.unshift(rec);persist();updBadges();toast('✓ Recette enregistrée','ok');goPage('recettes');}
+function saveRecipe(){var name=document.getElementById('r-name').value.trim();if(!name){toast('Nom requis','err');return;}if(!recItems.length){toast('Ajoute au moins un ingrédient','err');return;}var rec={id:editRecId||uid(),name:name,cat:document.getElementById('r-cat').value,sub:(document.getElementById('r-sub')||{}).value||'',image:curRecImg||document.getElementById('r-img').value.trim(),notes:document.getElementById('r-notes').value.trim(),items:recItems.map(function(i){return Object.assign({},i,{id:i.id||uid()});}),createdAt:editRecId?(function(){var r=recipes.find(function(x){return x.id===editRecId;});return r?r.createdAt:now();})():now()};if(editRecId){var i=recipes.findIndex(function(r){return r.id===editRecId;});if(i>=0)recipes[i]=rec;else recipes.unshift(rec);}else recipes.unshift(rec);persist();updBadges();toast('✓ Recette enregistrée','ok');goPage('recettes');}
 function renderRec(){var cats=[...new Set(recipes.map(function(r){return r.cat;}))];document.getElementById('rec-chips').innerHTML='<div class="chip'+(activeCat===''&&!activeSub?' on':'')+'" onclick="filterCat(\'\')">Tout</div>'+cats.map(function(c){return'<div class="chip'+(activeCat===c&&!activeSub?' on':'')+'" onclick="filterCat(\''+esc(c)+'\')">'+esc(c)+'</div>';}).join('');var subChips='';
   // Les sous-catégories sont des filtres globaux : cliquer sur « Essai » doit
   // faire remonter TOUTES les recettes de cette sous-catégorie, quelle que
@@ -567,7 +567,7 @@ function dupRecette(id){var r=recipes.find(function(x){return x.id===id;});if(!r
 // ── MODAL ING (recette) ───────────────────────────────────────
 function filterRIng(){var s=document.getElementById('ring-s').value.toLowerCase();var f=ingredients.filter(function(i){return!s||i.name.toLowerCase().indexOf(s)>=0;});document.getElementById('ring-list').innerHTML=f.map(function(i){return'<div class="pi2'+(selRIng&&selRIng.id===i.id?' sel':'')+'" onclick="pickRIng(\''+i.id+'\')" ><div><div class="pi2-n">'+esc(i.name)+'</div><div class="pi2-m">'+i.cat+' · '+unitLabel(i)+'</div></div></div>';}).join('');}
 function pickRIng(id){selRIng=ingredients.find(function(i){return i.id===id;});filterRIng();document.getElementById('ring-qty').style.display='block';var u=document.getElementById('ring-u');u.innerHTML=ALLUNITS.map(function(x){return'<option>'+x+'</option>';}).join('');for(var j=0;j<u.options.length;j++){if(u.options[j].value===selRIng.unit){u.selectedIndex=j;break;}}}
-function confirmRIng(){if(!selRIng){toast('Sélectionnez','err');return;}var qty=parseFloat(String(document.getElementById('ring-q').value).replace(',','.'))||0;if(qty<0)qty=0;recItems.push({id:uid(),type:'ingredient',refId:selRIng.id,qty:qty,unit:document.getElementById('ring-u').value});closeMod('m-ring');renderRItems();toast('✓ '+selRIng.name+' ajouté'+(qty?'':' (Q.S.)'),'ok');}
+function confirmRIng(){if(!selRIng){toast('Sélectionne','err');return;}var qty=parseFloat(String(document.getElementById('ring-q').value).replace(',','.'))||0;if(qty<0)qty=0;recItems.push({id:uid(),type:'ingredient',refId:selRIng.id,qty:qty,unit:document.getElementById('ring-u').value});closeMod('m-ring');renderRItems();toast('✓ '+selRIng.name+' ajouté'+(qty?'':' (Q.S.)'),'ok');}
 var subRecMode='mult';
 function initSubRec(){
   selSubRec=null; subRecMode='kg';
@@ -620,7 +620,7 @@ function updSubRecHint(){
   h.textContent='ℹ️ Poids de base : '+fQ(base)+' kg · avec ce réglage → '+fQ(base*mult)+' kg, '+fEur(baseCost*mult)+' TTC';
 }
 function confirmSubRec(){
-  if(!selSubRec){toast('Sélectionnez','err');return;}
+  if(!selSubRec){toast('Sélectionne','err');return;}
   var m=parseFloat(document.getElementById('subrec-mult').value)||1;
   if(subRecMode==='kg'){ var kb=recWeight(selSubRec.id), kk=parseFloat(String(document.getElementById('subrec-kg').value).replace(',','.'))||0; if(kb>0&&kk>0) m=Math.round(kk/kb*1e6)/1e6; }
   recItems.push({id:uid(),type:'recipe',refId:selSubRec.id,qty:m,unit:'x'});
@@ -827,7 +827,7 @@ function handleSubChange(sel, kind, parentSelId){
   if(sel.value!=='__newsub__') return;
   var parent=(document.getElementById(parentSelId)||{}).value||'';
   sel.value='';
-  if(!parent){ toast('Choisissez d\'abord une catégorie','err'); return; }
+  if(!parent){ toast('Choisis d\'abord une catégorie','err'); return; }
   askText('Nouvelle sous-catégorie','Dans « '+parent+' »',function(name){
     if(!name) return;
     var s=addSub(kind,parent,name);
@@ -1101,7 +1101,7 @@ function restoreSafety(i){
   try{ hist=JSON.parse(localStorage.getItem(SAFETY_KEY)||'[]'); }catch(e){}
   var s=hist[i]; if(!s) return;
   if(!confirm('Revenir à l\'état du '+new Date(s.ts).toLocaleString('fr-FR')+' ?\n\n'+
-    'Vos données actuelles seront remplacées. Une copie de sécurité sera conservée.')) return;
+    'Tes données actuelles seront remplacées. Une copie de sécurité sera conservée.')) return;
   applyBackup(s.data,'replace');
 }
 
@@ -1110,16 +1110,16 @@ function renderBackup(){
   var hist=[];
   try{ hist=JSON.parse(localStorage.getItem(SAFETY_KEY)||'[]'); }catch(e){}
   box.innerHTML=
-    '<div class="cw"><div class="cw-t">Vos données</div>'+
+    '<div class="cw"><div class="cw-t">Tes données</div>'+
       '<div style="font-size:13px;color:var(--i2);line-height:1.7">'+
         recipes.length+' recette(s)<br>'+ingredients.length+' ingrédient(s)<br>'+orders.length+' bon(s)</div>'+
       '<div style="font-size:11px;color:var(--i4);margin-top:8px;line-height:1.5">'+
         'Elles sont enregistrées automatiquement sur cet appareil à chaque modification, '+
-        'et rechargées au démarrage. La sauvegarde ci-dessous en crée une copie que vous '+
-        'gardez en dehors de l\'application.</div></div>'+
+        'et rechargées au démarrage. La sauvegarde ci-dessous en crée une copie que tu '+
+        'gardes en dehors de l\'application.</div></div>'+
     '<div class="cw"><div class="cw-t">Sauvegarder</div>'+
       '<button class="btn btn-gold btn-full" onclick="exportBackup()">💾 Enregistrer une sauvegarde</button>'+
-      '<div style="font-size:11px;color:var(--i4);margin-top:7px">Un fichier à ranger dans vos documents, à envoyer par mail ou à conserver sur un autre appareil.</div></div>'+
+      '<div style="font-size:11px;color:var(--i4);margin-top:7px">Un fichier à ranger dans tes documents, à envoyer par mail ou à conserver sur un autre appareil.</div></div>'+
     '<div class="cw"><div class="cw-t">Restaurer</div>'+
       '<input type="file" id="bk-file" accept=".json,application/json" style="display:none">'+
       '<div class="inv-bar">'+
@@ -1272,9 +1272,9 @@ var CDN_PDFW = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worke
 function loadScript(src){
   return new Promise(function(res,rej){
     var old=document.querySelector('script[data-src="'+src+'"]');
-    if(old){ if(old._ok) return res(); old.addEventListener('load',function(){res();}); old.addEventListener('error',function(){rej(new Error('Téléchargement impossible — vérifiez votre connexion'));}); return; }   // déjà en cours : attendre la fin
+    if(old){ if(old._ok) return res(); old.addEventListener('load',function(){res();}); old.addEventListener('error',function(){rej(new Error('Téléchargement impossible — vérifie ta connexion'));}); return; }   // déjà en cours : attendre la fin
     var s=document.createElement('script'); s.src=src; s.setAttribute('data-src',src);
-    s.onload=function(){s._ok=1;res();}; s.onerror=function(){s.remove();rej(new Error('Téléchargement impossible — vérifiez votre connexion'));};
+    s.onload=function(){s._ok=1;res();}; s.onerror=function(){s.remove();rej(new Error('Téléchargement impossible — vérifie ta connexion'));};
     document.head.appendChild(s);
   });
 }
@@ -1346,7 +1346,7 @@ function enhance(srcCanvasOrImg, scale){
 function pdfNativeText(file, onPage){
   return loadScript(CDN_PDF).then(function(){
     if(typeof pdfjsLib==='undefined')
-      throw new Error('Bibliothèque PDF non chargée — vérifiez votre connexion');
+      throw new Error('Bibliothèque PDF non chargée — vérifie ta connexion');
     try { pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_PDFW; } catch(e){}
     return file.arrayBuffer();
   }).then(function(buf){
@@ -1476,7 +1476,7 @@ function hasUsableText(pages){
 function pdfToCanvases(file, onPage, range){
   return loadScript(CDN_PDF).then(function(){
     if(typeof pdfjsLib==='undefined')
-      throw new Error('Bibliothèque PDF non chargée — vérifiez votre connexion');
+      throw new Error('Bibliothèque PDF non chargée — vérifie ta connexion');
     // Sans worker déclaré, pdf.js bascule en « fake worker » : ça fonctionne
     // mais tout tourne dans le fil principal et fige l'écran sur les gros PDF.
     try { pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_PDFW; } catch(e){}
@@ -2163,12 +2163,12 @@ function parseFiche(rawText, confOf){
 function rslug(s){return cslug(s);}
 
 // Seuil (point 22) : en dessous, la ligne n'est pas cochée par défaut.
-// Rien n'est jamais créé sans que vous cochiez vous-même.
+// Rien n'est jamais créé sans que tu coches toi-même.
 var CONF_MIN=45;
 
 // ── Correction OCR + apprentissage (points 11, 12, 20) ────────
 // Table de correspondances « lu par l'OCR → terme corrigé ».
-// Elle se remplit toute seule des corrections que vous faites à l'écran
+// Elle se remplit toute seule des corrections que tu fais à l'écran
 // de vérification, et sert aux imports suivants.
 function loadFixes(){ try{ return JSON.parse(localStorage.getItem('v4_ocrfix')||'{}'); }catch(e){ return {}; } }
 function saveFixes(f){ try{ localStorage.setItem('v4_ocrfix', JSON.stringify(f)); }catch(e){} }
@@ -2410,7 +2410,7 @@ function buildUI(){
     '<button class="ri-opt" id="ri-img"><span class="ri-opt-ic">🖼️</span><div><div class="ri-opt-t">Importer une image</div><div class="ri-opt-s">Capture d\'écran ou photo déjà enregistrée</div></div></button>'+
     '<button class="ri-opt" id="ri-xls"><span class="ri-opt-ic">📊</span><div><div class="ri-opt-t">Importer un fichier Excel</div><div class="ri-opt-s">Classeur .xlsx ou .csv — une fiche par feuille, ou un tableau de recettes</div></div></button>'+
     '<input type="file" id="ri-f-xls" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display:none">'+
-    '<button class="ri-opt" id="ri-multi"><span class="ri-opt-ic">📑</span><div><div class="ri-opt-t">Plusieurs pages</div><div class="ri-opt-s">Sélectionnez plusieurs images de la même recette</div></div></button>'+
+    '<button class="ri-opt" id="ri-multi"><span class="ri-opt-ic">📑</span><div><div class="ri-opt-t">Plusieurs pages</div><div class="ri-opt-s">Sélectionne plusieurs images de la même recette</div></div></button>'+
     '<div class="ri-f" style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:-2px 0 10px;flex-wrap:wrap">'+
       '<label style="font-size:11px;color:var(--i4)">Pages du PDF (facultatif) : de</label>'+
       '<input type="number" id="ri-pg-from" min="1" placeholder="1" style="width:70px">'+
@@ -2458,7 +2458,7 @@ function buildUI(){
 
   var mf=el('div','ov'); mf.id='m-fixes';
   mf.innerHTML='<div class="modal"><div class="m-hdr"><h3>🧠 Corrections apprises</h3><button class="m-x" onclick="RIMP.closeFixes()">✕</button></div>'+
-    '<div class="m-body"><div style="font-size:11px;color:var(--i4);margin-bottom:10px;line-height:1.5">Ces corrections viennent des modifications que vous avez faites à l\'écran de vérification ; elles sont appliquées automatiquement aux imports suivants. Supprimez celles qui ne conviennent pas.</div>'+
+    '<div class="m-body"><div style="font-size:11px;color:var(--i4);margin-bottom:10px;line-height:1.5">Ces corrections viennent des modifications que tu as faites à l\'écran de vérification ; elles sont appliquées automatiquement aux imports suivants. Supprime celles qui ne conviennent pas.</div>'+
     '<div id="fixes-list"></div></div>'+
     '<div class="m-foot"><button class="btn btn-ghost" onclick="RIMP.clearFixes()">Tout effacer</button><button class="btn btn-gold btn-full" onclick="RIMP.closeFixes()">Fermer</button></div></div>';
   document.body.appendChild(mf);
@@ -2853,14 +2853,14 @@ function step(s){ IMPORT_STEP=s; }
 // message clair selon ce qui n'a pas marché ; le détail technique reste disponible dessous
 function importFriendly(e,d){
   var t=String(d||'')+' '+IMPORT_STEP;
-  if(/password/i.test(t)) return 'Ce PDF est protégé par un mot de passe. Enregistrez-en une copie sans protection, puis réessayez.';
-  if(/InvalidPDF|PDF structure|PDF file is empty|MissingPDF/i.test(t)) return 'Ce fichier n\'est pas un PDF lisible : il est vide ou abîmé. Ouvrez-le pour vérifier, ou prenez la page en photo.';
-  if(/image non pris|décodage de l'image/i.test(t)) return 'Ce type de fichier n\'est pas pris en charge. Utilisez un PDF, une photo, un document Word ou Excel.';
-  if(/Word/i.test(IMPORT_STEP)) return 'Ce document Word est vide ou abîmé. Ouvrez-le dans Word, enregistrez-le à nouveau en .docx, puis réessayez.';
-  if(/Excel|classeur|feuille/i.test(IMPORT_STEP)) return 'Ce fichier Excel est vide ou abîmé. Ouvrez-le dans Excel, enregistrez-le à nouveau en .xlsx, puis réessayez.';
-  if(/connexion|network|failed to fetch|charg/i.test(t)) return 'La lecture a besoin d\'internet la première fois. Vérifiez la connexion, puis réessayez.';
+  if(/password/i.test(t)) return 'Ce PDF est protégé par un mot de passe. Enregistre-en une copie sans protection, puis réessaie.';
+  if(/InvalidPDF|PDF structure|PDF file is empty|MissingPDF/i.test(t)) return 'Ce fichier n\'est pas un PDF lisible : il est vide ou abîmé. Ouvre-le pour vérifier, ou prends la page en photo.';
+  if(/image non pris|décodage de l'image/i.test(t)) return 'Ce type de fichier n\'est pas pris en charge. Utilise un PDF, une photo, un document Word ou Excel.';
+  if(/Word/i.test(IMPORT_STEP)) return 'Ce document Word est vide ou abîmé. Ouvre-le dans Word, enregistre-le à nouveau en .docx, puis réessaie.';
+  if(/Excel|classeur|feuille/i.test(IMPORT_STEP)) return 'Ce fichier Excel est vide ou abîmé. Ouvre-le dans Excel, enregistre-le à nouveau en .xlsx, puis réessaie.';
+  if(/connexion|network|failed to fetch|charg/i.test(t)) return 'La lecture a besoin d\'internet la première fois. Vérifie la connexion, puis réessaie.';
   if(e&&(e.ai||/^[A-ZÀ-Ü][^\[\]{}()]{8,160}\.$/.test(e.message||''))) return e.message;
-  return 'La lecture de ce fichier n\'a pas marché. Réessayez, ou essayez avec une photo de la page.';
+  return 'La lecture de ce fichier n\'a pas marché. Réessaie, ou essaie avec une photo de la page.';
 }
 function showImportError(msg,tech){
   var load=document.getElementById('ri-loading');
@@ -2901,7 +2901,7 @@ function runImport(files){
       IMPORT_ARM=null;
       showImportError('Le document ne progresse plus. '+
         'Un PDF scanné volumineux ou une photo très lourde peut dépasser les capacités du téléphone. '+
-        'Essayez une plage de pages plus courte, ou une photo plutôt qu\'un PDF.');
+        'Essaie une plage de pages plus courte, ou une photo plutôt qu\'un PDF.');
     }, 180000);
   }
   IMPORT_ARM=arm; arm();
@@ -3107,7 +3107,7 @@ function pdfItemsToWords(items, H){
 
 function pdfPagesNative(file, range){
   return loadScript(CDN_PDF).then(function(){
-    if(typeof pdfjsLib==='undefined') throw new Error('Bibliothèque PDF non chargée — vérifiez votre connexion');
+    if(typeof pdfjsLib==='undefined') throw new Error('Bibliothèque PDF non chargée — vérifie ta connexion');
     try{ pdfjsLib.GlobalWorkerOptions.workerSrc=CDN_PDFW; }catch(e){}
     return file.arrayBuffer();
   }).then(function(buf){
@@ -3163,7 +3163,7 @@ function zipReader(buf){
     if(e.method===0) return Promise.resolve(new TextDecoder().decode(data));
     if(e.method!==8) return Promise.reject(new Error('Compression du classeur non prise en charge'));
     if(typeof DecompressionStream==='undefined')
-      return Promise.reject(new Error('Navigateur trop ancien pour lire un fichier Excel — mettez-le à jour ou exportez en CSV'));
+      return Promise.reject(new Error('Navigateur trop ancien pour lire un fichier Excel — mets-le à jour ou exporte en CSV'));
     var s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Response(s).text();
   }
@@ -3443,7 +3443,7 @@ function readSpreadsheet(file){
   step('lecture du classeur');
   logLine('  '+esc(file.name)+' : tableur');
   if(/\.(xls|ods)$/i.test(file.name||''))
-    return Promise.reject(new Error('Format de classeur ancien (.xls / .ods) : dans votre tableur, « Enregistrer sous » → Classeur Excel (.xlsx), puis réimportez.'));
+    return Promise.reject(new Error('Format de classeur ancien (.xls / .ods) : dans ton tableur, « Enregistrer sous » → Classeur Excel (.xlsx), puis réimporte.'));
   var isCsv=/\.(csv|tsv)$/i.test(file.name||'') || /text\/csv/i.test(file.type||'');
   return (isCsv ? readCsv(file) : readXlsx(file)).then(function(sheets){
     var pageTexts=[], pageNames=[], direct=[], pageWords=[];
@@ -3758,7 +3758,7 @@ function ocrFilesLocal(files){
                 cs.forEach(function(c){ canvases.push(enhance(c,scaleForOCR(c))); });
                 if(cs.totalPages>cs.length){
                   pdfWarn='Lecture optique limitée à 40 pages : pages '+cs.from+' à '+cs.to+' sur '+cs.totalPages+
-                    '. Indiquez une plage de pages sur l\'écran d\'import pour lire la suite.';
+                    '. Indique une plage de pages sur l\'écran d\'import pour lire la suite.';
                   pdfOffset=cs.from-1;
                   logLine('⚠️ '+pdfWarn);
                 } else pdfOffset=cs.from-1;
@@ -4077,7 +4077,7 @@ function renderProcess(){
   box.innerHTML='<div class="cw"><div class="cw-t" style="margin-bottom:8px">Procédé de fabrication '+
     '<span style="font-size:11px;font-weight:400;color:var(--i4)">'+draft.process.length+' élément(s) — hors catalogue</span></div>'+
     '<div style="font-size:11px;color:var(--i4);margin-bottom:9px">Ces lignes ont été reconnues comme des étapes, températures ou durées. '+
-    'Elles ne seront jamais créées comme ingrédients. Si l\'une d\'elles est en réalité un ingrédient, basculez-la.</div>'+
+    'Elles ne seront jamais créées comme ingrédients. Si l\'une d\'elles est en réalité un ingrédient, bascule-la.</div>'+
     draft.process.map(function(p,i){
       return '<div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)">'+
         '<span class="ri-badge b-warn" style="flex-shrink:0">'+(LBL[p.type]||p.type)+'</span>'+
@@ -4094,7 +4094,7 @@ function renderProcess(){
 function renderLines(){
   persistDraft();
   var wrap=document.getElementById('ri-lines');
-  if(!draft.lines.length){ wrap.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s">Aucun ingrédient — utilisez ＋ Ligne</div></div>'; return; }
+  if(!draft.lines.length){ wrap.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s">Aucun ingrédient — utilise ＋ Ligne</div></div>'; return; }
   var cur='', curRec=-1;
   var visible=draft.lines;
   if(draft.multi) visible=draft.lines.filter(function(l){ return draft.recipes[l.recipeIdx].sel; });
@@ -4145,12 +4145,12 @@ function renderLines(){
         '<button class="btn btn-ghost btn-xs" onclick="RIMP.toProc('+idx+')">→ Procédé</button>'+
         '<button class="cat-d cat-del" style="width:24px;height:24px" onclick="RIMP.del('+idx+')">✕</button>'+
       '</div>'+
-      (l.confidence<60?'<div class="ri-match" style="color:#B42318">⚠ Lecture incertaine — vérifiez quantité et unité</div>':'')+
+      (l.confidence<60?'<div class="ri-match" style="color:#B42318">⚠ Lecture incertaine — vérifie quantité et unité</div>':'')+
       (l.corrected?'<div class="ri-match" style="color:#B54708">✎ Lu « '+esc(l.originalName)+
-        ' » — correction proposée ('+esc(l.fixSource)+'). Corrigez si besoin.</div>':'')+
+        ' » — correction proposée ('+esc(l.fixSource)+'). Corrige si besoin.</div>':'')+
       (l.unitInferred?'<div class="ri-match">Unité déduite du nom (dénombrable)</div>':'')+
       (!l.unitDetected&&!l.unitInferred?'<div class="ri-match" style="color:#B54708">⚠ Aucune unité lue — « g » appliqué par défaut</div>':'')+
-      (l.unitGuessedKg?'<div class="ri-match" style="color:#B54708">⚠ Aucune unité écrite sur la fiche — « '+esc(l.unit)+' » déduit. Vérifiez si c\'est bien le cas.</div>':'')+
+      (l.unitGuessedKg?'<div class="ri-match" style="color:#B54708">⚠ Aucune unité écrite sur la fiche — « '+esc(l.unit)+' » déduit. Vérifie si c\'est bien le cas.</div>':'')+
       '<div class="ri-grid">'+
         rf('Ingrédient','text',l.name,idx,'name')+
         (subRec
@@ -4176,7 +4176,7 @@ function renderLines(){
           runit(l.newUnit,idx)+
           (isCountable(l.newUnit)?rf('Poids d\'une '+l.newUnit+' (kg)','number',l.newUnitWeight,idx,'newUnitWeight'):'')+
         '</div>'+
-        '<div style="font-size:10px;color:var(--i4);margin-top:6px">Champs facultatifs — vous pourrez les compléter plus tard dans le catalogue.</div>'+
+        '<div style="font-size:10px;color:var(--i4);margin-top:6px">Champs facultatifs — tu pourras les compléter plus tard dans le catalogue.</div>'+
       '</div>':'')+
     '</div>';
   }).join('');
@@ -4260,7 +4260,7 @@ function importWarnings(lines){
 
     if(!l.qty||l.qty<=0) w.push({type:'Q.S.', msg:'« '+l.name+' » sans quantité : compté en Q.S. (0 g)'});
     var kg=toKg(l.qty,l.unit,{unit:l.unit});
-    if(kg>50) w.push({type:'quantité élevée', msg:'« '+l.name+' » : '+fQ(kg)+' kg — vérifiez l\'unité'});
+    if(kg>50) w.push({type:'quantité élevée', msg:'« '+l.name+' » : '+fQ(kg)+' kg — vérifie l\'unité'});
   });
   return w;
 }
@@ -4412,7 +4412,7 @@ function refreshResumeBanner(){
   }
   box.innerHTML='<div class="cw" style="border-color:var(--g)"><div class="cw-t">↻ Vérification interrompue</div>'+
     '<div style="font-size:12px;color:var(--i4);margin:4px 0 9px">'+esc(label)+' — '+count+
-    ' ligne(s) — reprenez où vous en étiez, ou abandonnez.</div>'+
+    ' ligne(s) — reprends où tu en étais, ou abandonne.</div>'+
     '<div class="inv-bar"><button class="btn btn-green btn-sm" onclick="RIMP.resumeDraft()">↻ Reprendre</button>'+
     '<button class="btn btn-ghost btn-sm" onclick="RIMP.discardDraft()">Abandonner</button></div></div>';
 }
@@ -4495,7 +4495,7 @@ window.RIMP={
     draft.lines.push(mkLine({detectedName:ing.name,quantity:ing.qty,unit:ing.unit,
       unitDetected:ing.unitDetected,confidence:55},p.section||''));
     renderProcess(); renderLines(); renderSummary();
-    toast('Basculé en ingrédient — vérifiez la ligne','info');
+    toast('Basculé en ingrédient — vérifie la ligne','info');
   },
   toProc:function(i){
     var l=draft.lines[i]; if(!l) return;
@@ -4626,11 +4626,11 @@ function buildSubNotes(name){
 function commitRecipe(){
   if(draft.multi) return commitMultiple();
   var name=document.getElementById('ri-name').value.trim();
-  if(!name){ toast('Donnez un nom à la recette','err'); return; }
+  if(!name){ toast('Donne un nom à la recette','err'); return; }
   var sel=draft.lines.filter(function(l){return l.sel;});
   if(!sel.length){ toast('Aucun ingrédient sélectionné','err'); return; }
   var noName=sel.filter(function(l){return !l.useRecipeId&&(!l.name||l.name.length<2);});
-  if(noName.length){ toast(noName.length+' ligne(s) sans nom — corrigez avant d\'enregistrer','err'); return; }
+  if(noName.length){ toast(noName.length+' ligne(s) sans nom — corrige avant d\'enregistrer','err'); return; }
 
   var toCreate=sel.filter(function(l){return !l.matchId && !l.useRecipeId;});
   if(toCreate.length){
@@ -4743,7 +4743,7 @@ function commitMultiple(){
   var sel=draft.lines.filter(function(l){ return l.sel && draft.recipes[l.recipeIdx].sel; });
   if(!sel.length){ toast('Aucun ingrédient sélectionné','err'); return; }
   var noName=sel.filter(function(l){ return !l.useRecipeId && (!l.name||l.name.length<2); });
-  if(noName.length){ toast(noName.length+' ligne(s) sans nom — corrigez avant d\'enregistrer','err'); return; }
+  if(noName.length){ toast(noName.length+' ligne(s) sans nom — corrige avant d\'enregistrer','err'); return; }
   var blank=chosen.filter(function(r){ return !r.name || !r.name.trim(); });
   if(blank.length){ toast('Une recette sélectionnée n\'a pas de nom','err'); return; }
 

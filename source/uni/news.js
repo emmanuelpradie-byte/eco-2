@@ -4,6 +4,11 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-29a',date:'29 décembre 2026',items:[
+    ['image','Couverture photo en pleine page','Dans l’étape Couverture : mets ta photo en pleine page, ou choisis une des quatre photos prêtes à l’emploi. Le titre reste lisible, sur une photo claire comme foncée. « Image seule » accepte une couverture déjà faite, dans Canva par exemple.'],
+    ['sparkle','Des fiches plus lisibles','Le texte prend la plus grande taille qui tient sur la page, le procédé se lit en étapes et les pages de catégorie passent en pleine couleur avec une de tes photos.'],
+    ['book','Tes livres sur une étagère','La liste montre la vraie couverture de chaque livre. Les dossiers vides sont rangés à la fin, et les filtres tiennent sur une ligne.']
+  ]},
   {id:'2026-12-28h',date:'28 décembre 2026',items:[
     ['sparkle','11 nouvelles mises en page de livre','Blé clair, Nuit dorée, Odyssée, Croûte, Feuilleté, Rosace, Goûter, Stage, Livret, Gerbe et Cahier de production. Chacune a sa couverture dessinée, ses fiches, sa police de titres et ses pages intercalaires.'],
     ['image','Choisis ton style en le voyant','Dans l’étape Style, chaque style montre sa vraie couverture et une vraie fiche. « Nouveau style » permet de partir de l’un d’eux et de tout régler.']

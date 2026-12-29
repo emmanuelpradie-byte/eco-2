@@ -34,6 +34,12 @@ function bksInfoRow(doc,F,f,x,y,x2,np){
 // ── pages intercalaires ──
 function bksSection(X,n,name,recs){
   var doc=X.doc, F=X.F, S=BK_ST, P=S.pal, PW=595.28, W=S.band==='side'?(S.tbl?533:539):PW, H=360, light=S.print==='l', C=light?[238,238,238]:S.page||P[S.sec]||P.ink, on=light||!bksDark(C)||S.page?P.ink:[255,255,255];
+  if(S.tbl&&!light){
+    var K2=bksMix(on,C,.18), y1=recs.length<=9&&bksPhoto(X.b)!=='n'&&recs.some(function(r){ return r.image; })?196:recs.length>14?190:318, big=S.up?name.toUpperCase():name; doc.setFillColor.apply(doc,C); doc.rect(0,0,PW,X.PH,'F'); bksMotif(doc,S.motif||'cercles',0,0,PW,X.PH,C,bksDark(C)?.07:.28); var lx=S.al==='c'?PW/2:56, al={align:S.al==='c'?'center':'left'}, fs=big.length>22?40:54;
+    doc.setFont(F,'medium'); doc.setFontSize(13); doc.setTextColor.apply(doc,K2); doc.text('Partie '+n,lx,y1-62,al); bkTF(doc,F,'bold',big); for(;fs>22;fs-=2){ doc.setFontSize(fs); if(big.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=PW-112; })) break; } doc.setTextColor.apply(doc,on); doc.splitTextToSize(big,PW-112).slice(0,3).forEach(function(t){ doc.text(t,lx,y1,al); y1+=fs*1.08; });
+    y1+=2; doc.setDrawColor.apply(doc,on); doc.setLineWidth(1.4); if(S.al==='c') doc.line(PW/2-44,y1-18,PW/2+44,y1-18); else doc.line(56,y1-18,144,y1-18); y1+=20; var nb=recs.length, z=nb>22?10.5:nb>12?12.5:15, st=z*1.72, mx=Math.floor((X.PH-60-y1)/st), tw=nb>mx, hf=Math.ceil(Math.min(nb,mx*2)/2); doc.setFont(F,'normal'); doc.setFontSize(z); doc.setTextColor.apply(doc,on);
+    recs.slice(0,tw?mx*2:mx).forEach(function(r,i){ var c=tw&&i>=hf?1:0; doc.text(doc.splitTextToSize(r.name,tw?(PW-130)/2:PW-112)[0],tw?56+c*((PW-112)/2+8):lx,y1+(i-(c?hf:0))*st,tw?{}:al); });
+    var ph=recs.find(function(r){ return r.image; }), yb=y1+(tw?hf:Math.min(nb,mx))*st+8, hh=Math.min(310,X.PH-56-yb); if(ph&&hh>170&&bksPhoto(X.b)!=='n') bksImg(doc,S.print==='n'?BKS.gray[ph.image]||ph.image:ph.image,56,X.PH-56-hh,PW-112,hh); return; }
   X.chrome('',0); doc.setFillColor.apply(doc,C); doc.rect(0,0,W,H,'F'); if(!light) bksMotif(doc,S.motif||'cercles',0,0,W,H,C,.09);
   doc.setFillColor.apply(doc,P.acc); doc.rect(0,H,W,4,'F'); var cx=W/2, y=H/2+10;
   doc.setFont(F,'bold'); doc.setFontSize(11); doc.setTextColor.apply(doc,bksMix(on,C,.25)); doc.text('PARTIE '+n,cx,y-52,{align:'center'});
@@ -62,16 +68,16 @@ function bksBonRows(b){
   return {title:'Bon d’économat',info:list.length+' recette'+(list.length>1?'s':'')+' · '+rows.length+' ingrédient'+(rows.length>1?'s':''),head:['Ingrédient','Quantité'].concat(np?[]:['Coût TTC']),uses:rows.map(function(x){ return x.u; }),rows:rows.map(function(x){ return x.r; }),foot:['TOTAL',fQtyNice(kg)].concat(np?[]:[fEur(cost)])};
 }
 function bksTable(X,G,label,W2){
-  var doc=X.doc, F=X.F, P=bonPal(), HF=P.hf||X.INK, HT=P.ht||[255,255,255], xs, y=66, n=0, W=X.R-X.L;
+  var doc=X.doc, F=X.F, P=bonPal(), HF=P.hf||X.INK, HT=P.ht||[255,255,255], xs, y=BK_ST&&BK_ST.foot==='bandeau'?76:66, n=0, W=X.R-X.L, Q=BK_ST&&BK_ST.tbl?Math.max(1,Math.min(1.28,560/((G.rows.length+3)*17))):1; if(G.uses&&Q>1.14) Q=1.14; W2*=Q;
   X.chrome(label,doc.getNumberOfPages()); bkTF(doc,F,'bold'); doc.setFontSize(24); X.rgb('setTextColor',X.INK); doc.text(G.title,X.L,y); X.rgb('setDrawColor',X.INK); doc.setLineWidth(1.5); doc.line(X.L,y+14,X.R,y+14); y+=34;
   if(G.info){ var l=doc.setFont(F,'normal').setFontSize(10).splitTextToSize(G.info,W-24).slice(0,14); if(G.title==='Commande'){ X.rgb('setFillColor',P.beige); doc.rect(X.L,y-8,W,l.length*14+16,'F'); X.rgb('setFillColor',P.acc||X.INK); doc.rect(X.L,y-8,3,l.length*14+16,'F'); X.rgb('setTextColor',X.INK); doc.text(l,X.L+14,y+8,{lineHeightFactor:1.4}); y+=l.length*14+22; } else { X.rgb('setTextColor',X.GREY); doc.text(l,X.L,y+2); y+=16; } }
   xs=G.head.map(function(_,i){ return i?X.R-4-(G.head.length-1-i)*W2:X.L+4; });
-  function row(c,st,alt){ var hd=st==='h'||st==='f', h=hd?20:17; if(hd){ X.rgb('setFillColor',HF); doc.rect(X.L,y,W,h,'F'); } else if(alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,y,W,h,'F'); }
-    doc.setFontSize(hd?9:9.5); X.rgb('setTextColor',hd?HT:X.INK); c.forEach(function(t,i){ doc.setFont(F,hd||i===c.length-1?'bold':'normal'); if(i) doc.text(String(t),xs[i],y+h-6,{align:'right'}); else doc.text(doc.splitTextToSize(String(t),xs[1]-xs[0]-W2+(G.uses?-108:0))[0]||'',xs[0],y+h-6); }); y+=h; }
-  row(G.head,'h'); if(G.uses){ X.rgb('setTextColor',HT); doc.text('Utilisé dans',xs[1]-W2-96,y-6); }
-  G.rows.forEach(function(r,i){ if(y+17>X.BOTTOM-10){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; row(G.head,'h'); } var y0=y; row(r,'',i%2===1);
-    if(G.uses){ doc.setFont(F,'normal'); doc.setFontSize(7); X.rgb('setTextColor',X.GREY); var u=doc.splitTextToSize(G.uses[i],116), t=u[0]||''; doc.text(u.length>1?t.replace(/,?\s*$/,'')+'…':t,xs[1]-W2-96,y0+11); } });
-  if(y+20>X.BOTTOM){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; } row(G.foot,'f'); return y;
+  function row(c,st,alt){ var hd=st==='h'||st==='f', h=(hd?20:17)*Q; if(hd){ X.rgb('setFillColor',HF); doc.rect(X.L,y,W,h,'F'); } else if(alt){ X.rgb('setFillColor',P.alt); doc.rect(X.L,y,W,h,'F'); }
+    doc.setFontSize((hd?9:9.5)*Q); X.rgb('setTextColor',hd?HT:X.INK); c.forEach(function(t,i){ doc.setFont(F,hd||i===c.length-1?'bold':'normal'); if(i) doc.text(String(t),xs[i],y+h-6*Q,{align:'right'}); else doc.text(doc.splitTextToSize(String(t),xs[1]-xs[0]-W2+(G.uses?-108:0))[0]||'',xs[0],y+h-6*Q); }); y+=h; }
+  row(G.head,'h'); if(G.uses){ X.rgb('setTextColor',HT); doc.text('Utilisé dans',xs[1]-W2-96,y-6*Q); }
+  G.rows.forEach(function(r,i){ if(y+17*Q>X.BOTTOM-10){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; row(G.head,'h'); } var y0=y; row(r,'',i%2===1);
+    if(G.uses){ doc.setFont(F,'normal'); doc.setFontSize(7*Q); X.rgb('setTextColor',X.GREY); var u=doc.splitTextToSize(G.uses[i],116), t=u[0]||''; doc.text(u.length>1?t.replace(/,?\s*$/,'')+'…':t,xs[1]-W2-96,y0+11*Q); } });
+  if(y+20*Q>X.BOTTOM){ X.np(); X.chrome(label,doc.getNumberOfPages()); y=46; } row(G.foot,'f'); return y;
 }
 function bksDrawCmd(X,lay){ bksTable(X,bksCmdRows(X.b,lay),'COMMANDE',120); }
 function bksDrawBon(X){ var y=bksTable(X,bksBonRows(X.b),'BON D’ÉCONOMAT',74), doc=X.doc; if(y+60<X.BOTTOM){ y+=44; doc.setFont(X.F,'normal'); doc.setFontSize(9); X.rgb('setTextColor',X.GREY); var w=(X.R-X.L)/3; ['Préparé le','Par','Visa'].forEach(function(t,i){ var x=X.L+i*w; doc.text(t,x,y); X.rgb('setDrawColor',X.GREY); doc.setLineWidth(.5); doc.line(x+doc.getTextWidth(t)+6,y+1,x+w-16,y+1); }); } }
@@ -112,7 +118,7 @@ bksCntHTML=function(b){
   var def=function(k){ return bksShow(b,k); }, opt=function(k){ return sh[k]===true; };
   return '<h4 class="bka-h">Quantités à réaliser</h4>'+seg('round',[[0,'Exact'],[10,'Aux 10 g'],[100,'Aux 100 g']],rd,'Arrondir la pâte au-dessus')+
       ck('dec',def('dec'),'Une décimale','327,3 g au lieu de 327 g')+ck('base',def('base'),'Garder la recette de base','Colonne « Base » à côté de « À réaliser »')+ck('sep',opt('sep'),'Détailler les préparations communes','Une crème utilisée par trois recettes : une colonne par recette')+
-    '<h4 class="bka-h">Sur les fiches</h4>'+seg('photo',[['n','Aucune'],['s','Petite'],['b','Grande']],ph,'Photo de la recette')+
+    '<h4 class="bka-h">Sur les fiches</h4>'+(bksStyle(b).tbl?seg('size',[['','Le plus grand possible'],['n','Normal']],sh.size||'','Taille du texte'):'')+seg('photo',[['n','Aucune'],['s','Petite'],['b','Grande']],ph,'Photo de la recette')+
       ck('pct',def('pct'),'Pourcentages du boulanger','La farine vaut 100 %')+ck('th',def('th'),'Hydratation','Eau ÷ farine, pour les pâtes')+ck('proc',def('proc'),'Procédé','Les étapes de fabrication')+ck('alg',def('alg'),'Allergènes','Sous le tableau des ingrédients')+ck('cost',def('cost')&&bkFm(b)!=='atelier','Prix et coûts','À enlever pour des stagiaires')+
     '<h4 class="bka-h">Pages du livre</h4>'+ck('toc',def('toc'),'Sommaire','Avec les numéros de page')+
       ck(ch?'chap':'fam',ch?b.chapPages!==false:opt('fam'),'Pages intercalaires',ch?'Une avant chaque chapitre':'Une avant chaque catégorie')+
@@ -125,6 +131,7 @@ bksSet=function(k,v){
   if(bk2Frozen()) return bksRe0(); var b=bkGet(); if(!b.id) return; b.show=Object.assign({},b.show||{});
   if(k==='chap') b.chapPages=!!v;
   else if(k==='fam'||k==='cmd'||k==='bon'||k==='sep'){ if(v) b.show[k]=true; else delete b.show[k]; }
+  else if(k==='size'){ if(v) b.show.size=v; else delete b.show.size; }
   else if(k==='round'){ if(v) b.show.round=v; else delete b.show.round; }
   else if(k==='cost'){ if(v){ delete b.show.cost; if(b.fiche==='atelier') delete b.fiche; } else b.show.cost=false; }
   else if(v===true) delete b.show[k]; else b.show[k]=v;
@@ -197,7 +204,7 @@ function bksMkPaint(msg){
   function col(k,l){ return '<label class="bka-co"><input type="color" value="'+bksHexOf(s.pal[k]).toLowerCase()+'" oninput="bksMkCol(\''+k+'\',this.value)"><span>'+l+'</span></label>'; }
   e.innerHTML='<button type="button" class="bka-im" onclick="document.getElementById(\'bka-mf\').click()">'+ic('upload')+'<span><b>Partir de mon livre</b><small>Choisis son PDF ou une photo d’une page : l’appli reprend ses couleurs et sa mise en page</small></span></button><input type="file" id="bka-mf" accept="application/pdf,image/*" style="display:none" onchange="bksMkFile(this)">'+(msg?'<div class="bka-hint" role="status">'+esc(msg)+'</div>':'')+
     '<div class="bka-mg"><div class="bka-mp">'+bksThumb(s)+'</div><div><label class="bka-f"><span class="re-lb">Nom du style</span><input class="fi" id="bka-mn" value="'+esc(s.n)+'" maxlength="30" oninput="BKM2.n=this.value"></label><div class="bka-cs">'+col('ink','Principale')+col('beige','Fond')+col('acc','Accent')+'</div></div></div>'+
-    (s.tbl?seg('tbl','Tableau des ingrédients',[['axe','Autour d’un axe'],['filets','Filets fins'],['panneau','Panneau'],['grille','Quadrillé'],['liste','Liste centrée'],['cahier','Cahier']])+seg('foot','Décor des pages',[['simple','Simple'],['bande','Sur le côté'],['haut','Numéro en haut'],['ruban','Ruban'],['etoiles','Étoiles'],['cahier','Cahier']]).replace(/BKM2\.foot='(\w+)';bksMkPaint\(\)/g,"bkdFoot('$1')")+seg('al','Titre des fiches',[['l','À gauche'],['c','Au centre']]):seg('band','Bandeau',[['none','Aucun'],['top','En haut'],['side','Sur le côté']])+seg('head','Titre des fiches',[['plain','Avec un filet'],['bar','Dans un bloc']]))+seg('tf','Police des titres',BKD_TF)+seg('cover','Couverture',(BKM2.cv0?[[BKM2.cv0,'Dessinée']]:[]).concat([['full','Pleine'],['panel','Photo'],['frame','Cadre']]))+
+    (s.tbl?seg('tbl','Tableau des ingrédients',[['axe','Autour d’un axe'],['filets','Filets fins'],['panneau','Panneau'],['grille','Quadrillé'],['liste','Liste centrée'],['cahier','Cahier']])+seg('foot','Décor des pages',[['simple','Simple'],['bande','Sur le côté'],['haut','Numéro en haut'],['ruban','Ruban'],['bandeau','Bandeau décoré'],['etoiles','Étoiles'],['cahier','Cahier']]).replace(/BKM2\.foot='(\w+)';bksMkPaint\(\)/g,"bkdFoot('$1')")+seg('al','Titre des fiches',[['l','À gauche'],['c','Au centre']]):seg('band','Bandeau',[['none','Aucun'],['top','En haut'],['side','Sur le côté']])+seg('head','Titre des fiches',[['plain','Avec un filet'],['bar','Dans un bloc']]))+seg('tf','Police des titres',BKD_TF)+seg('cover','Couverture',(BKM2.cv0?[[BKM2.cv0,'Dessinée']]:[]).concat([['full','Pleine'],['panel','Photo'],['frame','Cadre']]))+
     seg('motif','Motif',[['cercles','Cercles'],['epis','Épis'],['vichy','Carreaux'],['damier','Damier'],['grille','Quadrillé'],['diag','Grignes'],['croissant','Croissants'],['croute','Croûte'],['feuillete','Feuilletage'],['rosace','Rosace'],['galettes','Galettes'],['tissage','Tissage'],['etoiles','Étoiles'],['lune','Lune']])+seg('photo','Photo des fiches',[['s','Petite'],['b','Grande']])+seg('info','Informations de la recette',[['','En une ligne'],['row',s.tbl?'Mise en avant':'En cases']]);
 }
 function bksMkCol(k,v){ var o=BKM2.pal; BKM2.pal=bksPal.apply(null,['ink','beige','acc'].map(function(x){ return x===k?bkHex(v):BKM2.pal[x]; })); if(o.bleu) BKM2.pal.bleu=o.bleu; if(BKM2.page){ BKM2.pal.ht=BKM2.page; BKM2.pal.alt=bksMix(BKM2.pal.beige,BKM2.page,.5); BKM2.pal.sep=bksMix(BKM2.pal.beige,[255,255,255],.24); } var t=document.querySelector('#bka-mb .bka-mp'); if(t) t.innerHTML=bksThumb(BKM2); }
