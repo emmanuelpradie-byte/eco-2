@@ -1,0 +1,77 @@
+# photos du livre : déplacer au doigt, texte autour, appui long, recadrer, régler, enlever le fond, couverture, Word
+import re, sys, base64, io, zipfile, xml.dom.minidom
+R=[0,0]
+def ok(c,m): R[0 if c else 1]+=1; print(('PASS ' if c else 'FAIL ')+m, flush=True)
+from playwright.sync_api import sync_playwright
+from PIL import Image, ImageDraw
+APP='file:///mnt/user-data/outputs/economat-pro/index.html'
+NOGATE="document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='html.gated #shell{visibility:visible!important}html.gated #gate{display:none!important}';document.head.appendChild(s);});"
+def im(c,bg=(238,238,238)):
+    m=Image.new('RGB',(700,520),bg); d=ImageDraw.Draw(m); d.ellipse((170,120,530,400),fill=c); d.rectangle((560,60,640,120),fill=c); b=io.BytesIO(); m.save(b,'JPEG',quality=90); return 'data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
+SEED="""I=>{ window.permOk=()=>true; LS.setItem('v4_bk_ok','1'); ingredients.length=0; recipes.length=0;
+ ingredients.push({id:'far',name:'Farine T65',cat:'Farines',unit:'kg',price:1,allergens:[]},{id:'eau',name:'Eau',cat:'Liquides',unit:'kg',price:0,allergens:[]},{id:'sel',name:'Sel',cat:'Épicerie',unit:'kg',price:1,allergens:[]},{id:'inc',name:'Poudre mystère',cat:'Divers',unit:'kg',price:1});
+ var R=(id,n,cat,im)=>recipes.push({id:id,name:n,cat:cat,image:im||'',items:[{type:'ingredient',refId:'far',qty:1,unit:'kg'},{type:'ingredient',refId:'eau',qty:.6,unit:'kg'},{type:'ingredient',refId:'inc',qty:.02,unit:'kg'}],notes:'Pétrissage : 10 min.\\nCuisson : 20 min à 230 °C.',createdAt:now(),updatedAt:now()});
+ R('tra','Tradition','Boulangerie',I[0]);R('cam','Campagne','Boulangerie',I[1]);R('bri','Brioche','Viennoiserie',I[2]);R('cro','Croissant','Viennoiserie');persist();
+ var b=bkNew('Livre du fournil',false);b.sub='Pains et viennoiseries';b.items=['tra','cam','bri','cro'].map(i=>({id:i,m:1}));b.style='nuit';b.show={fam:true,bon:true};b.index={ing:true};bkSave(b);goPage('livre');bkOpen(b.id); }"""
+STY=['edition','ble','nuit','feuillete','gouter','stage','livret','gerbe','cahier','cosmos','carnet','encres']
+import json
+# textes de la page de Tradition, et place de la photo
+PAGE="""async o=>{var b=bkGet(),it=bkGetItem(b,'tra');it.ph=o;bkSave(b);window.BK_HITS=[];var z=bkNorm(bkGet()),e=await bkExtImages(z),r;window.BK_HITS=[];try{r=bkWith(z,()=>bkPdf(z,bkExpand(z,bkSorted(z)),{ret:true,ext:e}));var H=BK_HITS}finally{BK_HITS=null;BK_AUTO={}}var g=r.ranges.find(x=>r.layout[x.e].id==='tra'),d=await pdfjsLib.getDocument({data:r.bytes}).promise,o=[];for(var i=g.from;i<=g.to;i++){var t=await(await d.getPage(i)).getTextContent();o.push(t.items.filter(x=>x.str.trim()).map(x=>[x.str,x.transform[4],841.89-x.transform[5],x.width,Math.hypot(x.transform[0],x.transform[1])]))}return {t:o,ph:H.filter(h=>h.t==='ph'&&h.id==='tra').map(h=>[h.p-g.from,h.x,h.y,h.w,h.h])}}"""
+with sync_playwright() as p:
+  for mob in (False,True):
+    print('=====','téléphone' if mob else 'ordinateur'); br=p.chromium.launch(); ctx=br.new_context(viewport={'width':390,'height':844} if mob else {'width':1366,'height':900},has_touch=mob,is_mobile=mob,accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type in('error','warning') and 'ERR_' not in m.text and 'willReadFrequently' not in m.text and errs.append(m.text)); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1200)
+    pg.evaluate("("+SEED+")(%s)"%json.dumps([im((150,90,40)),im((190,120,50)),im((120,60,30))])); pg.evaluate("poLibs()"); pg.evaluate("bkBuildBytes().then(()=>1)")
+    def setb(js): pg.evaluate("()=>{var b=bkGet();"+js+";bkSave(b)}")
+    def ready(): pg.evaluate("bksLive(true)"); pg.wait_for_timeout(300); pg.wait_for_function("BKS.drawn===BKS.seq&&!BPT.g&&document.querySelectorAll('.bpt').length>2",timeout=30000); pg.wait_for_timeout(700)
+    ph=lambda: pg.evaluate("(bkGetItem(bkGet(),'tra')||{}).ph||null")
+    if not mob:
+        for k in STY:   # le texte ne passe jamais sous la photo
+            setb("b.style='%s';b.show={fam:false,photo:'b'};b.index=null"%k); bad=[]; one=[]
+            for r in ([54,330,200,220],[330,60,210,190],[150,330,300,200],[60,60,480,260],[40,560,240,240]):
+                q=pg.evaluate(PAGE,{'r':dict(zip('xywh',r))}); pn,x,y,w,h=q['ph'][0]; bad+=[(r,t[0][:18]) for t in q['t'][pn] if t[1]+t[3]>x+3 and t[1]<x+w-3 and t[2]>y+4 and t[2]-t[4]*.6<y+h-2]; z=' '.join(t[0] for P in q['t'] for t in P); one.append(len(q['t'])==1 and 'Pétrissage' in z and '230' in z and 'Farine' in z)
+            ok(not bad,'%s : aucun texte sous la photo, 5 places %s'%(k,bad[:3])); ok(all(one),'%s : recette complète sur une page %s'%(k,one))
+            q=pg.evaluate(PAGE,{'t':'p','r':{'x':100,'y':150,'w':300,'h':300}}); ok(len(q['t'])==2 and q['ph'][0][0]==0,'%s : page photo puis recette'%k)
+    # aperçu : gestes
+    setb("b.style='nuit';b.show={fam:false,photo:'b'};b.items.forEach(x=>delete x.ph);b.index=null"); pg.evaluate("bkTab('prev')") if mob else None; ready()
+    cdp=ctx.new_cdp_session(pg) if mob else None
+    def down(x,y): cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]}) if mob else (pg.mouse.move(x,y),pg.mouse.down())
+    def move(x,y): cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y}]}) if mob else pg.mouse.move(x,y); pg.wait_for_timeout(35)
+    def up(): cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}) if mob else pg.mouse.up()
+    S='.bpt[data-id="tra"]'
+    def box(): pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})",S); pg.wait_for_timeout(500); return pg.locator(S).bounding_box()
+    b=box(); X,Y=b['x']+b['width']/2,b['y']+b['height']/2; down(X,Y); up(); pg.wait_for_timeout(150); ok(pg.locator(S+'.on').count()==1 and ph() is None,'toucher la photo : cadre avec les coins, rien ne bouge')
+    ok(pg.locator('.bkt-g,.bkt-add,.h-ph').count()==0,'plus de boutons au-dessus des pages')
+    k=pg.evaluate("595.28/BKS.w"); b=box(); cx,cy=b['x']+b['width'],b['y']+b['height']; down(cx-2,cy-2); [move(cx-i*14,cy-i*10) for i in range(1,9)]; live=pg.evaluate("[document.querySelectorAll('.bpt-g').length,!!BPT.g]"); up(); pg.wait_for_function("!BPT.g",timeout=15000); r=ph()['r']; ok(live==[1,True] and r['w']<570 and abs(r['w']/r['h']-595.28/(b['height']*k))<.15,'coin tiré : plus petite, mêmes proportions %s'%r); ready()
+    b=box(); X,Y=b['x']+b['width']/2,b['y']+b['height']/2; c0=pg.evaluate("s=>{var c=document.querySelector(s).closest('.bka-sh').querySelector('canvas');window.CV0=c;return c.width}",S); down(X,Y); [move(X+i*6,Y+i*9) for i in range(1,13)]; pg.wait_for_function("s=>document.querySelector(s).closest('.bka-sh').querySelector(':scope>canvas')!==CV0",arg=S,timeout=8000); ok(True,'le texte se redessine pendant le geste'); up(); pg.wait_for_function("!BPT.g",timeout=15000); r2=ph()['r']; ok(r2['y']>r['y']+60*k*.8 and abs(r2['w']-r['w'])<1,'photo déplacée %s'%r2); ready()
+    q=box(); ok(abs((q['width'])*k-r2['w'])<6,'aperçu à jour'); pg.evaluate("document.querySelector('#toast .tu').click()"); pg.wait_for_timeout(300); ok(ph()['r']==r,'annuler remet la place d’avant'); ready()
+    # appui long
+    b=box(); X,Y=b['x']+b['width']/2,b['y']+b['height']/2
+    if mob: down(X,Y); pg.wait_for_timeout(700); vis=pg.locator('.bpt-mn').count(); up(); pg.wait_for_timeout(250); ok(vis==1 and pg.locator('.bpt-mn').count()==1,'appui long : les options restent ouvertes'); 
+    else: pg.mouse.click(X,Y,button='right'); pg.wait_for_timeout(250); ok(pg.locator('.bpt-mn').count()==1,'clic droit : options')
+    t=pg.inner_text('.bpt-mn'); ok(all(w in t for w in ('Recadrer','Remettre le fond','Retoucher','Remplacer','Petite','Page entière','Remettre la place du style','Même place','Retirer')),'options complètes'); m=pg.locator('.bpt-mn').bounding_box(); ok(m['x']>=0 and m['y']>=0 and m['x']+m['width']<=(390 if mob else 1366) and m['y']+m['height']<=(844 if mob else 900),'menu dans l’écran')
+    small=pg.evaluate("[...document.querySelectorAll('.bpt-mn button')].filter(b=>b.offsetHeight<36).length"); ok(small==0,'options faciles à toucher')
+    pg.locator('.bpt-mn button').first.click(); pg.wait_for_selector('#bcr-cv'); pg.wait_for_timeout(700); FR="(()=>{var r=document.getElementById('bcr-cv').getBoundingClientRect(),F=bcrFr();return [r.x+F.x,r.y+F.y,F.w,F.h]})()"
+    F=pg.evaluate(FR); down(F[0]+F[2]-2,F[1]+F[3]-2); [move(F[0]+F[2]-i*12,F[1]+F[3]-i*8) for i in range(1,8)]; up(); pg.wait_for_timeout(700); v=pg.evaluate("bcrVal()"); ok(v['c'][2]<.9 and v['c'][3]<.9 and v['c'][0]<.5,'recadrage par le coin %s'%v); F2=pg.evaluate(FR); ok(F2[2]>F[2]*.9 or F2[3]>F[3]*.9,'le cadre se recentre en grand')
+    R1=pg.locator('#bcr-ru').bounding_box(); a=R1['x']+R1['width']/2; b_=R1['y']+25; down(a,b_); [move(a-i*10,b_) for i in range(1,8)]; up(); pg.wait_for_timeout(300); v=pg.evaluate("bcrVal()"); ok(5<v['a']<20 and pg.evaluate("bcrOk(BCR.cur.c)"),'redressée de %s°, le cadre reste dans la photo'%v['a'])
+    pg.click('.bcr-t [aria-label^="Tourner"]'); pg.click('.bcr-t [aria-label^="Retourner"]'); pg.click('.bcr-t [aria-label^="Format"]'); pg.wait_for_timeout(200); pg.click('.bcr-r button:has-text("Carré")'); pg.wait_for_timeout(500); F=pg.evaluate(FR); ok(abs(F[2]/F[3]-1)<.02 and pg.evaluate("bcrOk(BCR.cur.c)"),'tournée, retournée, carrée')
+    pg.click('.bcr-n [data-t="f"]'); pg.wait_for_timeout(300); pg.click('.bcr-f button:has-text("Noir et blanc")'); pg.click('.bcr-n [data-t="a"]'); pg.wait_for_timeout(200); pg.focus('#bcr-ru'); [pg.keyboard.press('ArrowRight') for _ in range(4)]; v=pg.evaluate("bcrVal()"); ok(v['f']=='nb' and v['l']==20 and v['q'] and v['fl'],'filtre et lumière %s'%v); pg.click('.bcr-h .btn-gold'); pg.wait_for_timeout(300); e=ph(); ok(e['e']['f']=='nb' and abs(e['r']['w']/e['r']['h']-1)<.02,'enregistré ; la place prend la forme du cadre %s'%e['r']); ready()
+    g=pg.evaluate("async()=>{var b=bkNorm(bkGet());await bkExtImages(b);var u=BKD_IM[bkR('tra').image].s,i=await bkvImg(u),c=bkvCv(60,60),x=c.getContext('2d');x.drawImage(i,0,0,60,60);var a=x.getImageData(0,0,60,60).data,m=0;for(var k=0;k<a.length;k+=4)m=Math.max(m,Math.abs(a[k]-a[k+1]),Math.abs(a[k+1]-a[k+2]));return [i.naturalWidth/i.naturalHeight,m,recipes.find(r=>r.id==='tra').image.length]}"); ok(abs(g[0]-1)<.02 and g[1]<16,'photo du livre carrée et grise %s'%g)
+    pg.evaluate("bcrOpen('tra')"); pg.wait_for_selector('#bcr-cv'); pg.wait_for_timeout(500); ok(pg.evaluate("bcrVal().f==='nb'&&bcrVal().a!=0"),'réouverture : réglages gardés'); pg.click('.bcr-z'); pg.wait_for_timeout(200); ok(pg.evaluate("JSON.stringify(bcrVal())")=='{}','réinitialiser'); pg.click('.bcr-h .btn-ghost'); pg.wait_for_timeout(300); ok(pg.locator('#m-gf.show').count()==1,'fermer : demande avant de perdre'); pg.locator('#m-gf button',has_text='Quitter').click(); pg.wait_for_timeout(200)
+    # traits de détourage : même endroit de la photo, avant et après recadrage
+    q=pg.evaluate("(()=>{var e=bkGetItem(bkGet(),'tra').ph.e,T=[['e',40,300,400,500,620],['x',0,120,80]],a=bcrTr(T,e,700,520),b=bcrTr(a,e,700,520,1);return Math.max.apply(null,b.map((t,i)=>Math.max.apply(null,t.slice(1).map((v,j)=>Math.abs(v-T[i][j+1])))))})()"); ok(q<1.5,'traits de détourage suivis au recadrage (écart %.2f)'%q)
+    # fond, retouche d'un toucher
+    setb("b.items.forEach(x=>delete x.ph)"); pg.evaluate("bktOpen('tra')"); pg.wait_for_selector('#bkt-cv'); pg.wait_for_timeout(600); al="((x,y)=>{var c=BKT.cur.M,d=c.getContext('2d').getImageData(Math.round(x*c.width),Math.round(y*c.height),1,1).data;return d[3]})"; pg.evaluate("(()=>{var x=BKT.cur.m0.m.getContext('2d'),c=BKT.cur.m0.m;x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(c.width*.85,c.height*.15,c.width*.06,c.height*.08);bktRe();bktDraw()})()"); a0=pg.evaluate(al+"(.88,.19)"); q=pg.evaluate("(()=>{var r=document.getElementById('bkt-cv').getBoundingClientRect(),v=BKT.cur.v,P=BKT.cur.P;return [r.x+v.x+.88*P.width*v.s,r.y+v.y+.19*P.height*v.s,r.x+v.x+.5*P.width*v.s,r.y+v.y+.5*P.height*v.s]})()"); down(q[0],q[1]); up(); pg.wait_for_timeout(250); ok(a0>200 and pg.evaluate(al+"(.88,.19)")<20 and pg.evaluate(al+"(.5,.5)")>200 and pg.evaluate("BKT.cur.T[0][0]")=='x','morceau touché : enlevé d’un coup, produit intact'); pg.evaluate("bktUndo()"); ok(pg.evaluate(al+"(.88,.19)")>200,'annuler le morceau'); pg.evaluate("BKT.cur.was=JSON.stringify([BKT.cur.T,BKT.cur.no]);bktClose()")
+    pg.evaluate("bptCut('tra',false)"); ok(ph()['m']['no']==1,'remettre le fond'); pg.evaluate("bptCut('tra',true)"); pg.wait_for_timeout(1500); ok(ph() is None,'enlever le fond')
+    # tailles, partout, retirer
+    pg.evaluate("bptSize('tra','p')"); ready(); ok(pg.evaluate("(()=>{var g=BKS.ranges.find(x=>BKS.lay[x.e].id==='tra');return g.to-g.from})()")==1,'page entière : photo puis recette'); setb("bkGetItem(b,'tra').ph={r:{x:60,y:80,w:200,h:150}}"); pg.evaluate("bptAll('tra')"); ok(pg.evaluate("bkGet().items.filter(x=>x.ph&&x.ph.r&&x.ph.r.w===200).length")==3,'même place pour toutes'); pg.evaluate("bptHide('tra')"); ready(); ok(pg.locator(S).count()==0 and pg.locator('.bpt-add',has_text='Remettre').count()==1,'retirée du livre : cadre « Remettre la photo »'); pg.locator('.bpt-add',has_text='Remettre').click(); ready(); ok(pg.locator(S).count()==1,'photo remise')
+    # couverture
+    for k in (['nuit'] if mob else STY):
+        setb("b.style='%s';b.cover={};b.items.forEach(x=>delete x.ph)"%k); ready(); S='.bpt.cv'; b=box(); X,Y=b['x']+b['width']/2,(b['y']+b['height']*.25 if k=='gouter' else min(b['y']+b['height']/2,520)); down(X,Y); up(); pg.wait_for_timeout(120); down(X,Y); [move(X+i*8,Y+i*3) for i in range(1,8)]; up(); pg.wait_for_function("!BPT.g",timeout=20000); z=pg.evaluate("(bkGet().cover||{}).z"); ok(z and z['x']>.05,'%s : photo de couverture déplacée %s'%(k,z))
+    pg.evaluate("s=>{var n=document.querySelector(s);n.querySelector('.m').click()}",S); pg.wait_for_timeout(200); t=pg.inner_text('.bpt-mn'); ok('Titre' in t and 'Recentrer' in t,'options de la couverture'); pg.locator('.bpt-mn .sg button').last.click(); ok(pg.evaluate("bkGet().cover.tp")=='b','titre en bas')
+    # clavier et Word
+    S='.bpt[data-id="cam"]'; setb("b.style='edition';bkGetItem(b,'cam').ph={r:{x:300,y:200,w:200,h:150}}"); ready(); box()
+    if not mob: pg.focus(S); [pg.keyboard.press('ArrowLeft') for _ in range(3)]; pg.wait_for_timeout(900); pg.wait_for_function("!BPT.g",timeout=15000); ok(pg.evaluate("bkGetItem(bkGet(),'cam').ph.r.x")==276,'clavier : flèches'); ready()
+    d=pg.evaluate("async()=>{var u=await bkwBook(bkNorm(bkGet())),s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}"); zf=zipfile.ZipFile(io.BytesIO(base64.b64decode(d))); d=zf.read('word/document.xml').decode(); xml.dom.minidom.parseString(d); t=' '.join(re.findall(r'<w:t[^>]*>([^<]*)',d)); ok('CAMPAGNE' in t and '230' in t,'Word : recette à photo libre, vrais textes')
+    setb("b.frozen=true"); ready() if False else (pg.evaluate("bksLive(true)"),pg.wait_for_timeout(2500)); ok(pg.locator('.bpt').count()==0,'édition figée : photos non modifiables')
+    ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sans débord'); ok(not errs,'aucune erreur JS '+str(errs[:3])); br.close()
+print('%d PASS %d FAIL'%tuple(R)); sys.exit(1 if R[1] else 0)

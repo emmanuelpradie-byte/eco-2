@@ -4,9 +4,15 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30a',date:'30 décembre 2026',items:[
+    ['image','Déplace tes photos au doigt','Dans l’aperçu du livre, fais glisser la photo d’une recette : le texte se range autour en direct. Tire un coin pour changer sa taille. Pour une grande photo, touche-la d’abord.'],
+    ['menu','Reste appuyé pour les options','Un appui long sur une photo (clic droit sur ordinateur) : recadrer, enlever le fond, remplacer, page entière, ou même place pour toutes les recettes.'],
+    ['edit','Recadrer et régler tes photos','Cadre à tirer par les coins, rotation, miroir, règle pour redresser, formats, lumière, couleurs et filtres. La photo de ta recette reste intacte.'],
+    ['sparkle','Fond enlevé d’un geste','« Enlever le fond » garde seulement le produit. S’il reste un morceau, ouvre « Retoucher le détourage » et touche-le : il disparaît.']
+  ]},
   {id:'2026-12-29h',date:'29 décembre 2026',items:[
     ['book','Des fiches mieux remplies','Dans tes livres, le texte d’une recette courte s’agrandit pour occuper la page. Les notes sur les allergènes à compléter ne s’impriment plus : elles restent dans le contrôle avant le PDF.'],
-    ['edit','Corriger le détourage au doigt','Dans l’aperçu, touche « Détourer » au-dessus de la page : efface ce qui est en trop, remets ce qui manque ou entoure le produit. Ça marche dans tous les styles.'],
+    ['edit','Corriger le détourage au doigt','Dans l’aperçu, reste appuyé sur la photo puis touche « Retoucher le détourage » : efface ce qui est en trop, remets ce qui manque ou entoure le produit. Ça marche dans tous les styles.'],
     ['image','Une couverture à ton goût','Étape Couverture, « Placer le titre et la photo » : choisis la place du titre, agrandis la photo et fais-la glisser.'],
     ['grid','Déplacer les pages dans l’aperçu','Sous chaque page : monter, descendre, ou glisser la poignée. Touche « Page 5 » pour l’envoyer à un autre numéro ou dans une autre catégorie.'],
     ['file','Le bon suit le livre','Si le livre change, l’appli te dit que ton bon n’est plus à jour et le met à jour en un geste. Ce que tu as ajouté toi-même au bon reste.'],

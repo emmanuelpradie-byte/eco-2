@@ -8,7 +8,7 @@ function bkcK(b){ var c=b.cover||{}, D=bksDef(b); return !D.tbl?'':c.img&&c.full
 function bkcTps(b){ var k=bkcK(b); return k==='plein'?'hmb':BKC_TP[k]||''; }
 function bkvTp(b){ var k=bkcK(b), t=(b.cover||{}).tp, L=bkcTps(b); return t&&L.indexOf(t)>=0?t:k==='plein'?'b':BKC_DF[k]||'h'; }
 (function(){
-  var _c=bksCover; bksCover=function(doc,F,b){ var z=(b.cover||{}).z; BKC.arm=z||{s:1,x:0,y:0,nul:1}; try{ return _c.apply(this,arguments); } finally{ BKC.arm=BKC.z=null; } };
+  var _c=bksCover; bksCover=function(doc,F,b){ var z=(b.cover||{}).z; BKC.arm=z||{s:1,x:0,y:0,nul:1}; var hs=window.BK_HITS, n0=hs?hs.length:0; try{ var r=_c.apply(this,arguments); if(hs&&BK_ST&&bkcOk(b)){ var vf=BK_ST.vif&&!/^(plein|seul)$/.test(bkcK(b)), f=vf?{x:0,y:0,w:595.28,h:841.89}:BKC.arm?null:BKC.fr; if(f) hs.splice(n0,0,{p:doc.getNumberOfPages(),t:'cph',x:Math.max(0,f.x),y:Math.max(0,f.y),w:Math.min(595.28,f.w),h:Math.min(841.89,f.h),v:''}); } return r; } finally{ BKC.arm=BKC.z=null; } };
   // première image de la couverture : c'est la photo réglable
   var _i=bksImg; bksImg=function(doc,src,x,y,w,h,ent){
     var Z=BKC.arm; if(!Z) return _i.apply(this,arguments); BKC.arm=null; BKC.fr={x:x,y:y,w:w,h:h}; if(Z.nul) return _i.apply(this,arguments);
@@ -20,7 +20,7 @@ function bkvTp(b){ var k=bkcK(b), t=(b.cover||{}).tp, L=bkcTps(b); return t&&L.i
   var _k=soinKey; soinKey=function(b){ var c=b.cover||{}; return _k(b)+'|'+(c.tp||'')+JSON.stringify(c.z||''); };
   var _h=bkCovHTML; bkCovHTML=function(b){ var h=_h.apply(this,arguments); if(!bkcOk(b)) return h; return h.replace('<div class="re-lb">Logo</div>','<button type="button" class="btn btn-ghost btn-sm bkt-b" onclick="bkcOpen()">'+ic('edit')+' Placer le titre et la photo</button><div class="re-lb">Logo</div>'); };
   // autre photo : on repart d'un cadrage neuf
-  var _s=bkCovSet; bkCovSet=function(k,v){ if(k==='auto'||k==='img'){ var b=bkGet(); if(b.cover&&(b.cover.z||k==='img'&&b.cover.m)){ delete b.cover.z; if(k==='img') delete b.cover.m; bkSave(b); } } return _s.apply(this,arguments); };
+  var _s=bkCovSet; bkCovSet=function(k,v){ if(k==='auto'||k==='img'){ var b=bkGet(); if(b.cover&&(b.cover.z||k==='img'&&b.cover.m)){ delete b.cover.z; if(k==='img'){ delete b.cover.m; delete b.cover.e; } bkSave(b); } } return _s.apply(this,arguments); };
 })();
 // une photo sur la couverture, dans un style qui la place
 function bkcOk(b){ var c=b.cover||{}, k=bkcK(b); return !!k&&(!!c.img||c.auto!=='non'&&bkdBook(b).length>0&&(!!c.auto||bksPhoto(b)!=='n'||!bksDef(b).vif)); }

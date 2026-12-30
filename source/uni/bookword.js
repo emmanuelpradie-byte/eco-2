@@ -19,9 +19,9 @@ function bkwCap(b){
   }
   var wr={}; function wrap(n,f){ wr[n]=window[n]; window[n]=f(window[n]); }
   return bkExtImages(z).then(function(ext){
-    var ph={}, r1, _pp=bkdPhotoPage; bkdPhotoPage=function(doc){ var r=_pp.apply(this,arguments); ph[doc.getNumberOfPages()]=1; return r; }; try{ r1=run(ext); } finally{ bkdPhotoPage=_pp; }
-    kind={}; r1.ranges.forEach(function(g){ var e=r1.layout[g.e]; for(var p=g.from;p<=g.to;p++) kind[p]=ph[p]||/^(cover|fam|chap|anx|ext|blank)$/.test(e.k)?'d':'f'; });
-    o={b:z,tx:{},tab:{},tit:{},aft:{},idx:{},toc:{},lab:{},plain:{},lay:r1.layout,ranges:r1.ranges,kind:kind,st:BK_ST,n:r1.ranges.length?r1.ranges[r1.ranges.length-1].to:1};
+    var ph={}, r1, _pp=bkdPhotoPage; BKW.frp={}; bkdPhotoPage=function(doc){ var r=_pp.apply(this,arguments); ph[doc.getNumberOfPages()]=1; return r; }; try{ r1=run(ext); } finally{ bkdPhotoPage=_pp; } var frp=BKW.frp; BKW.frp=null;   // photo posée librement : page dessinée, textes posés au même endroit
+    kind={}; r1.ranges.forEach(function(g){ var e=r1.layout[g.e]; for(var p=g.from;p<=g.to;p++) kind[p]=ph[p]||frp[p]||/^(cover|fam|chap|anx|ext|blank)$/.test(e.k)?'d':'f'; });
+    o={b:z,frp:frp,tx:{},tab:{},tit:{},aft:{},idx:{},toc:{},lab:{},plain:{},lay:r1.layout,ranges:r1.ranges,kind:kind,st:BK_ST,n:r1.ranges.length?r1.ranges[r1.ranges.length-1].to:1};
     function pg(d){ return d.getCurrentPageInfo().pageNumber; }
     var S={jsPDF:J,bkdChrome:bkdChrome,bkdPgT:bkdPgT,bkdTab:bkdTab,bkdAfter:bkdAfter,bk2DrawIndex:bk2DrawIndex,bkdToc:bkdToc};
     bkdChrome=function(d,F,L,R,l,n){ ch++; try{ o.st=BK_ST; if(!o.end) o.lab[pg(d)]=l||''; o.F=F; o.LR=[L,R]; return S.bkdChrome.apply(this,arguments); } finally{ ch--; } };
@@ -31,7 +31,7 @@ function bkwCap(b){
     bk2DrawIndex=function(X,data,first){ o.idx[first]=data; return S.bk2DrawIndex.apply(this,arguments); };
     bkdToc=function(X,L){ o.toc[pg(X.doc)]=L; return S.bkdToc.apply(this,arguments); };
     window.jspdf.jsPDF=function(a){ return patch(new J(a)); }; BKW.on=true; BKW.fi=[];
-    try{ o.pdf=run(ext).bytes; o.fi=BKW.fi; } finally{ BKW.on=false; BKW.fi=[]; window.jspdf.jsPDF=J; bkdChrome=S.bkdChrome; bkdPgT=S.bkdPgT; bkdTab=S.bkdTab; bkdAfter=S.bkdAfter; bk2DrawIndex=S.bk2DrawIndex; bkdToc=S.bkdToc; }
+    try{ o.pdf=run(ext).bytes; o.fi=BKW.fi; Object.keys(frp).forEach(function(p){ var r=frp[p]; if(r.w&&o.tx[p]) o.tx[p]=o.tx[p].filter(function(t){ var x=t.a?t.x-t.fs/3:t.al==='center'?t.x:t.x+Math.min(9,t.l/2), y=t.a?t.y-t.l/2:t.y-t.fs*.3; return !(x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h); }); }); } finally{ BKW.on=false; BKW.fi=[]; window.jspdf.jsPDF=J; bkdChrome=S.bkdChrome; bkdPgT=S.bkdPgT; bkdTab=S.bkdTab; bkdAfter=S.bkdAfter; bk2DrawIndex=S.bk2DrawIndex; bkdToc=S.bkdToc; }
     return o;
   });
 }
@@ -93,7 +93,7 @@ function bkwDocx(o,bg){
     if(fi.side&&M==='nuit') x=x.replace('<w:jc w:val="center"/>','');
     if(fi.yieldT) x+=par(run(S.up&&T==='axe'?fi.yieldT.toUpperCase():fi.yieldT,{fs:(S.up&&T==='axe'?7.4:10)*(S.up&&T==='axe'?1:1),c:T==='duo'||T==='panneau'?fi.G:INK,w:S.up&&T==='axe'?'bold':T==='duo'?'italic':'normal'}),{lh:15,al:fi.TC?'center':''});
     var used=fi.ts*(S.hand?1.2:1.14)*fi.TL.length+(M==='gouter'||M==='nuit'?16:0)+(S.hand?18:S.vif?7:0)+(fi.yieldT?15:0), top=fi.ty-fi.ts*.93; x+=gap(fi.y-top-used+(T==='lignes'?18:T==='axe'?12:T==='grille'?20:T==='panneau'?12:T==='duo'?(S.vif?20:14):10));   // la place de la photo reste vide
-    function see(r){ var g=r.sub&&r.id&&o.ranges.find(function(q){ var e=o.lay[q.e]; return e.k==='rec'&&e.id===r.id; }); if(!g||o.b.subRefs===false) return ''; var pp=o.kind[g.from]==='d'?g.from+1:g.from; return run('   voir p. ',{fs:7.6*Z,c:fi.G,w:'italic'})+field('PAGEREF page'+pp+' \\h',String(pp),{fs:7.6*Z,c:fi.G,w:'italic'}); }
+    function see(r){ var g=r.sub&&r.id&&o.ranges.find(function(q){ var e=o.lay[q.e]; return e.k==='rec'&&e.id===r.id; }); if(!g||o.b.subRefs===false) return ''; var pp=o.kind[g.from]==='d'&&!o.frp[g.from]?g.from+1:g.from; return run('   voir p. ',{fs:7.6*Z,c:fi.G,w:'italic'})+field('PAGEREF page'+pp+' \\h',String(pp),{fs:7.6*Z,c:fi.G,w:'italic'}); }
     function lines(s){ return s.main; }
     function axe(l,r,full){ var gp=9*Z, ax=r-fi.KW, rows=[], cols=[ax-l].concat(K.map(function(k){ return k.w; })), h; function add(a,cs,sec){ rows.push({h:Hh,c:[{x:par(a,{lh:Hh,al:'right'}),m:[0,gp],b:{right:sec?null:[.8,P.ink]}}].concat(cs.map(function(c,i){ return {x:par(c,{lh:Hh}),m:[i?0:gp,0]}; }))}); }
       if(K.length>1) rows.push({h:10*Z,hd:1,c:[{x:par('',{lh:10*Z})}].concat(K.map(function(k,i){ return {x:par(run(k.h,G),{lh:10*Z}),m:[i?0:gp,0]}; }))});
