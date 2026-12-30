@@ -62,8 +62,8 @@ with sync_playwright() as p:
         pg.fill('#bkl-q',''); pg.wait_for_timeout(200)
         pg.evaluate("bkOpen(bkAll().find(b=>b.title==='Stage Tours').id)"); pg.wait_for_timeout(600)
         pg.evaluate("bksStep('fin')"); pg.wait_for_timeout(150)
-        ok(pg.locator('#bk-side .exp-ed').count()==1,'livre ouvert : « Télécharger (PDF, Word, Excel) » dans Exporter')
-        f,n=pick(pg,'#bk-side .exp-ed','docx','bk_ed.docx'); ok('Stage Tours' in '\n'.join(x.text for x in docx.Document(f).paragraphs),'livre ouvert → Word')
+        ok(pg.locator('#bk-side .exp-ed').count()==0 and pg.locator('#bk-wrap .re-save:visible').count()==1,'livre ouvert : un seul bouton pour télécharger, « Créer le livre »')
+        f,n=pick(pg,'#bk-wrap .re-save','docx','bk_ed.docx'); ok('Stage Tours' in '\n'.join(x.text for x in docx.Document(f).paragraphs),'livre ouvert → Word')
         if mob:
             pg.evaluate("bkClose(); goPage('bons')"); pg.wait_for_timeout(300); pg.locator('#bons-list .bc-btns button[aria-label="Télécharger"]').first.click(); pg.wait_for_timeout(300)
             pg.screenshot(path=OUT+'dlx_pick_390.png'); pg.evaluate("closeMod('m-expick')")

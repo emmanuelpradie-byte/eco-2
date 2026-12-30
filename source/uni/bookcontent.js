@@ -96,7 +96,7 @@ bksCntHTML=function(b){
       ck('cmd',opt('cmd'),'Page « Commande »','Au début : ce qu’il faut produire, recette par recette')+
       (opt('cmd')?'<label class="bka-f"><span class="re-lb">Informations de commande</span><textarea class="fi" id="bka-order" rows="2" placeholder="Client, livraison, remarques…" oninput="bksOrder(this.value)">'+esc(b.order||'')+'</textarea></label>':'')+
       ck('bon',opt('bon'),'Bon d’économat','À la fin : tous les ingrédients additionnés')+
-    '<h4 class="bka-h">Textes et quantités</h4><p class="bka-hint">Touche un titre, une quantité ou un procédé dans l’aperçu pour le changer. Seul ce livre est modifié.</p><button type="button" class="btn btn-ghost btn-sm" onclick="bksReset()"'+(b.items.some(function(x){ return x.ov; })?'':' disabled')+'>'+ic('undo')+' Reprendre les recettes d’origine</button>';
+    '<h4 class="bka-h">Textes et quantités</h4><p class="bka-hint">Dans l’aperçu, touche une recette pour l’ouvrir, puis reste appuyé sur un texte pour le changer. Seul ce livre est modifié.</p><button type="button" class="btn btn-ghost btn-sm" onclick="bksReset()"'+(b.items.some(function(x){ return x.ov; })?'':' disabled')+'>'+ic('undo')+' Reprendre les recettes d’origine</button>';
 };
 bksSet=function(k,v){
   if(bk2Frozen()) return bksRe0(); var b=bkGet(); if(!b.id) return; b.show=Object.assign({},b.show||{});
@@ -126,27 +126,14 @@ function bksTools(x,p,e){
     var it=BKS.fm!=='duo'&&e&&e.k==='rec'&&g?bkItem(b,e.id):null, pc=it&&(it.pcs||[])[0], J=it&&"'"+escJS(it.id)+"'";
     t.innerHTML=it?'<span>À réaliser</span><input type="text" inputmode="decimal" value="'+(pc&&pc.n?String(pc.n).replace('.',','):'')+'" placeholder="pièces" aria-label="Nombre de pièces" onchange="bksTlSet('+J+',\'n\',this.value)">×<input type="text" inputmode="decimal" value="'+(pc&&pc.w?String(pc.w).replace('.',','):'')+'" placeholder="poids" aria-label="Poids d’une pièce en grammes" onchange="bksTlSet('+J+',\'w\',this.value)">g'+((it.pcs||[]).length>1?' <em>+ '+(it.pcs.length-1)+' format'+(it.pcs.length>2?'s':'')+'</em>':'')+(bksPcsKg(it)>0?'<b>'+fQtyNice(bksPcsKg(it))+'</b>':''):'';
   }
-  if(h.querySelector('input')) return; var LB={name:'Changer le titre',qty:'Changer la quantité',proc:'Changer le procédé',bt:'Changer le titre du livre',bs:'Changer le sous-titre'};
-  h.innerHTML=(BKS.hits||[]).map(function(z,i){ return z.p!==p?'':'<button type="button" class="h-'+z.t+'" style="left:'+(z.x/5.9528).toFixed(2)+'%;top:'+(z.y/8.4189).toFixed(2)+'%;width:'+(z.w/5.9528).toFixed(2)+'%;height:'+(z.h/8.4189).toFixed(2)+'%" title="'+LB[z.t]+'" aria-label="'+LB[z.t]+(z.t==='qty'||z.t==='name'?' : '+esc(z.v):'')+'" onclick="bksEditAt('+i+',this)"></button>'; }).join('');
+  h.innerHTML='';   // les textes et les photos se modifient dans la fenêtre de la recette (bookpage.js)
 }
 function bksTlSet(id,k,v){ var b=bkGet(), it=bkItem(b,id); if(!it) return; var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'))||0; bksPcPut(id,function(l){ if(!l.length) l.push({n:0,w:0}); l[0]=Object.assign({},l[0]); l[0][k]=n>0?n:0; if(!l[0].n&&!l[0].w) l.shift(); }); }
-function bksEditAt(i,el){
-  var z=BKS.hits[i], b=bkGet(); if(!z||bk2Frozen()) return;
-  if(z.t==='proc'){ bkEdit(z.id); setTimeout(function(){ var n=document.querySelector('#m-bkedit .rte-ed,#m-bkedit [contenteditable]'); if(n){ n.scrollIntoView({block:'center'}); n.focus(); } },150); return; }
-  var inp=document.createElement('input'), done=false; inp.type='text'; inp.value=z.v; inp.className='h-in h-'+z.t; inp.setAttribute('aria-label',el.getAttribute('aria-label')); ['left','top','width','height'].forEach(function(k){ inp.style[k]=el.style[k]; }); inp.style.fontSize=Math.max(11,(z.t==='name'?21:z.t==='bt'?28:z.t==='bs'?12:9)*BKS.w/595)+'px';
-  function end(ok){ if(done) return; done=true; var v=inp.value.trim(); inp.remove(); if(ok&&v!==String(z.v).trim()) bksEditSave(z,v); }
-  inp.onblur=function(){ end(true); }; inp.onkeydown=function(e){ e.stopPropagation(); if(e.key==='Enter') end(true); else if(e.key==='Escape') end(false); }; el.parentNode.appendChild(inp); inp.focus(); inp.select();
-}
 function bksEditSave(z,v){
   var b=bkGet(), it;
   if(z.t==='bt'||z.t==='bs'){ bkField(z.t==='bt'?'title':'sub',v); var f=document.getElementById(z.t==='bt'?'bk-title':'bk-sub'); if(f) f.value=v; return; }
   it=bkItem(b,z.id); if(!it) return; var r=bkR(z.id);
   if(z.t==='name'){ var ov=Object.assign({},it.ov||{}); if(v&&v!==r.name) ov.name=v; else delete ov.name; if(Object.keys(ov).length) it.ov=ov; else delete it.ov; bkSave(b); renderLivre(true); return; }
-  var m=/^([\d\s.,]+)\s*([a-zA-Zéè]*)/.exec(v), n=m?parseFloat(m[1].replace(/\s/g,'').replace(',','.')):NaN, qs=/^q\.?\s*s/i.test(v), u=(m&&m[2]||'').toLowerCase(); if(!qs&&!(n>=0)){ toast('Écris une quantité, par exemple 850 g ou 1,2 kg','err'); bksLive(true); return; }
-  var L=bkiItems(z.id), x=L[z.i], M=Number(it.m)>0?Number(it.m):1; if(!x) return; if(qs) n=0;
-  if(x.type==='ingredient'){ var k={g:'g',gr:'g',kg:'kg',ml:'ml',cl:'cl',l:'L'}[u]; if(k) x.unit=k; else if(!u&&/^(g|kg)$/.test(x.unit)){ var ou=/\bkg\b/.test(z.v)?'kg':'g'; x.unit=ou; } x.qty=Math.round(n/M*1e6)/1e6; }
-  else { var w=bkWith(b,function(){ return recWeight(x.refId); }), kg=u==='kg'||(!u&&/\bkg\b/.test(z.v))?n:n/1000; x.qty=w>0?Math.round(kg/w/M*1e6)/1e6:n; }
-  bkiPut(z.id,L); renderLivre(true);
 }
 
 // ══ MES STYLES ═════════════════════════════════════════════════════════

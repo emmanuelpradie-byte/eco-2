@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.evaluate("closeMod('m-rec')")
     # ── 3. bon généré depuis le livre ──
     pg.evaluate("bkNew('Production samedi',true); bkAdd([{id:'bri',m:3},{id:'cro',m:2},{id:'pal',m:1}]); goPage('livre'); bkOpen(BK.cur)"); pg.wait_for_timeout(250)
-    ok(pg.locator('#bk-side button:has-text("Générer le bon")').count()==1 or pg.evaluate("!!document.querySelector('#bk-side')")==False,'bouton « Générer le bon d’économat »')
+    ok('Ajouter ce bon dans mes bons' in pg.evaluate("document.getElementById('p-livre').textContent"),'bouton « Ajouter ce bon dans mes bons »')
     n0=pg.evaluate("orders.length")
     pg.evaluate("bkMakeBon()"); pg.wait_for_timeout(300)
     ok(pg.evaluate("orders.length")==n0+1 and pg.evaluate("CUR")=='edit','vrai bon créé dans BONS et ouvert')

@@ -163,7 +163,7 @@ function renderLivre(keep){
       '<button class="re-x" onclick="bkClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
       '<div class="re-tabs" role="tablist"><button type="button" role="tab" id="bk-t-items" aria-selected="'+(BK.tab==='items')+'" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button type="button" role="tab" id="bk-t-prev" aria-selected="'+(BK.tab==='prev')+'" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
       '<div class="re-top-r">'+
-        '<button class="btn btn-gold btn-full re-save" onclick="bookBuild()">'+ic('download')+' Créer le livre</button>'+
+        '<button class="btn btn-gold btn-full re-save" onclick="bkGet().items.length?exPick(\'livre\',BK.cur):bookBuild()">'+ic('download')+' Créer le livre</button>'+
       '</div></div>'+
     '<div class="re-body'+(fold.l?' l-off':'')+(fold.r?' r-off':'')+'" id="bkx-body">'+
       '<aside class="re-side re-l" id="bk-l">'+
@@ -342,9 +342,7 @@ function bkSide(){
       (subs>0?'<div class="be-rr"><span class="be-rn">'+ic('sub')+'Sous-recettes ajoutées <small>sur leurs propres pages</small></span><b>'+subs+'</b></div>':'')+
       '<div class="be-rr tt"><span>Total</span><b>'+(b.items.length+Math.max(0,subs))+' fiche'+((b.items.length+subs)>1?'s':'')+'</b></div>'
       :'<div class="re-hint">Aucune recette pour l’instant.</div>')+'</div></details>'+
-    '<details class="re-sec" open><summary>Exporter '+ic('chev-down')+'</summary><div class="be-acts">'+
-      (b.items.length?'<button class="re-add pri" onclick="bkMakeBon()"><span>Générer le bon d’économat</span>'+ic('bon')+'</button>':'')+
-      '<button class="re-add" onclick="bkOrgOpen()"><span>Organiser les pages</span>'+ic('grid')+'</button>'+
+    '<details class="re-sec" open><summary>Ce livre '+ic('chev-down')+'</summary><div class="be-acts">'+
       (b.items.length?'<button class="re-add" onclick="bkShare()"><span>Partager le livre</span>'+ic('users')+'</button>':'')+
       (b.items.length?'<button class="re-add" onclick="bkClear()"><span>Vider le livre</span>'+ic('trash')+'</button>':'')+
     '</div></details>';
@@ -616,7 +614,7 @@ function bkLayout(b,items){
 function bkPdf(b,items,opt){
   opt=opt||{};
   // BK_AUTO est déjà rempli par bkExpand (catégorie « Sous-recettes »)
-  var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'pt',format:'a4'}), F=bonPdfFonts(doc); if(BK_ST&&BK_ST.tbl) F=bkdBody(doc,F);
+  var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'pt',format:'a4'}), F=bonPdfFonts(doc); if(BK_ST&&(BK_ST.tbl||BK_ST.body)) F=bkdBody(doc,F);
   var PW=595.28, PH=841.89, BAND=539, SIDE=!BK_ST||BK_ST.band==='side', L=42, R=SIDE?505:553, BOTTOM=786, P=bonPal(), INK=P.ink, BEIGE=P.beige, GREY=[110,110,110], GREEN=P.acc||[30,150,85];
   function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
   function chrome(label,num){

@@ -47,12 +47,12 @@ function bkCovPrev(b,n){
   return '<div class="bkv-p bkv-cover" style="--cc:'+col+'">'+(c.logo?'<img class="bkv-logo" src="'+c.logo+'" alt="">':'')+(c.img?'<img class="bkv-img" src="'+c.img+'" alt="">':'')+
     '<div class="bkv-rule"></div><h1>'+esc(b.title||'Livre de recettes')+'</h1>'+(b.sub?'<p>'+esc(b.sub)+'</p>':'')+'<div class="bkv-rule"></div>'+(shop?'<b class="bkv-shop">'+esc(shop)+'</b>':'')+'<small>'+n+' fiche'+(n>1?'s':'')+'</small></div>';
 }
-var BK_FMS=[['full','Complètes','Ingrédients, prix et coûts'],['atelier','Atelier','Sans prix ni coûts, pour les stagiaires'],['duo','2 par feuille','A4 à l’italienne, texte plus petit']];
+var BK_FMS=[['full','Une par page','La fiche entière, à la taille de la page'],['duo','2 par feuille','A4 à l’italienne, texte plus petit']];
 function bkFmHTML(b){
   var f=bkFm(b);
-  return '<div class="bkf-opts">'+BK_FMS.map(function(x){ return '<button type="button" class="bkf-o'+(f===x[0]?' on':'')+'" aria-pressed="'+(f===x[0])+'" onclick="bkFmSet(\''+x[0]+'\')"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; }).join('')+'</div>';
+  return '<div class="bkf-opts">'+BK_FMS.map(function(x){ return '<button type="button" class="bkf-o'+((f==='atelier'?'full':f)===x[0]?' on':'')+'" aria-pressed="'+((f==='atelier'?'full':f)===x[0])+'" onclick="bkFmSet(\''+x[0]+'\')"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; }).join('')+'</div>';
 }
-function bkFmSet(v){ var b=bkGet(); if(!b.id) return; if(v==='full') delete b.fiche; else b.fiche=v; bkSave(b); var e=document.getElementById('bk-fm'); if(e) e.innerHTML=bkFmHTML(b); if(BK.tab==='prev') bkPrev(); }
+function bkFmSet(v){ var b=bkGet(); if(!b.id) return; if(b.fiche==='atelier') b.show=Object.assign({},b.show||{},{cost:false}); if(v==='full') delete b.fiche; else b.fiche=v; bkSave(b); var e=document.getElementById('bk-fm'); if(e) e.innerHTML=bkFmHTML(b); if(BK.tab==='prev') bkPrev(); }
 
 // ── deux fiches par feuille ──
 // feuilles : chaque page seule, sauf les pages de fiches qui se suivent, mises par deux

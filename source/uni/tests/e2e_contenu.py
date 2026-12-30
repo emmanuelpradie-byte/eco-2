@@ -14,11 +14,6 @@ def otxt(pg,f):
     import base64,zipfile,io,re
     z=zipfile.ZipFile(io.BytesIO(base64.b64decode(pg.evaluate(XT,f)))); return re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',' '.join(z.read(n).decode('utf8','ignore') for n in z.namelist() if n.endswith('.xml')))).replace('\u202f',' ').replace('\xa0',' ')
 def T(pg): return [x.replace('\u202f',' ').replace('\xa0',' ') for x in pg.evaluate(TXT)]
-def zone(pg,t,k=0):
-    pg.wait_for_timeout(1400); dl(pg)
-    n=pg.evaluate("([t,k])=>{var a=BKS.hits.map((z,i)=>[z,i]).filter(x=>x[0].t===t);var z=a[k];if(!z)return -1;var e=document.querySelectorAll('#bka-pg .bka-1')[z[0].p-1];e.scrollIntoView({block:'start'});return z[1]}",[t,k]); pg.wait_for_timeout(1500)
-    e=pg.locator('#bka-pg .bka-hs button[onclick="bksEditAt(%d,this)"]'%n); e.click(); pg.wait_for_timeout(250); return e
-def put(pg,t,v,k=0): zone(pg,t,k); i=pg.locator('#bka-pg .h-in'); i.fill(v); i.press('Enter'); pg.wait_for_timeout(300)
 with sync_playwright() as p:
     b=p.chromium.launch()
     for mob in (False,True):
@@ -42,13 +37,10 @@ with sync_playwright() as p:
         pg.evaluate("(()=>{var x=bkGet();x.layout=bkWith(x,()=>bkLayout(x,bkExpand(x,bkSorted(x))));x.layoutKnown=x.layout.map(bkKey);bkSave(x)})()"); L('Bon d’économat'); a=T(pg); ok('Recettes incluses' not in a[-1],'pages organisées : bon retiré'); L('Bon d’économat'); a=T(pg); ok(any('Recettes incluses' in x for x in a),'puis remis'); pg.evaluate("(()=>{var x=bkGet();delete x.layout;delete x.layoutKnown;bkSave(x)})()")
         # modifier dans l'aperçu
         if mob: pg.click('#bk-t-prev')
-        put(pg,'bt','Fournil de Noël'); ok(pg.evaluate("bkGet().title")=='Fournil de Noël' and pg.input_value('#bk-title')=='Fournil de Noël','titre du livre changé dans l’aperçu')
-        put(pg,'name','Baguette de fête'); ok('Baguette de fête' in ' '.join(T(pg)) and pg.evaluate("recipes.find(r=>r.id==='b1').name")=='Baguette','titre de fiche : seulement dans le livre')
-        put(pg,'qty','0,7 kg',1); ok(pg.evaluate("(()=>{var i=bkGet().items[0].ov.items[1];return i.qty+i.unit})()")=='0.7kg' and pg.evaluate("bkGet().items[0].ov.name")=='Baguette de fête' and pg.evaluate("recipes.find(r=>r.id==='b1').items[1].qty")==650,'quantité changée, le titre reste, la recette d’origine intacte')
-        put(pg,'qty','700',1); ok(pg.evaluate("(()=>{var i=bkGet().items[0].ov.items[1];return i.qty+i.unit})()")=='700g','sans unité : garde celle affichée'); f=[x for x in T(pg) if 'Pétrir' in x][0]; ok('70 %' in f,'pourcentage suit')
-        put(pg,'qty','abc',1); ok(pg.evaluate("bkGet().items[0].ov.items[1].qty")==700,'texte refusé')
-        k=pg.evaluate("BKS.hits.filter(z=>z.t==='qty').findIndex(z=>z.id==='t1'&&z.i===1)"); put(pg,'qty','400 g',k); ok(abs(pg.evaluate("bkGet().items.find(x=>x.id==='t1').ov.items[1].qty")-400/1090)<1e-4,'sous-recette : 400 g de crème')
-        zone(pg,'proc'); pg.wait_for_timeout(300); ok(pg.is_visible('#m-bkedit'),'procédé : éditeur ouvert'); pg.evaluate("closeMod('m-bkedit')"); pg.wait_for_timeout(300)
+        ok(pg.locator('#bka-pg .bka-hs button').count()==0,'aperçu : plus rien à toucher par erreur sur les textes')
+        W=lambda: (pg.wait_for_timeout(1400),dl(pg)); W(); pg.evaluate("bksOpen(1)"); pg.wait_for_timeout(500); ok(pg.locator('.bka-st [data-s=cov].on,.bka-st [data-s=cov][aria-selected=true]').count()==1,'couverture sans photo : l’étape « Couverture » s’ouvre'); pg.evaluate("bkcTxt()"); pg.fill('#bptx-v','Fournil de Noël'); pg.locator('#m-bkptx .btn-gold').click(); pg.wait_for_timeout(300); ok(pg.evaluate("bkGet().title")=='Fournil de Noël' and pg.input_value('#bk-title')=='Fournil de Noël','titre du livre changé')
+        pg.evaluate("bpeOpen('b1')"); pg.wait_for_timeout(300); ok(pg.locator('#m-gf.show button',has_text='Choisir un style').count()==1,'« Mon thème » : explique et propose un style'); pg.locator('#m-gf button',has_text='Modifier la recette').click(); pg.wait_for_timeout(300); ok(pg.is_visible('#m-bkedit'),'et ouvre la fiche à modifier'); pg.evaluate("closeMod('m-bkedit');(()=>{var b=bkGet();b.style='ble';bkSave(b)})();bpeOpen('b1')"); pg.wait_for_function("BPE.on&&!BPE.run&&BPE.R",timeout=20000); pg.evaluate("bpeSel('t');bpeEdit()"); pg.fill('#bptx-v','Baguette de fête'); pg.locator('#m-bkptx .btn-gold').click(); pg.wait_for_timeout(500); ok('Baguette de fête' in ' '.join(T(pg)) and pg.evaluate("recipes.find(r=>r.id==='b1').name")=='Baguette','titre de fiche : seulement dans le livre')
+        pg.wait_for_function("!BPE.run"); pg.evaluate("bpeSel('m');bpeEdit()"); pg.wait_for_timeout(300); ok(pg.is_visible('#m-bkedit'),'procédé : éditeur ouvert'); pg.evaluate("closeMod('m-bkedit')"); pg.click('#bpe-x'); pg.evaluate("(()=>{var b=bkGet();delete b.style;bkSave(b)})()"); W(); mob and (pg.click('#bk-t-prev'),W())
         i=pg.locator('#bka-pg .bka-tl input').first; i.fill('50'); i.press('Tab'); pg.wait_for_timeout(1800); ok(pg.evaluate("bkGet().items[0].pcs[0].n")==50 and '4 kg' in ' '.join(T(pg)),'« À réaliser » au-dessus de la fiche : 50 × 80 g')
         if mob: ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'390 px sans débord'); pg.screenshot(path=OUT+'contenu390.png'); pg.click('#bk-t-items')
         pg.click('.bka-st [data-s=cnt]'); pg.click("#bka-cnt button:has-text('Reprendre les recettes')"); pg.wait_for_timeout(250); pg.click("button:has-text('Reprendre l’origine')"); pg.wait_for_timeout(300); ok(pg.evaluate("bkGet().items.every(x=>!x.ov)&&bkGet().items[0].pcs[0].n")==50,'recettes d’origine reprises, pièces gardées')
@@ -64,7 +56,7 @@ with sync_playwright() as p:
             ok(all(w in j for w in ('baguette','farinet65','4kg','allergènes','65%','€')) and ('100%' in j)==(k in ('stage','livret','cahier')) and any('Recettes incluses' in x for x in t) and any('voir p.' in x for x in t),'style %s : fiche complète, renvois et bon'%k)
         pg.evaluate("()=>{var b=bkGet();b.style='nuit';bkSave(b);bksLive(true)}"); 
         if mob: pg.click('#bk-t-prev')
-        put(pg,'qty','660 g',1); ok(pg.evaluate("bkGet().items[0].ov.items[1].qty")==660,'modifier dans l’aperçu, page foncée'); x=pg.evaluate("(()=>{var o=bksStyle({style:'nuit',print:'n'});return [o.page,o.pal.ink.join()]})()"); ok(x[0] is None and len(set(x[1].split(',')))==1,'noir et blanc : papier blanc'); ok('Farine T65' in otxt(pg,'docx'),'Word avec un style dessiné'); ok(pg.evaluate("exBook&&bksStyle({style:'nuit'}).page!=null"),'export sans effet sur le style')
+        x=pg.evaluate("(()=>{var o=bksStyle({style:'nuit',print:'n'});return [o.page,o.pal.ink.join()]})()"); ok(x[0] is None and len(set(x[1].split(',')))==1,'noir et blanc : papier blanc'); ok('Farine T65' in otxt(pg,'docx'),'Word avec un style dessiné'); ok(pg.evaluate("exBook&&bksStyle({style:'nuit'}).page!=null"),'export sans effet sur le style')
         if mob: pg.click('#bk-t-items')
         pg.click('.bka-st [data-s=sty]'); pg.evaluate("bksMk()"); pg.wait_for_timeout(250); pg.click("#bka-mb button:has-text('Cours')"); pg.click("#bka-mb button:has-text('Garamond')"); pg.click("#m-bksty button:has-text('Enregistrer')"); pg.wait_for_timeout(300); ok(pg.evaluate("(()=>{var d=bksDef(bkGet());return d.tbl+d.foot+d.body})()")=='listecentregaramond' and len(T(pg))>5,'style perso tiré d’un style dessiné')
         pg.evaluate("bk2Freeze()"); pg.wait_for_timeout(300); pg.evaluate("bksSet('cmd',false);bksEditSave&&0"); ok(pg.evaluate("bkGet().show.cmd")==True,'édition figée protégée'); ok(not pg.errs,'aucune erreur JS '+str(pg.errs[:3])); pg.ctx.close()

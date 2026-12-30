@@ -4,6 +4,12 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30d',date:'30 décembre 2026',items:[
+    ['edit','Le texte se déplace comme les photos','Dans l’aperçu du livre, touche une recette : elle s’ouvre en grand. Fais glisser le titre, les ingrédients, la méthode ou la photo, tire un coin pour changer la largeur. Le reste se range autour.'],
+    ['check','Fixer un bloc','Avec le cadenas, un texte ou une photo ne bouge plus quand tu déplaces les autres.'],
+    ['menu','Appui long sur un texte','Modifier, agrandir, changer la police, aligner, fixer ou remettre comme avant.'],
+    ['sparkle','21 polices','Dans Style, choisis la police des titres et celle du texte, y compris des écritures à la main.'],
+    ['grid','Notes, cadres et mise en page partout','Ajoute une note, un texte, un trait ou un cadre, copie ta mise en page sur les autres recettes, annule ou reviens à une étape. Les boutons en double du livre ont disparu.']]},
   {id:'2026-12-30c',date:'30 décembre 2026',items:[
     ['book','Le livre, revu de fond en comble','Plus de grand vide quand la photo est au milieu, noms longs jamais coupés, titre lisible sur une photo claire, produit détouré affiché en grand, bon d’économat plus court, pourcentages dans tous les styles.'],
     ['check','Des coûts honnêtes','S’il manque un prix, même dans une sous-recette, le coût porte un * et l’appli dit quel ingrédient compléter : dans la recette, la fiche, le livre et le bon.'],

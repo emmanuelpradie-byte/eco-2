@@ -22,7 +22,7 @@ with sync_playwright() as p:
         ok('PDF du livre' not in side and 'Aperçu' not in side,'Exporter : plus de doublons « PDF du livre » / « Aperçu »')
         ok(pg.locator('#bk-wrap .re-top .re-ib.dsk').count()==0 and pg.locator('#bk-wrap .re-dock button').count()==2,'un seul bouton PDF (en haut), barre : ajouter + aperçu')
         ok('Partager le livre' in side,'Exporter : « Partager le livre »')
-        ok(pg.locator('#bk-cov .bkc-c').count()==7 and pg.locator('#bk-cov .bkc-th.on').count()==1 and pg.locator('#bk-fm .bkf-o').count()==3,'cartes Couverture et Mise en page des fiches')
+        ok(pg.locator('#bk-cov .bkc-c').count()==7 and pg.locator('#bk-cov .bkc-th.on').count()==1 and pg.locator('#bk-fm .bkf-o').count()==2,'cartes Couverture et Mise en page des fiches')
         if mob: pg.screenshot(path=OUT+'bkplus_edit_390.png',full_page=False)
         # couverture
         pg.click('#bk-cov .bkc-c[title="Bordeaux"]'); pg.wait_for_timeout(200)
@@ -40,8 +40,8 @@ with sync_playwright() as p:
         t=pdftext(pg); ok('Stage Tours' in t[0] and (mob or 'Boulangerie Pradié' in t[0]),'PDF : couverture avec titre'+('' if mob else ' et boulangerie'))
         ok(any('Prix unit' in x for x in t),'fiches complètes : prix présents')
         # atelier
-        pg.evaluate("bkTab('items')"); pg.wait_for_timeout(300); pg.locator('#bk-fm .bkf-o').nth(1).click(); pg.wait_for_timeout(200)
-        ok(pg.evaluate("bkGet().fiche")=='atelier','mode atelier choisi')
+        pg.evaluate("bkTab('items')"); pg.wait_for_timeout(300); pg.evaluate("(()=>{var b=bkGet();b.fiche='atelier';bkSave(b);renderLivre(true)})()"); pg.wait_for_timeout(200)
+        ok(pg.locator('#bk-fm .bkf-o.on').inner_text().startswith('Une par page'),'ancien livre « Atelier » : toujours sans prix, montré « Une par page »')
         t=pdftext(pg); fiches=[x for x in t[2:]]
         ok(not any('Prix unit' in x or 'Coût' in x for x in fiches),'atelier : aucun prix ni coût dans les fiches')
         ok(any('Quantité' in x for x in fiches),'atelier : quantités présentes')
@@ -49,7 +49,7 @@ with sync_playwright() as p:
         ok(pg.locator('#bk-pane-prev .bkv.bkv-np').count()==1,'aperçu atelier : colonnes de prix masquées')
         pg.evaluate("bkTab('items')"); pg.wait_for_timeout(200)
         # 2 par feuille
-        pg.locator('#bk-fm .bkf-o').nth(2).click(); pg.wait_for_timeout(200)
+        pg.locator('#bk-fm .bkf-o').nth(1).click(); pg.wait_for_timeout(200); ok(pg.evaluate("bkGet().fiche")=='duo' and pg.evaluate("bkGet().show.cost") is False,'deux par feuille : les prix restent masqués')
         n0=pg.evaluate("bkWith(bkGet(),()=>bkLayout(bkGet(),bkExpand(bkGet(),bkSorted(bkGet()))).filter(e=>e.k==='rec').length)")
         inf=pdfinfo(pg,"bkBuildBytes()")
         land=[s for s in inf['sizes'] if s[0]>s[1]]

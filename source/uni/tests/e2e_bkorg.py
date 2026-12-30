@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:d.accept())
     pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1300); pg.evaluate(SEED)
     pg.evaluate("goPage('livre'); bkOpen(BK.cur)"); pg.wait_for_timeout(400)
-    ok(pg.evaluate("!!document.querySelector('#bk-side button[onclick=\"bkOrgOpen()\"]')"),'Livre : bouton « Organiser les pages »')
+    ok(pg.evaluate("document.querySelectorAll('.bka-ph button[onclick=\"bkOrgOpen()\"]').length")==1 and not pg.evaluate("!!document.querySelector('#bk-side button[onclick=\"bkOrgOpen()\"]')"),'Livre : « Organiser » dans l’aperçu, une seule fois')
     pg.evaluate("bkOrgOpen()"); pg.wait_for_selector('#m-bkorg.show',timeout=30000)
     for _ in range(40):
       if pg.locator('#bo-grid .po-pg img').count()>=3: break

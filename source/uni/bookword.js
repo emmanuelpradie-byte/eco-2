@@ -49,7 +49,7 @@ function bkwBg(o){
 // ── 3. le document ──
 function bkwDocx(o,bg){
   var S=o.st, P=S.pal, M=S.m||S.k, T=S.tbl, W=595.28, H=841.89, E=12700, media=[], mid={}, hdrs=[], fonts={}, nid=1, body=[], bks={}, bkn=0;
-  var DE={archivo:.21,'archivo-b':.21,'jost-r':.38,jost:.38,garamond:.3,'garamond-r':.3,'garamond-i':.3,source:.4,'source-b':.4,carlito:.27,'carlito-b':.27,'carlito-i':.27,josefin:.25,'josefin-b':.25,limelight:.31,covered:.38,reenie:.25,raleway:.23,'raleway-r':.23,marcellus:.28,brico:.27,'brico-b':.27,'brico-x':.27};
+  var DE={archivo:.21,'archivo-b':.21,'jost-r':.38,jost:.38,garamond:.3,'garamond-r':.3,'garamond-i':.3,source:.4,'source-b':.4,carlito:.27,'carlito-b':.27,'carlito-i':.27,josefin:.25,'josefin-b':.25,limelight:.31,covered:.38,reenie:.25,raleway:.23,'raleway-r':.23,marcellus:.28,brico:.27,'brico-b':.27,'brico-x':.27,playfair:.25,'playfair-b':.25,oswald:.29,'oswald-b':.29,abril:.29,caveat:.3,dancing:.28,pacifico:.45,amatic:.25,lora:.27,'lora-b':.27};
   function dx(v){ return Math.round(v*20); } function hex(c){ return Array.isArray(c)?bonHex(S.print==='n'?bksGrey(c):c):c; }
   // police → fichier embarqué ; '' : Poppins
   function font(k,w){ var f=BKD_FAM[k], id; if(!f) return {n:'Poppins',b:w==='bold'||w==='medium',i:w==='italic'}; id=f[{normal:0,medium:1,bold:1,italic:2}[w]||0]||f[0]; fonts[id]=1; return {n:'BkTitre-'+id,id:id}; }

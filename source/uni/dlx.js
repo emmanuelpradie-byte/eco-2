@@ -42,6 +42,4 @@ function exBtn(kind,id,cls){ return '<button type="button" class="'+cls+'" oncli
   var _rt=recTile; recTile=function(r){ var h=_rt.apply(this,arguments); return r?h.replace(TM,TM+exBtn('rec',r.id,'rt-tb')):h; };
   var FM='<div class="rc-foot">'+'';
   var _rr=recRow; recRow=function(r){ var h=_rr.apply(this,arguments); if(!r) return h; var i=h.indexOf('title="Fiche technique">'); if(i<0) return h; var j=h.indexOf('</button>',i)+9; return h.slice(0,j)+exBtn('rec',r.id,'btn btn-ghost btn-sm')+h.slice(j); };
-  // livre ouvert : « Télécharger » dans Exporter
-  if(typeof renderLivre==='function'){ var _rl=renderLivre; renderLivre=function(){ var r=_rl.apply(this,arguments); try{ var side=document.getElementById('bk-side'); if(side&&BK.cur&&!side.querySelector('.exp-ed')){ var sh=side.querySelector('button[onclick="bkShare()"]'), host=sh?sh.parentNode:null; if(host) host.insertAdjacentHTML('afterbegin','<button class="re-add exp-ed" onclick="exPick(\'livre\',BK.cur)"><span>Télécharger (PDF, Word, Excel)</span>'+ic('download')+'</button>'); } }catch(e){} return r; }; }
 })();
