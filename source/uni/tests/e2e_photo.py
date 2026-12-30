@@ -14,12 +14,12 @@ SEED="""I=>{ window.permOk=()=>true; LS.setItem('v4_bk_ok','1'); ingredients.len
  R('tra','Tradition','Boulangerie',I[0]);R('cam','Campagne','Boulangerie',I[1]);R('bri','Brioche','Viennoiserie',I[2]);R('cro','Croissant','Viennoiserie');persist();
  var b=bkNew('Livre du fournil',false);b.sub='Pains et viennoiseries';b.items=['tra','cam','bri','cro'].map(i=>({id:i,m:1}));b.style='nuit';b.show={fam:true,bon:true};b.index={ing:true};bkSave(b);goPage('livre');bkOpen(b.id); }"""
 STY=['edition','ble','nuit','feuillete','gouter','stage','livret','gerbe','cahier','cosmos','carnet','encres']
-import json
+import json, os
 # textes de la page de Tradition, et place de la photo
 PAGE="""async o=>{var b=bkGet(),it=bkGetItem(b,'tra');it.ph=o;bkSave(b);window.BK_HITS=[];var z=bkNorm(bkGet()),e=await bkExtImages(z),r;window.BK_HITS=[];try{r=bkWith(z,()=>bkPdf(z,bkExpand(z,bkSorted(z)),{ret:true,ext:e}));var H=BK_HITS}finally{BK_HITS=null;BK_AUTO={}}var g=r.ranges.find(x=>r.layout[x.e].id==='tra'),d=await pdfjsLib.getDocument({data:r.bytes}).promise,o=[];for(var i=g.from;i<=g.to;i++){var t=await(await d.getPage(i)).getTextContent();o.push(t.items.filter(x=>x.str.trim()).map(x=>[x.str,x.transform[4],841.89-x.transform[5],x.width,Math.hypot(x.transform[0],x.transform[1])]))}return {t:o,ph:H.filter(h=>h.t==='ph'&&h.id==='tra').map(h=>[h.p-g.from,h.x,h.y,h.w,h.h])}}"""
 with sync_playwright() as p:
   for mob in (False,True):
-    print('=====','téléphone' if mob else 'ordinateur'); br=p.chromium.launch(); ctx=br.new_context(viewport={'width':390,'height':844} if mob else {'width':1366,'height':900},has_touch=mob,is_mobile=mob,accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type in('error','warning') and 'ERR_' not in m.text and 'willReadFrequently' not in m.text and errs.append(m.text)); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1200)
+    print('=====','téléphone' if mob else 'ordinateur'); W=os.environ.get('ENG')=='webkit'; br=(p.webkit if W else p.chromium).launch(); ctx=br.new_context(viewport={'width':390,'height':844} if mob else {'width':1366,'height':900},has_touch=mob,is_mobile=mob,accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type in('error','warning') and 'ERR_' not in m.text and 'willReadFrequently' not in m.text and 'access control' not in m.text.lower() and 'access-control' not in m.text.lower() and errs.append(m.text)); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1200)
     pg.evaluate("("+SEED+")(%s)"%json.dumps([im((150,90,40)),im((190,120,50)),im((120,60,30))])); pg.evaluate("poLibs()"); pg.evaluate("bkBuildBytes().then(()=>1)")
     def setb(js): pg.evaluate("()=>{var b=bkGet();"+js+";bkSave(b)}")
     def ready(): pg.evaluate("bksLive(true)"); pg.wait_for_timeout(300); pg.wait_for_function("BKS.drawn===BKS.seq&&!BPT.g&&document.querySelectorAll('.bpt').length>2",timeout=30000); pg.wait_for_timeout(700)
@@ -33,10 +33,10 @@ with sync_playwright() as p:
             q=pg.evaluate(PAGE,{'t':'p','r':{'x':100,'y':150,'w':300,'h':300}}); ok(len(q['t'])==2 and q['ph'][0][0]==0,'%s : page photo puis recette'%k)
     # aperçu : gestes
     setb("b.style='nuit';b.show={fam:false,photo:'b'};b.items.forEach(x=>delete x.ph);b.index=null"); pg.evaluate("bkTab('prev')") if mob else None; ready()
-    cdp=ctx.new_cdp_session(pg) if mob else None
-    def down(x,y): cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]}) if mob else (pg.mouse.move(x,y),pg.mouse.down())
-    def move(x,y): cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y}]}) if mob else pg.mouse.move(x,y); pg.wait_for_timeout(35)
-    def up(): cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}) if mob else pg.mouse.up()
+    cdp=ctx.new_cdp_session(pg) if mob and not W else None; sy="([t,x,y])=>{if(t==='pointerdown')window.TGT=document.elementFromPoint(x,y);TGT.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y}))}"; at=[0,0]
+    def down(x,y): at[:]=[x,y]; pg.evaluate(sy,['pointerdown',x,y]) if mob and W else cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]}) if mob else (pg.mouse.move(x,y),pg.mouse.down())
+    def move(x,y): at[:]=[x,y]; pg.evaluate(sy,['pointermove',x,y]) if mob and W else cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y}]}) if mob else pg.mouse.move(x,y); pg.wait_for_timeout(35)
+    def up(): pg.evaluate(sy,['pointerup',*at]) if mob and W else cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}) if mob else pg.mouse.up()
     S='.bpt[data-id="tra"]'
     def box(): pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})",S); pg.wait_for_timeout(500); return pg.locator(S).bounding_box()
     b=box(); X,Y=b['x']+b['width']/2,b['y']+b['height']/2; down(X,Y); up(); pg.wait_for_timeout(150); ok(pg.locator(S+'.on').count()==1 and ph() is None,'toucher la photo : cadre avec les coins, rien ne bouge')
@@ -72,6 +72,10 @@ with sync_playwright() as p:
     S='.bpt[data-id="cam"]'; setb("b.style='edition';bkGetItem(b,'cam').ph={r:{x:300,y:200,w:200,h:150}}"); ready(); box()
     if not mob: pg.focus(S); [pg.keyboard.press('ArrowLeft') for _ in range(3)]; pg.wait_for_timeout(900); pg.wait_for_function("!BPT.g",timeout=15000); ok(pg.evaluate("bkGetItem(bkGet(),'cam').ph.r.x")==276,'clavier : flèches'); ready()
     d=pg.evaluate("async()=>{var u=await bkwBook(bkNorm(bkGet())),s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}"); zf=zipfile.ZipFile(io.BytesIO(base64.b64decode(d))); d=zf.read('word/document.xml').decode(); xml.dom.minidom.parseString(d); t=' '.join(re.findall(r'<w:t[^>]*>([^<]*)',d)); ok('CAMPAGNE' in t and '230' in t,'Word : recette à photo libre, vrais textes')
+    # une page tournée ne coupe plus le toucher sur les autres ; bande haute soulevée = photo plus petite
+    setb("b.style='nuit';b.items.forEach(x=>delete x.ph);b.show={fam:false,photo:'b',pos:'g'};b.layout=[{k:'cover'},{k:'rec',id:'bri',rot:90}].concat(b.items.filter(x=>x.id!=='bri').map(x=>({k:'rec',id:x.id})))"); ready(); q=pg.evaluate("[...document.querySelectorAll('.bpt')].map(e=>[e.getAttribute('data-id'),e.classList.contains('rt')])"); rid=[i for i,t in q if t]; ok(len(q)>=4 and rid==['bri'] and pg.locator('.bpt-add').count()<=1,'page tournée : les autres photos restent à toucher %s'%q)
+    ok(pg.evaluate("(()=>{var a=document.querySelectorAll('.bka-1 .bka-sh')[BKS.ranges.find(x=>x.rot).from-1];return a.offsetWidth>a.offsetHeight})()"),'page tournée couchée dans l’aperçu'); ok(pg.evaluate("(s=>s.webkitUserSelect||s.userSelect)(getComputedStyle(document.querySelector('.bka-sh')))")=='none','appui long : pas de sélection de texte')
+    S='.bpt[data-id="tra"]'; b=box(); X,Y=b['x']+b['width']/2,430; y0=pg.evaluate("s=>document.querySelector(s).getBoundingClientRect().top",S); h0=pg.evaluate("s=>document.querySelector(s).bptR.h",S); down(X,Y); up(); pg.wait_for_timeout(100); down(X,Y); [move(X+i*8,Y+i*3) for i in range(1,12)]; up(); pg.wait_for_function("!BPT.g",timeout=20000); q=pg.evaluate("bkGetItem(bkGet(),'tra').ph.r"); ok(h0>560 and q['h']<=321 and q['w']<=261,'bande soulevée : %s'%q); t0=pg.evaluate("document.querySelectorAll('.bka-1')[2].getBoundingClientRect().top"); ready(); ok(abs(pg.evaluate("document.querySelectorAll('.bka-1')[2].getBoundingClientRect().top")-t0)<3,'la page ne saute pas après le geste')
     setb("b.frozen=true"); ready() if False else (pg.evaluate("bksLive(true)"),pg.wait_for_timeout(2500)); ok(pg.locator('.bpt').count()==0,'édition figée : photos non modifiables')
     ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),'sans débord'); ok(not errs,'aucune erreur JS '+str(errs[:3])); br.close()
 print('%d PASS %d FAIL'%tuple(R)); sys.exit(1 if R[1] else 0)

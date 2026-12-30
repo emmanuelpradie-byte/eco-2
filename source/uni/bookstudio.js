@@ -235,16 +235,19 @@ function bksDraw(){
     window.BK_HITS=[]; try{ var rr=bkWith(b,function(){ return bkPdf(b,bkExpand(b,bkSorted(b)),{ret:true,final:true,ext:ext}); }); BKS.nh=window.BK_HITS; BKS.au=Object.assign({},BK_AUTO); return rr; } finally { BK_AUTO={}; window.BK_HITS=null; }
   }).then(function(r){ if(!r||sq!==BKS.seq) return; BKS.ms=performance.now()-t0; return pdfjsLib.getDocument({data:r.bytes,disableAutoFetch:true,disableStream:true}).promise.then(function(doc){
       if(sq!==BKS.seq||!document.getElementById('bka-pg')){ doc.destroy(); return; }
-      return doc.getPage(1).then(function(p1){ var old=BKS.doc; BKS.doc=doc; BKS.lay=r.layout; BKS.ranges=r.ranges; BKS.auto=BKS.au||{}; BKS.drawn=BKS.seq; BKS.fm=bkFm(b); BKS.hits=BKS.fm==='duo'||r.ranges.some(function(x){ return x.rot; })?[]:BKS.nh; bksPages(doc,p1.getViewport({scale:1})); if(old) setTimeout(function(){ try{ old.destroy(); }catch(e){} },1500); }); });
+      return doc.getPage(1).then(function(p1){ var old=BKS.doc; BKS.doc=doc; BKS.lay=r.layout; BKS.ranges=r.ranges; BKS.auto=BKS.au||{}; BKS.drawn=BKS.seq; BKS.fm=bkFm(b); BKS.hits=BKS.fm==='duo'?[]:bksRot(BKS.nh,r.ranges); bksPages(doc,p1.getViewport({scale:1})); if(old) setTimeout(function(){ try{ old.destroy(); }catch(e){} },1500); }); });
   }).catch(function(e){ if(sq!==BKS.seq) return; if(window.console) console.warn('Aperçu du livre :',e); bksMsg('<b>Aperçu indisponible</b><span>Il a besoin d’internet la première fois. Ton livre est bien enregistré.</span><button type="button" class="btn btn-ghost btn-sm" onclick="bksLive(true)">Réessayer</button>'); });
 }
+// page tournée : seules ses photos restent à toucher (options, sans glisser) ; les autres pages ne changent pas
+function bksRot(H,rg){ var R=(rg||[]).filter(function(x){ return x.rot; }); return !R.length?H:(H||[]).filter(function(h){ var g=R.find(function(x){ return h.p>=x.from&&h.p<=x.to; }); if(g) h.rt=g.rot; return !g||h.t==='ph'||h.t==='cph'; }); }
 function bksEntry(p){ if(BKS.fm==='duo'||!BKS.ranges) return null; var g=BKS.ranges.find(function(x){ return p>=x.from&&p<=x.to; }); return g&&BKS.lay[g.e]; }
+function BKS_AR0(){ return 595.28/841.89; }   // page couchée : hauteur connue d'avance, l'aperçu ne saute pas
 function bksPages(doc,v1){
   var box=document.getElementById('bka-pg'), n=doc.numPages; document.getElementById('bka-n').textContent=n+' page'+(n>1?'s':'');
   var L=[].slice.call(box.querySelectorAll('.bka-1')); if(!L.length) box.innerHTML='';
   for(var i=L.length;i<n;i++){ var d=document.createElement('div'); d.className='bka-1'; d.innerHTML='<div class="bka-tl"></div><div class="bka-sh"><canvas></canvas><button type="button" class="bka-go" onclick="bksOpen('+(i+1)+')"></button><div class="bka-hs"></div></div><small>'+(i+1)+'</small>'; box.appendChild(d); }
   L=[].slice.call(box.querySelectorAll('.bka-1')); L.slice(n).forEach(function(x){ x.remove(); });
-  L.slice(0,n).forEach(function(x,k){ x._d=0; x._ar=x._ar||v1.height/v1.width; var e=bksEntry(k+1), nm=e?(typeof boLabel==='function'?boLabel(e):''):'', a='Page '+(k+1)+(nm?' : '+nm:''); var bt=x.querySelector('.bka-go'); bt.title=a; bt.setAttribute('aria-label',a); bksTools(x,k+1,e); });
+  L.slice(0,n).forEach(function(x,k){ x._d=0; var rg=(BKS.ranges||[]).find(function(g){ return k+1>=g.from&&k+1<=g.to; }), rt=!!(rg&&rg.rot%180); if(!x._ar||x._rt!==rt){ x._rt=rt; x._ar=rt?BKS_AR0():1/BKS_AR0(); } var e=bksEntry(k+1), nm=e?(typeof boLabel==='function'?boLabel(e):''):'', a='Page '+(k+1)+(nm?' : '+nm:''); var bt=x.querySelector('.bka-go'); bt.title=a; bt.setAttribute('aria-label',a); bksTools(x,k+1,e); });
   BKS.pages=n; bksSize();
 }
 function bksSize(quick){
