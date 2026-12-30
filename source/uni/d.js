@@ -392,8 +392,8 @@ function doPDF(d){
     // Bandeau beige à droite : emblèmes et « ÉCONOMAT » vertical, numéro de page
     function chrome(){
       rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
-      try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}
-      try{ doc.addImage(BON_CMARK,'PNG',BAND+(PW-BAND-36)/2,63,36,36,'bonCmark','FAST'); }catch(e){}
+      if(BON_CREST) try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}
+      if(BON_CMARK) try{ doc.addImage(BON_CMARK,'PNG',BAND+(PW-BAND-36)/2,63,36,36,'bonCmark','FAST'); }catch(e){}
       doc.setFont(F,'bold'); doc.setFontSize(40); rgb('setTextColor',INK);
       var tw=doc.getTextWidth('ÉCONOMAT');
       doc.text('ÉCONOMAT', 581.7, PH/2+tw/2, {angle:90});

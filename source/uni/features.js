@@ -875,11 +875,13 @@ function ficheDrawPDF(doc,F,f,first){
     if(!first) doc.addPage();
     var page=doc.getNumberOfPages(), y=0;
     function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
-    function chrome(){
+    var BQ=doc.bz; function tg(k){ if(BQ) BQ.tg(k); }   // livre : à quel bloc appartient ce qu'on dessine
+    function chrome(){ BZ.ch++; try{ chrome0(); } finally{ BZ.ch--; } }
+    function chrome0(){
       if(!SIDE){ bksChrome(doc,F,L,R,'',window.FICHE_NONUM?0:page); return; }
       if(S) bksLogo(doc,L,PH-27);
       rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
-      try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}
+      if(BON_CREST) try{ doc.addImage(BON_CREST,'PNG',BAND+(PW-BAND-44)/2,18,44,44*219/260,'bonCrest','FAST'); }catch(e){}
       if(BON_CMARK) try{ doc.addImage(BON_CMARK,'PNG',BAND+(PW-BAND-36)/2,63,36,36,'bonCmark','FAST'); }catch(e){}
       doc.setFont(F,'bold'); doc.setFontSize(32); rgb('setTextColor',INK);
       var tw=doc.getTextWidth('FICHE TECHNIQUE');
@@ -904,7 +906,7 @@ function ficheDrawPDF(doc,F,f,first){
       if(right) doc.text(right,X.costR,y+13.3,{align:'right'});
       y+=20;
     }
-    chrome();
+    chrome(); tg('t');
     var BIG=S&&f.image&&f.photo==='b', BAR=S&&S.head==='bar', PWI=156, PHI=117;
     bkTF(doc,F,'bold',f.name); doc.setFontSize(24);
     var tl=doc.splitTextToSize(f.name, BIG?R-L-PWI-16:(f.image?R-L-56:R-L));
@@ -916,12 +918,12 @@ function ficheDrawPDF(doc,F,f,first){
     if(BIG){ bksImg(doc,f.image,R-PWI,32,PWI,PHI); }
     else if(f.image){ try{ doc.addImage(f.image,/^data:image\/png/.test(f.image)?'PNG':'JPEG',R-46,30,46,46,undefined,'FAST'); }catch(e){} }
     if(!BAR){ rgb('setDrawColor',INK); doc.setLineWidth(1.5); doc.line(L,ty+16,BIG?R-PWI-16:R,ty+16); }
-    doc.setFont(F,'italic'); doc.setFontSize(8.5); rgb('setTextColor',GREY);
+    tg('r'); doc.setFont(F,'italic'); doc.setFontSize(8.5); rgb('setTextColor',GREY);
     var sub=doc.splitTextToSize(ficheSubtitle(f), BIG?R-L-PWI-16:R-L);
     if(!ROWI) doc.text(sub, L, ty+38, {lineHeightFactor:1.45});
     y=ty+38+12.3*(sub.length-1)+8;
     if(ROWI) y=bksInfoRow(doc,F,f,L,ty+28,BIG?R-PWI-16:R,NP)+12;
-    if(BIG) y=Math.max(y,32+PHI+12);
+    if(BIG) y=Math.max(y,32+PHI+12); tg('i');
     header();
     f.sections.forEach(function(s,si){
       // la recette elle-même : pas de rappel du nom ni du poids, déjà en titre et dans TOTAL
@@ -968,7 +970,7 @@ function ficheDrawPDF(doc,F,f,first){
       }
     });
     ensure(20);
-    y+=11; doc.setFont(F,'italic'); doc.setFontSize(7.5); rgb('setTextColor',GREY);
+    tg('n'); y+=11; doc.setFont(F,'italic'); doc.setFontSize(7.5); rgb('setTextColor',GREY);
     if(!NP) doc.splitTextToSize('Prix indicatifs TTC, calculés à partir des prix du catalogue.'+(fiNote(f)?' '+fiNote(f):''),R-L).forEach(function(l,i){ if(i) y+=10; doc.text(l,L,y); });
     function heading(t){ ensure(40); y+=24; doc.setFont(F,'bold'); doc.setFontSize(11); rgb('setTextColor',INK); doc.text(t, L, y); y+=6; }
     function para(t,style,col,size){
@@ -978,13 +980,13 @@ function ficheDrawPDF(doc,F,f,first){
     }
     var a=f.allergens;
     if(!f.noAlg){
-    heading('Allergènes');
+    tg('a'); heading('Allergènes');
     para(a.keys.length?a.keys.map(algLabel).join(', '):(a.unknown.length?'—':'Aucun des 14 allergènes réglementaires.'),a.keys.length?'bold':'normal');
     if(a.unknown.length&&!f.inBook) para('Non renseignés pour : '+a.unknown.join(', ')+'.','italic',GREY,8.5);
     if(a.auto.length&&!f.inBook) para('Déduits automatiquement, à vérifier : '+a.auto.join(', ')+'.','italic',GREY,8.5);
     }
     if(f.process.length){
-      heading('Procédé'); var P0=doc.getNumberOfPages(), Y0=y;
+      tg('m'); heading('Procédé'); var P0=doc.getNumberOfPages(), Y0=y;
       f.process.forEach(function(pr){
         if(f.process.length>1){ ensure(22); y+=6; para(pr.title,'bold',INK,9.5); }
         if(pr.html&&typeof rtePdf==='function'){ y+=4; y=rtePdf(doc,F,pr.html,{L:L,R:R,y:y,ink:INK,size:9,brk:function(h,yy){ y=yy; ensure(h); return y; }}); }

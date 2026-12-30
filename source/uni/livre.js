@@ -160,7 +160,7 @@ function renderLivre(keep){
   var fold={}; try{ fold=JSON.parse(LS.getItem('v4_bkfold')||'{}'); }catch(e){}
   w.innerHTML=
     '<div class="re-top">'+
-      '<button class="re-x" onclick="bkClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
+      '<button class="re-x" onclick="bqClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
       '<div class="re-tabs" role="tablist"><button type="button" role="tab" id="bk-t-items" aria-selected="'+(BK.tab==='items')+'" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button type="button" role="tab" id="bk-t-prev" aria-selected="'+(BK.tab==='prev')+'" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
       '<div class="re-top-r">'+
         '<button class="btn btn-gold btn-full re-save" onclick="bkGet().items.length?exPick(\'livre\',BK.cur):bookBuild()">'+ic('download')+' Créer le livre</button>'+
@@ -615,9 +615,11 @@ function bkPdf(b,items,opt){
   opt=opt||{};
   // BK_AUTO est déjà rempli par bkExpand (catégorie « Sous-recettes »)
   var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'pt',format:'a4'}), F=bonPdfFonts(doc); if(BK_ST&&(BK_ST.tbl||BK_ST.body)) F=bkdBody(doc,F);
+  doc=bzDoc(doc,b); var BQ=doc.bz;
   var PW=595.28, PH=841.89, BAND=539, SIDE=!BK_ST||BK_ST.band==='side', L=42, R=SIDE?505:553, BOTTOM=786, P=bonPal(), INK=P.ink, BEIGE=P.beige, GREY=[110,110,110], GREEN=P.acc||[30,150,85];
   function rgb(fn,c){ doc[fn](c[0],c[1],c[2]); }
-  function chrome(label,num){
+  function chrome(label,num){ BZ.ch++; try{ chrome0(label,num); } finally{ BZ.ch--; } }
+  function chrome0(label,num){
     if(!SIDE||BK_ST&&BK_ST.tbl){ bksChrome(doc,F,L,R,label,num); return; }
     bksLogo(doc,L,PH-32);
     rgb('setFillColor',BEIGE); doc.rect(BAND,0,PW-BAND,PH,'F');
@@ -675,7 +677,7 @@ function bkPdf(b,items,opt){
   try{
   function np(){ if(first) first=false; else doc.addPage(); }
   lay.forEach(function(e,ei){
-    var from=first?1:doc.getNumberOfPages()+1;
+    var from=first?1:doc.getNumberOfPages()+1; if(BQ) BQ.begin(e,from);
     if(e.k==='cover'){ np(); drawCover(); }
     else if(e.k==='toc'){ perPage.forEach(function(_,i){ np(); if(!i) tocFirst=doc.getNumberOfPages(); }); }
     else if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return; var f0=first; first=false; pageOf[r.id]=f0?1:doc.getNumberOfPages()+1; ficheDrawPDF(doc,F,bkFiche(b,r,it),f0); if(typeof BKD_DEC!=='undefined'&&BKD_DEC) pageOf[r.id]+=BKD_DEC; }
@@ -690,7 +692,7 @@ function bkPdf(b,items,opt){
     else if(e.k==='index'){ var nIx=EXT.index?Math.max(1,bk2IdxPages(X2,EXT.index).length):1; for(var ix=0;ix<nIx;ix++){ np(); if(!ix) entPage[ei]=doc.getNumberOfPages(); } }
     else if(e.k==='ext'){ np(); var im=opt.ext&&opt.ext[e.att.id+':'+e.p];
       if(im){ var s=Math.min(PW/im.w,PH/im.h), w=im.w*s, h=im.h*s; try{ doc.addImage(im.src,'JPEG',(PW-w)/2,(PH-h)/2,w,h,undefined,'FAST'); }catch(x){} } }
-    ranges.push({e:ei,from:Math.min(from,doc.getNumberOfPages()),to:doc.getNumberOfPages(),rot:e.rot||0});
+    ranges.push({e:ei,from:Math.min(from,doc.getNumberOfPages()),to:doc.getNumberOfPages(),rot:e.rot||0}); if(BQ) BQ.end(doc.getNumberOfPages());
   });
   if(first){ drawCover(); }
   } finally { window.FICHE_NOPRICE=_np; window.FICHE_NONUM=_nn; window.FICHE_SUBREF=_sr; }

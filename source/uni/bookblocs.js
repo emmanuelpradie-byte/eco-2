@@ -6,7 +6,7 @@
 //            o places d'origine, pr place de la photo, el [zones ajoutées] }
 //  it.ph.r place de la photo, it.ph.k photo fixée. Points de la page A4.
 var BKL_N={t:'Titre',i:'Ingrédients',m:'Méthode',a:'Allergènes',ph:'Photo'}, BKL_K=['t','i','m','a'], BKL_KN=['t','i','m','a','n'], BKL_REC=null, BKL_G=13;
-var BKL_EN={txt:'Texte',note:'Note',line:'Trait',box:'Cadre'};
+var BKL_EN={txt:'Texte',note:'Note',line:'Trait',box:'Cadre',img:'Photo'};
 // note tout ce qui est dessiné pour chaque bloc (haut, bas, gauche, droite)
 function bklInk(b,x0,y0,x1,y1){ if(!b) return; if(y0<b.y0) b.y0=y0; if(y1>b.y1) b.y1=y1; if(x0<b.x0) b.x0=x0; if(x1>b.x1) b.x1=x1; }
 function bklPx(doc,get,dry){
@@ -60,7 +60,7 @@ function bklFreeze(R){
 // ── dessin ──
 function bklEl(doc,F,e){
   var S=BK_ST, P=S.pal, c=e.c==='a'?P.acc:e.c==='w'?[255,255,255]:P.ink, x=e.x, y=e.y, w=e.w; doc.setDrawColor.apply(doc,c); doc.setTextColor.apply(doc,c);
-  if(e.t==='line'){ doc.setLineWidth(1.3*(e.sz||1)); doc.line(x,y,x+w,y); return 14; } if(e.t==='box'){ doc.setLineWidth(1.3*(e.sz||1)); doc.rect(x,y,w,e.h||90,'S'); return e.h||90; }
+  if(e.t==='img'){ try{ doc.addImage(S.print==='n'&&BKS.gray[e.src]||e.src,/^data:image\/png/.test(e.src)?'PNG':'JPEG',x,y,w,e.h,undefined,'FAST'); }catch(q){} return e.h; } if(e.t==='line'){ doc.setLineWidth(1.3*(e.sz||1)); doc.line(x,y,x+w,y); return 14; } if(e.t==='box'){ doc.setLineWidth(1.3*(e.sz||1)); doc.rect(x,y,w,e.h||90,'S'); return e.h||90; }
   var nt=e.t==='note', pd=nt?11:0, fk=e.f||(nt?'caveat':''), f=fk&&bkdFont(doc,fk)||F, p=bkpOf(fk), fs=(nt?14:12)*(p&&p.t||1)*(e.sz||1), lh=fs*(nt?1.1:1.28), L, h; doc.setFont(f,e.t==='txt'&&e.b?'bold':'normal'); doc.setFontSize(fs); L=[]; String(e.s||'').split('\n').forEach(function(s){ L=L.concat(s.trim()?doc.splitTextToSize(s,w-2*pd):['']); }); h=L.length*lh+2*pd;
   if(nt){ doc.setFillColor.apply(doc,S.print==='c'?P.beige:[245,245,245]); doc.rect(x,y,w,h,'F'); doc.setFillColor.apply(doc,P.acc); doc.rect(x,y,3,h,'F'); }
   doc.setTextColor.apply(doc,c); L.forEach(function(s,i){ doc.text(s,e.al==='center'?x+w/2:e.al==='right'?x+w-pd:x+pd+(nt?3:0),y+pd+lh*i+fs*.86,{align:e.al||'left'}); }); return h;

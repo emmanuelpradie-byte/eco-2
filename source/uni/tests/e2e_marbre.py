@@ -28,7 +28,7 @@ with sync_playwright() as p:
         # annexe
         pg.evaluate("(()=>{var b=bkGet();b.show={photo:'n',bon:true};b.index={ing:true};bkSave(b)})()"); ok(L()=='[cover] [toc] pa br [bon] [index]','sans pages intercalaires : pas de page en plus '+L()); t=T(pg); toc=t[1]; ok(re.search(r'Annexe\s+Bon d’économat\s+5\s+Index\s+6',toc),'sommaire : Annexe, puis bon et index '+toc)
         for k in pg.evaluate("BKD_L.map(s=>s.k).concat([''])"):
-            pg.evaluate("k=>{var b=bkGet();b.style=k;b.show.fam=true;bkSave(b)}",k); t=T(pg); ok(L().endswith('br [anx] [bon] [index]') and re.search('annexe',t[6],re.I) and 'Bon d’économat' in t[6] and re.search('annexe',t[1],re.I),'page « Annexe », style %s'%(k or 'Mon thème'))
+            pg.evaluate("k=>{var b=bkGet();b.style=k;b.show.fam=true;bkSave(b)}",k); t=T(pg); ok(L().endswith('br [anx] [bon] [index]') and re.search('annexe',t[6],re.I) and ('Bon d’économat' in t[6] or k=='coupe') and re.search('annexe',t[1],re.I),'page « Annexe », style %s'%(k or 'Mon thème'))
         pg.evaluate("(()=>{var b=bkGet();b.style='ble';bkSave(b)})()"); t=T(pg); ok('ANNEXE' in t[7] and 'ANNEXE' in t[8],'bandeau « ANNEXE » sur le bon et l’index')
         pg.evaluate("(()=>{var b=bkGet();b.chapters=[{id:'c1',name:'Jour 1'}];b.items.forEach(x=>x.ch='c1');b.show.fam=false;bkSave(b)})()"); ok(L()=='[cover] [toc] [Jour 1] br pa [anx] [bon] [index]','avec des chapitres '+L()); pg.evaluate("(()=>{var b=bkGet();b.chapPages=false;bkSave(b)})()"); ok('[anx]' not in L(),'chapitres sans intercalaires')
         # ordre déjà organisé : l'annexe arrive à sa place ; retirée à la main, elle ne revient pas

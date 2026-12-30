@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30g',date:'30 décembre 2026',items:[
+    ['grid','Toutes les pages du livre','Couverture, sommaire, intercalaires, textes, bon, index : touche une page dans l’aperçu pour déplacer ses blocs, les fixer, réécrire un titre ou changer sa police. Pareil pour les recettes avec « Mon thème » et tes styles.'],
+    ['image','Des photos partout','Ajoute une photo sur n’importe quelle page avec « Ajouter ». Le bouton « Ajouter une photo » est de retour sur les recettes sans photo, et un appui long dans l’aperçu ouvre les options.'],
+    ['check','Enregistrer avant de quitter','En quittant un livre ou une page modifiée, l’appli demande si tu veux enregistrer.']]},
   {id:'2026-12-30f',date:'30 décembre 2026',items:[
     ['sparkle','Style « Coupe de France » refait','Les crèmes et garnitures sont sur la page de leur recette, chacune sous son titre. La photo reste toujours à gauche, la recette en face. Le grand nom du chapitre est dans la bande.'],
     ['edit','Argumentation commerciale','Avec ce style, écris « Argumentation commerciale : » puis ton texte à la fin de la méthode : il se place dans un cadre en bas de page.']

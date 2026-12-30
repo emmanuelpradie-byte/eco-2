@@ -79,6 +79,11 @@ function mbPose(doc,src,x,y,w,h,ent){
   var P=doc.__mbw, pg, A=MB.al[src]; try{ pg=P&&P[doc.getCurrentPageInfo().pageNumber]; }catch(e){} if(!pg||!MB.cv[pg.id]) return false;
   var PW=595.28, PH=841.89, r=A.width/A.height, iw, ih, X, Y, s, fo=BKD_FO[src]||[.5,.5], Z=BKC.z; if(Z){ s=(ent?Math.min(w/r,h):Math.max(w/r,h))*(Z.s||1); iw=s*r; ih=s; X=x+(w-iw)*(ent?.5:fo[0])+(Z.x||0)*w; Y=y+(h-ih)*(ent?.5:fo[1])+(Z.y||0)*h; if(ent){ x=0; w=PW; if(y>PH/6) h=PH-y; else { h+=y; y=0; } } } else if(ent){ s=Math.min(w/r,h); iw=s*r; ih=s; X=x+(w-iw)/2; Y=y+(h-ih)/2; x=X; y=Y; w=iw; h=ih; } else { s=Math.max(w/r,h); iw=s*r; ih=s; X=x+(w-iw)*fo[0]; Y=y+(h-ih)*fo[1]; }
   var x2=Math.min(PW,x+w), y2=Math.min(PH,y+h); x=Math.max(0,x); y=Math.max(0,y); w=x2-x; h=y2-y; if(w<4||h<4) return false;
+  if(doc.bz&&doc.bz.pose(src,x,y,w,h,X,Y,iw,ih)) return true;   // page en blocs : posé plus tard, à sa place
+  return mbPut(doc,src,x,y,w,h,X,Y,iw,ih);
+}
+function mbPut(doc,src,x,y,w,h,X,Y,iw,ih){
+  var PW=595.28, PH=841.89, A=MB.al[src], P=doc.__mbw, pg=P&&P[doc.getCurrentPageInfo().pageNumber]; if(!pg||!MB.cv[pg.id]||!A) return false;
   var key=[pg.id,pg.rot,src.length,src.slice(-60),x,y,w,h,X,Y,iw].map(function(v){ return typeof v==='number'?v.toFixed(1):v; }).join('|');
   if(!MB.mix[key]){ var z=Math.min(2.6,1100/Math.max(w,h),Math.max(1.6,A.width/iw)), c=document.createElement('canvas'), g=c.getContext('2d'), v=MB.cv[pg.id]; c.width=Math.round(w*z); c.height=Math.round(h*z); g.imageSmoothingQuality='high'; var kx=c.width/w, ky=c.height/h;
     g.save(); g.scale(kx,ky); g.translate(-x,-y); if(pg.rot){ g.translate(PW,PH); g.rotate(Math.PI); } g.drawImage(v,0,0,PW,PH); g.restore(); g.drawImage(A,(X-x)*kx,(Y-y)*ky,iw*kx,ih*ky); if(Object.keys(MB.mix).length>90) MB.mix={}; MB.mix[key]=c.toDataURL('image/jpeg',.88); c.width=1; }
