@@ -186,7 +186,7 @@ function shrIsMine(row){ return !row.base&&shrOwn(row); }
 function updSharedCount(){ var n=document.getElementById('rt-shared-n'); if(n){ var c=sharedList().length; n.textContent=c?' '+c:''; } }
 // filtres communs aux éléments partagés (onglet « Partagées » et page Partage)
 var SH_SORTS=[['new','Plus récentes'],['old','Plus anciennes'],['az','Nom : A → Z'],['za','Nom : Z → A'],['cheap','Coût croissant'],['dear','Coût décroissant']];
-var SH_TYPES=[['rec','Recettes'],['bon','Bons d’économat'],['pdf','PDF'],['img','Images']];
+var SH_TYPES=[['book','Livres'],['rec','Recettes'],['bon','Bons d’économat'],['pdf','PDF'],['img','Images']];
 function shOwnerKey(x){ return shrIsMine(x)?'__me__':x.owner; }
 function shFilterDefs(ctx,rows,o){
   o=o||{}; var defs=[], recs=rows.filter(function(x){ return shType(x)==='rec'; });

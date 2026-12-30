@@ -17,7 +17,7 @@ with sync_playwright() as p:
         if vif: pg.evaluate("u=>{bkR('zv1').image=u;var b=bkGet();b.show.photo='b';bkSave(b)}",'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'vignette.jpg'),'rb').read()).decode())
         u=pg.evaluate(R,k)[1]; m=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB'); w,h=m.size; z=w/595.28
         T,S=pg.evaluate("k=>{var s=BK_STYLES.find(x=>x.k===k);return [s.tbl,s.foot==='bande']}",k); # haut de la recette, assez grand pour être lu
-        x0,cw={'ble':(110,485),'nuit':(34,527),'feuillete':(26,543),'gouter':(34,527),'stage':(34,480),'livret':(34,527),'cahier':(22,551)}.get(k,(110,375)); ch=cw/1.414
+        x0,cw={'ble':(110,485),'coupe':(100,495),'nuit':(34,527),'feuillete':(26,543),'gouter':(34,527),'stage':(34,480),'livret':(34,527),'cahier':(22,551)}.get(k,(110,375)); ch=cw/1.414
         g=m.convert('L'); bg=g.getpixel((int(x0*z)+4,int(64*z))); y0=next(y for y in range(int(56*z),h) if any(abs(g.getpixel((x,y))-bg)>60 for x in range(int(x0*z),int((x0+cw-(66 if S else 4))*z),2)))/z-26
         if vif: x0,cw,y0,ch={'cosmos':(34,527,60),'carnet':(30,535,60),'encres':(30,535,60)}[k]+(0,); ch=cw/1.414
         W=m.crop((int(x0*z),int(y0*z),int((x0+cw)*z),int((y0+ch)*z))).resize((424,300),Image.LANCZOS)

@@ -5,16 +5,16 @@
 // modifiable par son seul auteur. Un dossier peut avoir un mot de passe :
 // le serveur cache alors son contenu à ceux qui ne l'ont pas saisi.
 var PART={tab:'others',q:'',open:null,acct:null};
-var PT_NAMES={rec:['recette','recettes'],bon:['bon','bons'],pdf:['PDF','PDF'],img:['image','images'],doc:['document','documents']};
+var PT_NAMES={book:['livre','livres'],rec:['recette','recettes'],bon:['bon','bons'],pdf:['PDF','PDF'],img:['image','images'],doc:['document','documents']};
 
 function partConnectHTML(){
   return '<div class="empty shr-empty"><span class="empty-i">'+ic('users')+'</span><div class="empty-t">Partage</div>'+
     '<div class="empty-s">Connecte-toi à ton espace en ligne pour voir les recettes, bons et documents partagés par les autres, et partager les tiens. Chacun garde son espace perso.</div>'+
     '<button class="btn btn-gold btn-sm" style="margin-top:12px" onclick="goPage(\'backup\');setTimeout(function(){var c=document.getElementById(\'cl-card\');if(c)c.scrollIntoView({block:\'start\'});},60)">'+ic('user')+' Se connecter</button></div>';
 }
-function shType(x){ var t=x&&x.data&&x.data.type; return t==='bon'||t==='doc'?t:'rec'; }
+function shType(x){ var t=x&&x.data&&x.data.type; return t==='bon'||t==='doc'||t==='book'?t:'rec'; }
 function partCountLabel(c){
-  var p=[]; ['rec','bon','pdf','img','doc'].forEach(function(k){ var n=c[k]||0; if(n) p.push(n+' '+PT_NAMES[k][n>1?1:0]); });
+  var p=[]; ['book','rec','bon','pdf','img','doc'].forEach(function(k){ var n=c[k]||0; if(n) p.push(n+' '+PT_NAMES[k][n>1?1:0]); });
   return p.join(' · ')||'vide';
 }
 function partCountRows(rows){ var c={}; rows.forEach(function(x){ var t=partSecType(x); c[t]=(c[t]||0)+1; }); return c; }
@@ -147,6 +147,7 @@ function partTile(x){
     return '<div class="rt sh-doc" onclick="openSharedDoc(\''+escJS(x.id)+'\')"><div class="rt-ph" style="--ch:8"><span class="rt-em rt-ic">'+ic(pdf?'pdf':'image')+'</span></div>'+
       '<div class="rt-b"><div class="rt-n">'+esc(d.name)+'</div><div class="rt-m">'+(pdf?'PDF':'Image')+' · '+attSize(a.size||d.size)+'</div><div class="rt-c">'+ic('file')+' Document</div></div></div>';
   }
+  if(t==='book') return abCard(x);
   var img=d.image&&d.image.length>4;
   var ph=img?'<img src="'+esc(d.image)+'" alt="" loading="lazy">':'<span class="rt-em">'+(d.image||ic('book'))+'</span>';
   var copied=recipes.some(function(r){ return r.fromShared&&r.fromShared.id===x.id; });
@@ -155,10 +156,10 @@ function partTile(x){
     '<div class="rt-b"><div class="rt-n">'+esc(d.name)+'</div><div class="rt-m">'+fKg(d.weight||0)+' · '+fEur(d.cost||0)+(d.time?' · '+ic('clock')+' '+fDur(d.time):'')+'</div><div class="rt-c">'+catDot(d.cat||'')+esc(d.cat||'')+'</div></div></div>';
 }
 // contenu d'un dossier rangé en sections séparées : Recettes · Bons · PDF · Images
-var PSEC=[['rec','book','Recettes'],['bon','bon','Bons d’économat'],['pdf','pdf','PDF'],['img','image','Images']];
+var PSEC=[['book','book','Livres'],['rec','book','Recettes'],['bon','bon','Bons d’économat'],['pdf','pdf','PDF'],['img','image','Images']];
 function partSecType(x){ var t=shType(x); if(t!=='doc') return t; var a=(x.data.attachments||[])[0]||{}; return attIsPdf(a.mime?a:x.data.mime)?'pdf':'img'; }
 function partSecsHTML(rows){
-  var g={rec:[],bon:[],pdf:[],img:[]};
+  var g={book:[],rec:[],bon:[],pdf:[],img:[]};
   rows.forEach(function(x){ g[partSecType(x)].push(x); });
   Object.keys(g).forEach(function(k){ g[k]=shSort('part',g[k]); });
   return PSEC.filter(function(t){ return g[t[0]].length; }).map(function(t){
@@ -186,7 +187,7 @@ function partOthersHTML(){
     PART.acct=rows[0].owner;
     var f=rows[0].data.folder, owner=partOwnerName(rows[0]);
     var todo=rows.filter(function(x){ var t=shType(x); return t==='rec'?!recipes.some(function(r){ return r.fromShared&&r.fromShared.id===x.id; }):(t==='bon'&&!partCopiedBon(x)); }).length;
-    var copyable=rows.filter(function(x){ return shType(x)!=='doc'; }).length;
+    var copyable=rows.filter(function(x){ var t=shType(x); return t==='rec'||t==='bon'; }).length;
     var qa=partMatch(owner+' '+f), lk=partLockFor(rows[0].owner,f);
     return mkBack(owner,'PART.open=null;partBody()')+
       '<div class="pf-head"><span class="pf-ic">'+ic('folder')+(lk?'<i class="pf-lk">'+ic('unlock')+'</i>':'')+'</span><div class="pf-b"><div class="pf-n big">'+esc(f)+'</div><div class="pf-s">Dossier de '+esc(owner)+' · '+partCountLabel(partCountRows(rows))+(lk?' · protégé par mot de passe':'')+'</div></div>'+pvBtn(rows[0].owner,f)+

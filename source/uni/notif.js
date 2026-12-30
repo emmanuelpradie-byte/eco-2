@@ -87,7 +87,7 @@ function updBell(){
   b.classList.toggle('has',n>0);
 }
 function ntfItemHTML(n){
-  var d=n.x.data, who=esc(n.x.owner_name||'Quelqu’un'), t=shType(n.x), what=t==='bon'?'le bon':(t==='doc'?'le document':'la recette');
+  var d=n.x.data, who=esc(n.x.owner_name||'Quelqu’un'), t=shType(n.x), what=t==='bon'?'le bon':(t==='doc'?'le document':t==='book'?'le livre':'la recette');
   var when=new Date(n.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(n.k==='upd') return '<div class="ntf upd">'+
       '<span class="ntf-ic">'+ic('refresh')+'</span><div class="ntf-b"><div class="ntf-t"><b>'+who+'</b> a modifié '+what+' « '+esc(d.name)+' »</div>'+
@@ -95,7 +95,7 @@ function ntfItemHTML(n){
       '<div class="ntf-a">'+(t==='rec'?'<button class="btn btn-ghost btn-xs" onclick="closeNotifs();openShared(\''+escJS(n.x.id)+'\')">'+ic('eye')+' Voir</button>':'')+
       (t==='rec'?'<button class="btn btn-gold btn-xs" onclick="ntfUpdateCopy(\''+escJS(n.x.id)+'\')">'+ic('download')+' Mettre à jour ma copie</button>':'')+
       '<button class="btn btn-ghost btn-xs" onclick="ntfIgnore(\''+escJS(n.x.id)+'\')">Ignorer</button></div></div></div>';
-  var open=t==='bon'?'openSharedBon':(t==='doc'?'openSharedDoc':'openShared');
+  var open=t==='bon'?'openSharedBon':(t==='doc'?'openSharedDoc':t==='book'?'abOpen':'openShared');
   return '<div class="ntf new'+(n.unread?' unread':'')+'">'+
     '<span class="ntf-ic">'+ic(t==='bon'?'bon':(t==='doc'?'file':'book'))+'</span><div class="ntf-b"><div class="ntf-t"><b>'+who+'</b> a partagé '+what+' « '+esc(d.name)+' »'+(d.folder?' dans « '+esc(d.folder)+' »':'')+'</div>'+
     '<div class="ntf-s">'+when+'</div>'+
