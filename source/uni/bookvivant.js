@@ -104,7 +104,7 @@ function bkvRiso(src,ink,paper,W,H,Z){
 // ── préparation avant le dessin : une seule fois par photo ──
 function bkvPrep(b){
   var S=bksDef(b); if(!S.vif) return Promise.resolve(); BKV.tk=S.tk||BKV_TK; var ch0=bkChaps(b).length, pr=b.print==='l'||b.print==='n'?b.print:'c', st, L=[], cur={k:S.k,pr:pr,rec:{},cat:{},cov:null,toc:null}; try{ st=bksStyle(b); bkWith(b,function(){ bkExpand(b,bkSorted(b)).forEach(function(x){ var r=bkR(x.id); if(bkdHasPh(r)&&BKD_IM[r.image]) L.push({id:r.id,s:BKD_IM[r.image].s,c:ch0&&bkGroupOf(b,r.id)!=='__none'&&bkGroupOf(b,r.id)!=='__sub'?(bkChaps(b).find(function(z){ return z.id===bkGroupOf(b,r.id); })||{}).name:bkCatOf(r),pl:bkdPlc(b,r.id)}); }); }); }catch(e){ if(window.console) console.warn(e); }
-  L=L.filter(function(x){ return x.pl.t!=='n'; }); BKV.cur=cur; if(S.k==='carnet') return Promise.resolve();
+  L=L.filter(function(x){ return x.pl.t!=='n'; }); L.forEach(function(x){ var o=x.pl.r&&bkGetItem(b,x.id); if(o&&o.ly&&o.ly.ps&&bklOn(o.ly,x.pl.r)) x.pl=Object.assign({},x.pl,{r:null,p:o.ly.ps==='b'?'b':'h'}); }); BKV.cur=cur; if(S.k==='carnet') return Promise.resolve();
   var cov=(b.cover||{}).img, a=(b.cover||{}).auto||'', C=[], ch=Promise.resolve(); if(a!=='non'){ var w=BK_ST; BK_ST=null; try{ C=bkdCovPh(b).map(function(x){ return x.s; }); } finally { BK_ST=w; } if(b.show&&b.show.photo==='n'&&!a) C=[]; } if(cov&&BKD_IM[cov]) cov=BKD_IM[cov].s; if(cov) C=[cov].concat(C);
   function go(f){ ch=ch.then(f).catch(function(e){ if(window.console) console.warn('style',e); }); }
   function mk(key,f){ if(S.tk) key+='|'+S.tk.k; return BKV.im[key]?Promise.resolve(BKV.im[key]):f().then(function(u){ if(u) BKV.im[key]=u; return u; }); } function id(s){ return s.length+s.slice(-48); }

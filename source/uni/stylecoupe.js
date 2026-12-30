@@ -68,7 +68,7 @@ function cpNum(doc,F,n,side){ doc.setFont(F,'bold'); doc.setFontSize(14); doc.se
 function cpFiche(doc,F,f,first,Z,probe,o){
   o=o||{}; var S=BK_ST, P=S.pal, C=f.cp, INK=P.ink, PW=CPM.PW, PH=CPM.PH, OB=f.ob||null, REC=!probe&&!OB&&window.BKL_REC||null, y0t=o.top||0; if(REC) doc=bklRecDoc(doc,REC);
   var pg, side, L, R, y=0, fs=1, last, FP, BOT=PH-58, cont=!!o.top;
-  function geo(){ if(OB){ L=OB.x; R=OB.x+OB.w; return; } L=side==='l'?124:74; R=L+397; }
+  function geo(){ if(OB){ var d=OB.k==='t'?0:8; L=OB.x+d; R=OB.x+OB.w-d; return; } L=side==='l'?124:74; R=L+397; }
   function col(c){ doc.setTextColor.apply(doc,c); } function ft(st,sz){ doc.setFont(F,st); doc.setFontSize(sz*fs); } function rule(w){ doc.setDrawColor.apply(doc,INK); doc.setLineWidth(w); doc.line(L,y+w/2,R,y+w/2); y+=w; } function bar(x,a,b){ doc.setDrawColor.apply(doc,INK); doc.setLineWidth(1.5); doc.line(x,a,x,b); }
   function tag(k){ if(REC) REC.tag(k,L-8,R+8,pg-FP+1); } function hit(t,x,yy,w,h,q){ if(!probe&&window.BK_HITS&&f.hid) BK_HITS.push(Object.assign({p:pg,t:t,id:f.hid,x:x,y:yy,w:w,h:h},q||{})); }
   function chrome(){ if(probe) return; doc.setFillColor(255,255,255); doc.rect(0,0,PW,PH,'F'); cpBand(doc,F,{lab:C.lab,num:window.FICHE_NONUM?0:pg,side:side,lg:C.lg}); }
@@ -76,7 +76,7 @@ function cpFiche(doc,F,f,first,Z,probe,o){
   function room(h){ if(OB||y+h<=BOT) return false; newPage(); return true; }
   // titre
   function title(c,w){
-    var ts=(OB?24*(OB.sz||1)*Z:24.5), T, A=OB&&OB.al||'center', x=A==='left'?L:A==='right'?R:OB?(L+R)/2:(side==='l'?321:269.5); w=w||(OB?R-L:402); bkTF(doc,F,'bold',f.name); if(!OB) for(var t1=24.5;t1>=21;t1-=.5){ doc.setFontSize(t1); if(doc.getTextWidth(f.name)-f.name.length*t1*.018<=408){ ts=t1; w=440; break; } } for(;ts>13;ts-=1){ doc.setFontSize(ts); T=doc.splitTextToSize(f.name,w); if(T.length<=2&&f.name.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=w; })) break; } T=bkdBal(doc,f.name,w).slice(0,3); tag('t');
+    var ts=(OB?24*(OB.sz||1)*Z:24.5), T, A=OB&&OB.al||'center', x=A==='left'?L:A==='right'?R:OB?(L+R)/2:(side==='l'?321:269.5); w=w||(OB?R-L:402); bkTF(doc,F,'bold',f.name); if(!OB||R-L>=408&&(OB.sz||1)*Z===1) for(var t1=24.5;t1>=21;t1-=.5){ doc.setFontSize(t1); if(doc.getTextWidth(f.name)-f.name.length*t1*.018<=408){ ts=t1; w=440; break; } } for(;ts>13;ts-=1){ doc.setFontSize(ts); T=doc.splitTextToSize(f.name,w); if(T.length<=2&&f.name.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=w; })) break; } T=bkdBal(doc,f.name,w).slice(0,3); if(REC) REC.tag('t',x-206.5,x+206.5,pg-FP+1);
     var y1=y; col(INK); T.forEach(function(t,i){ if(i) y+=ts; doc.setFontSize(ts); bkdSp(doc,t,x,y,-ts*.018,A); }); hit('name',L,y1-ts,R-L,y-y1+ts+4,{v:f.name}); if(C.yd){ y+=15; doc.setFont(F,'normal'); doc.setFontSize(10); doc.text(C.yd,x,y,{align:A}); } tag('');
   }
   var thick=true, AX;
@@ -101,7 +101,7 @@ function cpFiche(doc,F,f,first,Z,probe,o){
   function rich(X){ if(!X.length) return; tag('m'); X.forEach(function(pr){ y+=4; y=rtePdf(doc,F,pr.html,{L:L,R:R,y:y,ink:INK,size:10*fs,brk:function(h,yy){ y=yy; room(h); return y; }}); }); tag(''); }
   function content(D,q,p){ D.g.forEach(function(G){ rows(G,q,G.x||C.mg===1||C.tight||D.g.length>4||D.g.length>1&&q<14?14.8:22.4); }); D.m.forEach(function(B){ meth(B,p); }); tag(D.m.length?'m':'i'); if(D.g.length||D.m.length) rule(D.m.length||D.g.length>1?3:1.6); tag(''); }
 
-  if(OB){ pg=probe?1:doc.getNumberOfPages(); side='r'; geo(); fs=Z||1; AX=(L+R)/2; if(OB.k==='base'){ if(!first&&!probe){ doc.addPage(); pg=doc.getNumberOfPages(); } side=CP.after||pg%2?'r':'l'; geo(); chrome(); return {y:0}; } y=OB.y;
+  if(OB){ pg=probe?1:doc.getNumberOfPages(); side='r'; geo(); fs=Z||1; AX=(L+R)/2; if(OB.k==='base'){ if(!first&&!probe){ doc.addPage(); pg=doc.getNumberOfPages(); } side=CP.old||CP.after||pg%2?'r':'l'; geo(); chrome(); return {y:0}; } y=OB.y;
     if(OB.k==='t'){ y+=24*(OB.sz||1)*Z; title(1); } if(OB.k==='i'){ C.pages.forEach(function(D){ D.g.forEach(function(G){ rows(G,14*fs,22.4); }); }); rule(1.6); if(C.tb) table(C.tb); } if(OB.k==='m'){ C.pages.forEach(function(D){ D.m.forEach(function(B){ meth(B,12*fs); }); }); rule(2.8); rich(C.rich); } if(OB.k==='a') arg(OB.y+4,fs); return {y:y,pages:pg,pg:pg}; }
   if(!first&&!probe&&!cont) doc.addPage(); pg=probe?(o.pg||1):doc.getNumberOfPages(); FP=last=pg; side=o.side||(o.after||pg%2?'r':'l'); geo(); if(REC){ REC.z=1; REC.ls=1; REC.fp=FP; } if(!cont) chrome();
   // la plus grande taille qui tient : celle du livret, puis plus serré, puis sur deux pages

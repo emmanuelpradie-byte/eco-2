@@ -353,7 +353,7 @@ function boNewSec(keys){
     var c=K?boPlace(K,BO.secs.indexOf(s),s.items.length):[]; boDone(); boTold(c); var h=document.querySelector('#bo-grid .bo-sec[data-s="'+s.id+'"]'); if(h) h.scrollIntoView({block:'center'});
   });
 }
-function boRenSec(id){ var s=BO.secs.find(function(x){ return x.id===id; }); if(!s) return; boAskName(s.ch?'Renommer le chapitre':'Renommer dans ce livre',s.name,'Renommer',function(n){ s=BO.secs.find(function(x){ return x.id===id; }); if(!s||n===s.name) return; boSnap('renommer'); s.name=n; s.sub=!s.ch&&n===BK_SUB; if(s.page&&s.page.k==='fam') s.page.id=n; boDone(); }); }
+function boRenSec(id){ var s=BO.secs.find(function(x){ return x.id===id; }); if(!s) return; boAskName(s.ch?'Renommer le chapitre':'Renommer dans ce livre',s.name,'Renommer',function(n){ s=BO.secs.find(function(x){ return x.id===id; }); if(!s||n===s.name) return; boSnap('renommer'); if(!s.ch&&!s.was) s.was=s.name; s.name=n; s.sub=!s.ch&&n===BK_SUB; if(s.page&&s.page.k==='fam') s.page.id=n; boDone(); }); }
 function boSortCat(){
   boSnap('ranger de A à Z'); var by={}, L=[], st=BO.secs[0], en=BO.secs.filter(function(s){ return s.kind==='end'||s.kind==='anx'; });
   BO.secs.forEach(function(s){ if(s.kind!=='cat') return; var o=by[s.name]; if(o){ o.items=o.items.concat(s.items); if(!o.page) o.page=s.page; } else { by[s.name]=s; L.push(s); } });
@@ -377,6 +377,8 @@ function boBook(){
     if(C){ if(it){ if((it.ch||'')!==(s.ch||'')) it.ch=s.ch||''; } if(!it||b.subCat[e.id]==='c') b.subCh[e.id]=s.ch||''; }
     else if(s.name===(r.cat||'Sans catégorie')) delete b.recCat[e.id]; else b.recCat[e.id]=s.name; }); }); });
   ['recCat','subCat','subCh'].forEach(function(k){ if(!Object.keys(b[k]).length) delete b[k]; });
+  // catégorie renommée : ce qu'on a déplacé sur sa page la suit
+  if(b.pl){ var F={}; S.forEach(function(s){ if(s.was&&s.was!==s.name) F[s.was]=s.name; }); b.pl=bzPlRen(b.pl,F); }
   b.layout=BO.lay.map(function(e){ var o={k:e.k}; if(e.id) o.id=e.id; if(e.att) o.att={id:e.att.id,name:e.att.name}; if(e.k==='ext') o.p=e.p; if(e.rot) o.rot=e.rot; return o; });
   b.layoutKnown=bkWith(b,function(){ return bkCanon(b,bkExpand(b,bkSorted(b))).map(bkKey); }); BK_AUTO={};
   boBook.gone=gone.length; return b;

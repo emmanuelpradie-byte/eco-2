@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30h',date:'30 décembre 2026',items:[
+    ['lock','Fixer ne décale plus rien','Quand tu fixes un texte ou une photo, la page reste exactement pareille. Et quand tu déplaces un autre bloc, ce qui est fixé reste à sa place.'],
+    ['list','Un seul nom partout','Change le titre d’une page intercalaire : la catégorie et le sommaire suivent. Dans le sommaire, « Modifier » sur la liste permet de renommer catégories, chapitres et textes d’un coup.']]},
   {id:'2026-12-30g',date:'30 décembre 2026',items:[
     ['grid','Toutes les pages du livre','Couverture, sommaire, intercalaires, textes, bon, index : touche une page dans l’aperçu pour déplacer ses blocs, les fixer, réécrire un titre ou changer sa police. Pareil pour les recettes avec « Mon thème » et tes styles.'],
     ['image','Des photos partout','Ajoute une photo sur n’importe quelle page avec « Ajouter ». Le bouton « Ajouter une photo » est de retour sur les recettes sans photo, et un appui long dans l’aperçu ouvre les options.'],

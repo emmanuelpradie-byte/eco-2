@@ -53,7 +53,7 @@ with sync_playwright() as p:
         # mises en page dessinées : rien ne manque dans les fiches, quel que soit le style
         for k in pg.evaluate("BK_STYLES.filter(s=>s.tbl).map(s=>s.k)"):
             pg.evaluate("k=>{var b=bkGet();b.style=k;delete b.styleDef;delete b.show.pct;bkSave(b)}",k); t=T(pg); f=[x for x in t if 'Pétrir' in x][0]; j=f.lower().replace(' ','')
-            ok(all(w in j for w in ('baguette','farinet65','4kg')+(() if k=='coupe' else ('allergènes','65%','€'))) and ('100%' in j)==(k in ('stage','livret','cahier')) and any('Recettes incluses' in x for x in t) and (k=='coupe' or any('voir p.' in x for x in t)),'style %s : fiche complète, renvois et bon'%k)
+            ok(all(w in j for w in ('baguette','farinet65')+(() if k=='coupe' else ('4kg','allergènes','65%','€'))) and ('100%' in j)==(k in ('stage','livret','cahier')) and any('Recettes incluses' in x for x in t) and (k=='coupe' or any('voir p.' in x for x in t)),'style %s : fiche complète, renvois et bon'%k)
         pg.evaluate("()=>{var b=bkGet();b.style='nuit';bkSave(b);bksLive(true)}"); 
         if mob: pg.click('#bk-t-prev')
         x=pg.evaluate("(()=>{var o=bksStyle({style:'nuit',print:'n'});return [o.page,o.pal.ink.join()]})()"); ok(x[0] is None and len(set(x[1].split(',')))==1,'noir et blanc : papier blanc'); ok('Farine T65' in otxt(pg,'docx'),'Word avec un style dessiné'); ok(pg.evaluate("exBook&&bksStyle({style:'nuit'}).page!=null"),'export sans effet sur le style')

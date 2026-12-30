@@ -245,7 +245,7 @@ function bksRot(H,rg){ var R=(rg||[]).filter(function(x){ return x.rot; }); retu
 function bksEntry(p){ if(BKS.fm==='duo'||!BKS.ranges) return null; var g=BKS.ranges.find(function(x){ return p>=x.from&&p<=x.to; }); return g&&BKS.lay[g.e]; }
 function BKS_AR0(){ return 595.28/841.89; }   // page couchée : hauteur connue d'avance, l'aperçu ne saute pas
 function bksPages(doc,v1){
-  var box=document.getElementById('bka-pg'), n=doc.numPages; document.getElementById('bka-n').textContent=n+' page'+(n>1?'s':'');
+  var box=document.getElementById('bka-pg'), n=doc.numPages, nb=document.getElementById('bka-n'); if(!box||!nb) return; nb.textContent=n+' page'+(n>1?'s':'');
   var L=[].slice.call(box.querySelectorAll('.bka-1')); if(!L.length) box.innerHTML='';
   for(var i=L.length;i<n;i++){ var d=document.createElement('div'); d.className='bka-1'; d.innerHTML='<div class="bka-tl"></div><div class="bka-sh"><canvas></canvas><button type="button" class="bka-go" onclick="bksOpen('+(i+1)+')"></button><div class="bka-hs"></div></div><small>'+(i+1)+'</small>'; box.appendChild(d); }
   L=[].slice.call(box.querySelectorAll('.bka-1')); L.slice(n).forEach(function(x){ x.remove(); });

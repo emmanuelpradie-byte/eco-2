@@ -87,10 +87,11 @@ function bzBox(d,b,B,c){ c=c||{}; var s=c.sz||1; if(B.ed&&(c.tx!=null||c.f||c.al
 function bzHit(a,c){ return a.x<c.x+c.w-2&&c.x<a.x+a.w-2&&a.y<c.y+c.h-2&&c.y<a.y+a.h-2; }
 function bzSolve(d,b,C,ly,pr){
   var S={}, K=Object.keys(C).filter(function(k){ return C[k].w!=null; }), G=10; K.forEach(function(k){ S[k]=bzBox(d,b,C[k],(ly.b||{})[k]); S[k].k=k; }); if(!pr||!S[pr]) return S;
-  function big(k){ return C[k].ph&&S[k].w*S[k].h>13e4; } function free(a,c){ return big(a)||big(c)||bzHit(C[a],C[c]); }   // texte sur une grande photo, ou déjà l'un sur l'autre dans le style
+  function big(k){ return C[k].ph&&S[k].w*S[k].h>13e4; } var S0={}; K.forEach(function(k){ S0[k]=Object.assign({},S[k]); }); function home(k){ return k!==pr&&Math.abs(S[k].x-S0[k].x)<.5&&Math.abs(S[k].y-S0[k].y)<.5; }
+  function f0(a,c){ return big(a)||big(c)||bzHit(C[a],C[c]); } function free(a,c){ return f0(a,c)||home(a)&&home(c); }   // texte sur une grande photo, déjà l'un sur l'autre dans le style, ou deux blocs que personne n'a bougés
   var P=[S[pr]]; K.forEach(function(k){ if(k!==pr&&((ly.b||{})[k]||{}).k) P.push(S[k]); }); if(P.length>1){ var me=S[pr], bad=P.slice(1).filter(function(q){ return !free(pr,q.k)&&bzHit(me,q); }); if(bad.length){ var m=near(me,P.slice(1)); if(m){ me.x=m.x; me.y=m.y; } } }
   K.filter(function(k){ return P.indexOf(S[k])<0; }).sort(function(a,c){ return S[a].y-S[c].y; }).forEach(function(k){ var q=S[k]; if(P.some(function(o){ return !free(k,o.k)&&bzHit(o,q); })){ var m=near(q,P); if(m){ q.x=m.x; q.y=m.y; } } P.push(q); });
-  function near(q,P){ var best=null, L=[]; P.forEach(function(o){ if(free(q.k,o.k)) return; L.push([q.x,o.y+o.h+G],[q.x,o.y-q.h-G],[o.x+o.w+G,q.y],[o.x-q.w-G,q.y]); }); L.forEach(function(p){ var t={x:p[0],y:p[1],w:q.w,h:q.h}; if(t.x<-2||t.y<14||t.x+t.w>597||t.y+t.h>822) return; if(P.some(function(o){ return !free(q.k,o.k)&&bzHit(o,t); })) return; var c=Math.abs(p[0]-q.x)*1.3+Math.abs(p[1]-q.y); if(!best||c<best.c) best={x:p[0],y:p[1],c:c}; }); return best; }
+  function near(q,P){ var best=null, L=[]; P.forEach(function(o){ if(f0(q.k,o.k)) return; L.push([q.x,o.y+o.h+G],[q.x,o.y-q.h-G],[o.x+o.w+G,q.y],[o.x-q.w-G,q.y]); }); L.forEach(function(p){ var t={x:p[0],y:p[1],w:q.w,h:q.h}; if(t.x<-2||t.y<14||t.x+t.w>597||t.y+t.h>822) return; if(P.some(function(o){ return !f0(q.k,o.k)&&bzHit(o,t); })) return; var c=Math.abs(p[0]-q.x)*1.3+Math.abs(p[1]-q.y); if(!best||c<best.c) best={x:p[0],y:p[1],c:c}; }); return best; }
   return S;
 }
 // ── redessiner la page notée ── o : {pr, hole}
@@ -123,8 +124,42 @@ function bzNm(e){ if(e.k==='rec') return (bptRec(e.id)||{}).name||'Recette'; var
 function bzOpen(e,p){ var b=bkGet(); if(!e||bk2Frozen()) return false; if(bksDefOff(b,e)){ bpeOpen(e.id); return BPE.on; } var it; BPE.z=null; bpeShell(b,'z:'+bzKey(e),{z:{key:bzKey(e),e:e},rid:e.k==='rec'?e.id:null,pg:p||1},bzNm(e),e.k==='rec'?'Recette « '+bzNm(e)+' »':bzNm(e)); return true; }
 function bzLy(b){ return (b.pl||{})[BPE.z.key+'#'+((BPE.pg||1)-1)]||null; }
 // ce que la page montre et qu'on peut aussi changer ici : suivi dans l'historique
-function bzDat(b){ var e=BPE.z.e; if(e.k==='cover') return [b.title||'',b.sub||'',(b.cover||{}).z||null,(b.cover||{}).tp||'']; if(e.k==='chap') return (bkChaps(b).find(function(c){ return c.id===e.id; })||{}).name; if(e.k==='text') return (b.texts||[]).find(function(t){ return t.id===e.id; })||null; if(e.k==='rec'){ var i=bkGetItem(b,e.id)||{}; return [i.ov||null,i.m==null?1:i.m]; } return null; }
-function bzDatSet(b,v){ var e=BPE.z.e, o; if(e.k==='cover'){ b.title=v[0]; b.sub=v[1]; b.cover=Object.assign({},b.cover||{}); ['z','tp'].forEach(function(k,i){ if(v[2+i]) b.cover[k]=v[2+i]; else delete b.cover[k]; }); } else if(e.k==='chap'){ o=bkChaps(b).find(function(c){ return c.id===e.id; }); if(o&&v) o.name=v; } else if(e.k==='text'){ o=(b.texts||[]).find(function(t){ return t.id===e.id; }); if(o&&v) Object.assign(o,v); } else if(e.k==='rec'){ o=bkGetItem(b,e.id); if(o){ if(v[0]) o.ov=v[0]; else delete o.ov; o.m=v[1]; } } }
+function bzDat(b){ var e=BPE.z.e; if(e.k==='cover') return [b.title||'',b.sub||'',(b.cover||{}).z||null,(b.cover||{}).tp||'']; if(/^(chap|fam|toc)$/.test(e.k)) return bzNames(b).map(function(x){ return x.n; }); if(e.k==='text') return (b.texts||[]).find(function(t){ return t.id===e.id; })||null; if(e.k==='rec'){ var i=bkGetItem(b,e.id)||{}; return [i.ov||null,i.m==null?1:i.m]; } return null; }
+function bzDatSet(b,v){ var e=BPE.z.e, o; if(e.k==='cover'){ b.title=v[0]; b.sub=v[1]; b.cover=Object.assign({},b.cover||{}); ['z','tp'].forEach(function(k,i){ if(v[2+i]) b.cover[k]=v[2+i]; else delete b.cover[k]; }); } else if(/^(chap|fam|toc)$/.test(e.k)) bzRen(b,v); else if(e.k==='text'){ o=(b.texts||[]).find(function(t){ return t.id===e.id; }); if(o&&v) Object.assign(o,v); } else if(e.k==='rec'){ o=bkGetItem(b,e.id); if(o){ if(v[0]) o.ov=v[0]; else delete o.ov; o.m=v[1]; } } }
+// noms du livre, dans l'ordre : chapitres ou catégories, puis pages de texte
+function bzNames(b){
+  var o=[], seen={}; if(bkChaps(b).length) o=bkChaps(b).map(function(c){ return {k:'chap',id:c.id,n:c.name}; }); else bkWith(b,function(){ var a=BK_AUTO; try{ bkLayout(b,bkExpand(b,bkSorted(b))).forEach(function(e){ var r=e.k==='rec'&&bkR(e.id), n=r&&bkCatOf(r); if(!r||n===BK_SUB||seen[n]) return; seen[n]=1; o.push({k:'fam',id:n,n:n}); }); } finally{ BK_AUTO=a; } });
+  (b.texts||[]).forEach(function(t){ if(t.title) o.push({k:'text',id:t.id,n:t.title}); }); return o;
+}
+// renommer dans ce livre : la page, le sommaire et la catégorie changent ensemble ; l'ordre des pages reste
+function bzRen(b,L){
+  var N=bzNames(b), F={}, n=0; if(!Array.isArray(L)||L.length!==N.length) return 0;
+  N.forEach(function(x,i){ var v=String(L[i]||'').trim(); if(!v||v===x.n) return; if(x.k==='chap'){ bkChaps(b).find(function(c){ return c.id===x.id; }).name=v; n++; } else if(x.k==='text'){ b.texts.find(function(t){ return t.id===x.id; }).title=v; n++; } else { F[x.n]=v; n++; } });
+  if(!Object.keys(F).length) return n; var lay=bkWith(b,function(){ var a=BK_AUTO; try{ return bkLayout(b,bkExpand(b,bkSorted(b))).map(function(e){ var o=Object.assign({},e), r=e.k==='rec'&&bkR(e.id), c=e.k==='fam'?e.id:r?bkCatOf(r):null; if(c!=null&&F[c]){ if(e.k==='fam') o.id=F[c]; else o.__c=F[c]; } return o; }); } finally{ BK_AUTO=a; } });
+  b.recCat=Object.assign({},b.recCat||{}); lay.forEach(function(e){ if(!e.__c) return; var r=recipes.find(function(x){ return x.id===e.id; }); if(r&&(r.cat||'Sans catégorie')===e.__c) delete b.recCat[e.id]; else b.recCat[e.id]=e.__c; delete e.__c; }); if(!Object.keys(b.recCat).length) delete b.recCat;
+  var key=function(q){ return q.map(bkKey).join('|'); }, now2; if(b.layout){ b.layout=b.layout.map(function(e){ return e.k==='fam'&&F[e.id]?Object.assign({},e,{id:F[e.id]}):e; }); b.layoutKnown=(b.layoutKnown||[]).map(function(k){ return k.indexOf('fam:')===0&&F[k.slice(4)]?'fam:'+F[k.slice(4)]:k; }); }
+  now2=bkWith(b,function(){ var a=BK_AUTO; try{ return bkLayout(b,bkExpand(b,bkSorted(b))); } finally{ BK_AUTO=a; } }); if(key(now2)!==key(lay)){ b.layout=lay.map(function(e){ var o={k:e.k}; ['id','att','p','rot'].forEach(function(k){ if(e[k]!=null&&e[k]!==0||k==='p'&&e.k==='ext') o[k]=e[k]; }); return o; }); b.layoutKnown=now2.map(bkKey); }
+  if(b.pl) b.pl=bzPlRen(b.pl,F);
+  if(BPE.on&&BPE.z&&BPE.z.e.k==='fam'&&F[BPE.z.e.id]){ var e={k:'fam',id:F[BPE.z.e.id]}; delete BPE.h[BPE.b+'|'+BPE.id]; BPE.z={key:bzKey(e),e:e}; BPE.id='z:'+BPE.z.key; BPE.h[BPE.b+'|'+BPE.id]=BPE.H; }
+  return n;
+}
+// F : {ancien nom : nouveau nom}, pages intercalaires déplacées à la main
+function bzPlRen(P,F){ var pl={}; Object.keys(P).forEach(function(k){ var m=/^fam:([\s\S]*)#(\d+)$/.exec(k), v=P[k]; if(m&&F[m[1]]){ v=JSON.parse(JSON.stringify(v)); if(v.b&&v.b.t){ delete v.b.t.tx; if(!Object.keys(v.b.t).length) delete v.b.t; } k='fam:'+F[m[1]]+'#'+m[2]; } pl[k]=v; }); return pl; }
+// titres d'intercalaire changés avant que le sommaire suive : on rattrape
+function bzCatch(){
+  var l=bkAll(), c=bkGet(), b=c&&l.find(function(x){ return x.id===c.id; }), F={}, n=0; if(!b||!b.pl||b.frozen||BPE.on) return; Object.keys(b.pl).forEach(function(k){ var m=/^fam:([\s\S]*)#0$/.exec(k), t=m&&((b.pl[k].b||{}).t||{}).tx; if(t&&String(t).trim()&&t!==m[1]){ F[m[1]]=String(t).trim(); n++; } }); if(!n||bkChaps(b).length) return;
+  var N=bzNames(b), V=N.map(function(x){ return x.k==='fam'&&F[x.n]||x.n; }); if(V.some(function(v,i){ return V.indexOf(v)!==i; })||V.every(function(v,i){ return v===N[i].n; })) return; if(bzRen(b,V)){ b.updatedAt=new Date().toISOString(); bkPutAll(l); }
+}
+function bzRen1(old,v,lb){ var b=bkGet(), N=bzNames(b); if(!v||v===old) return; if(N.some(function(x){ return x.n===v&&x.n!==old; })){ toast('« '+v+' » existe déjà dans ce livre','err'); return; } if(!bzRen(b,N.map(function(x){ return x.n===old?v:x.n; }))) return; BPE.lb=lb; bkSave(b); }
+// depuis le sommaire : tous les noms d'un coup
+function bzTocEd(){
+  var N=bzNames(bkGet()), ov=document.getElementById('m-bkptx'); if(!N.length) return bzGo(); if(!ov){ ov=document.createElement('div'); ov.className='ov'; ov.id='m-bkptx'; } document.body.appendChild(ov); bzTocEd.N=N;
+  ov.innerHTML='<div class="modal" style="max-width:480px" role="dialog" aria-modal="true" aria-labelledby="bptx-t"><div class="m-grip"></div><div class="m-hdr"><h3 id="bptx-t">Noms dans le sommaire</h3><button type="button" class="m-x" onclick="closeMod(\'m-bkptx\')" aria-label="Fermer">'+ic('x')+'</button></div><div class="m-body"><p class="bka-hint" style="margin-top:0">Le nom change aussi sur la page de la catégorie. Ta recette d’origine garde la sienne.</p>'+N.map(function(x,i){ return '<label class="bka-f"><span class="re-lb">'+{chap:'Chapitre',fam:'Catégorie',text:'Page de texte'}[x.k]+'</span><input class="fi" data-n="'+i+'" value="'+esc(x.n)+'" autocomplete="off"></label>'; }).join('')+'</div><div class="m-foot"><button type="button" class="btn btn-ghost" onclick="closeMod(\'m-bkptx\')">Annuler</button><button type="button" class="btn btn-gold btn-full" onclick="bzTocOk()">'+ic('check')+' Enregistrer</button></div></div>'; openMod('m-bkptx');
+}
+function bzTocOk(){
+  var N=bzTocEd.N, V=N.map(function(x,i){ return document.querySelector('#m-bkptx [data-n="'+i+'"]').value.trim()||x.n; }), d=V.find(function(v,i){ return V.some(function(w,j){ return j!==i&&w===v&&N[i].k===N[j].k; }); }); if(d){ toast('Deux fois le même nom : « '+d+' »','err'); return; }
+  closeMod('m-bkptx'); var b=bkGet(); if(!bzRen(b,V)) return; BPE.lb='Noms du sommaire'; bkSave(b);
+}
 function bzPages(b){ var o={}; Object.keys(b.pl||{}).forEach(function(k){ if(k.lastIndexOf('#')===BPE.z.key.length&&k.indexOf(BPE.z.key)===0) o[k]=b.pl[k]; }); return o; }
 function bzClean(ly){ Object.keys(ly.b||{}).forEach(function(k){ var c=ly.b[k]; ['dx','dy'].forEach(function(z){ if(c[z]!=null&&Math.abs(c[z])<.4) delete c[z]; }); if(!Object.keys(c).length) delete ly.b[k]; }); if(ly.el&&!ly.el.length) delete ly.el; return Object.keys(ly.b||{}).length||ly.el?ly:null; }
 // le livre entier dessiné une fois, la page notée ; ensuite, seule la page est redessinée
@@ -168,7 +203,7 @@ function bzKeep(ly,S,C,d,b){ Object.keys(S).forEach(function(q){ var c=ly.b[q], 
     k=k||BPE.sel; var e=bpeEl(k), E=BPE.z.e, b=bkGet(), it=bpeIt(), c=it.ly&&(it.ly.b||{})[k]||{}, B=(BPE.R.C||{})[k]; if(e) return bpeTxt({t:BKL_EN[e.t],v:e.s||'',f:function(v){ bpePut('Texte : '+BKL_EN[e.t],function(it){ var q=(it.ly.el||[]).find(function(x){ return x.id===k; }); if(!q) return false; q.s=v; }); }});
     if(E.k==='rec'){ if(k==='t') return bpeTxt({t:'Titre de la recette',v:bzNm(E),one:1,f:function(v){ BPE.lb='Titre modifié'; bksEditSave({t:'name',id:E.id,v:''},v); }}); BPE.lb='Recette modifiée'; bkEdit(E.id); return; }
     if(E.k==='cover'&&(k==='t'||k==='s')) return bpeTxt({t:k==='t'?'Titre du livre':'Sous-titre',v:((k==='t'?b.title:b.sub)||'').trim(),one:1,f:function(v){ BPE.lb=k==='t'?'Titre modifié':'Sous-titre modifié'; bksEditSave({t:k==='t'?'bt':'bs'},v); }});
-    if(E.k==='chap'&&k==='t') return bpeTxt({t:'Nom du chapitre',v:bzNm(E),one:1,f:function(v){ BPE.lb='Chapitre renommé'; bk2ChRen(E.id,v); }}); if(E.k==='text'){ BPE.lb='Texte modifié'; bk2TxtEdit(E.id); return; }
+    if(E.k==='fam'&&k==='t'&&E.id!==BK_SUB&&bzNames(b).some(function(x){ return x.k==='fam'&&x.n===E.id; })) return bpeTxt({t:'Nom de la catégorie',v:E.id,one:1,f:function(v){ bzRen1(E.id,v,'Catégorie renommée'); }}); if(E.k==='toc'&&k==='b') return bzTocEd(); if(E.k==='chap'&&k==='t') return bpeTxt({t:'Nom du chapitre',v:bzNm(E),one:1,f:function(v){ BPE.lb='Chapitre renommé'; bzRen1(bzNm(E),v,'Chapitre renommé'); }}); if(E.k==='text'){ BPE.lb='Texte modifié'; bk2TxtEdit(E.id); return; }
     if(B&&B.ed) return bpeTxt({t:bpeNm(k),v:c.tx!=null?c.tx:B.tx.map(function(q){ return [].concat(q.a[0]).join(' '); }).join(' '),one:k==='t',f:function(v){ bpePut('Texte : '+bpeNm(k),function(it){ bpeC(it,k).tx=v; }); }}); bzGo(); },bpeEdit);
   bpeBar=z(function(){
     var f=document.getElementById('bpe-f'), k=BPE.sel, r=k&&BPE.B&&BPE.B[k], H=BPE.H, it=bpeIt(), E=BPE.z.e; if(!f||!it) return; document.getElementById('bpe-u').disabled=!(H.i>0); document.getElementById('bpe-r').disabled=!(H.i<H.L.length-1); document.getElementById('bpe-hi').disabled=H.L.length<2;
@@ -192,7 +227,7 @@ function bzKeep(ly,S,C,d,b){ Object.keys(S).forEach(function(q){ var c=ly.b[q], 
   bpeEnd=z(function(G,no){ var S=BPE; bpeLines(); function done(){ if(G.gh) G.gh.remove(); G.n.classList.remove('mv'); var o=document.getElementById('bpe-ov'); if(o) o.classList.remove('dr'); } if(!G.moved||no){ S.G=null; bpePaint(); done(); return; } var ly=G.it.ly; if(!G.el) bzFix(ly,G.k);
     bpeLive(function(){ return bzRender(JSON.parse(JSON.stringify(ly)),{}); },function(r){ S.R=r.R; bpeShow(r); }).then(function(){ if(S!==BPE||!S.on) return; S.G=null; done(); bpePut((G.m==='mv'?'Déplacé : ':'Taille : ')+bpeNm(G.k),function(o){ o.ly=ly; },0); if(S.R) bpeOv(); }); },bpeEnd);
 })();
-function bzEd(k){ var B=(BPE.R.C||{})[k]||{}, E=BPE.z.e.k; return E==='rec'?/^[tima]$/.test(k):E==='text'||!!B.ed; }
+function bzEd(k){ var B=(BPE.R.C||{})[k]||{}, E=BPE.z.e.k; return E==='rec'?/^[tima]$/.test(k):E==='text'||E==='toc'&&k==='b'||!!B.ed; }
 // pages du même genre
 function bzSib(){ var E=BPE.z.e; return !/^(rec|chap|fam|anx|text)$/.test(E.k)?[]:(BKS.lay||[]).filter(function(e){ return bzKey(e)!==BPE.z.key&&(e.k===E.k||/^(chap|fam|anx)$/.test(E.k)&&/^(chap|fam|anx)$/.test(e.k)); }); }
 function bzCovPh(x,y){ var b=bkGet(); if(!(b.cover||{}).img&&!bkdBook(b).length){ bktAdd(''); return; } bptMenu('',{x:0,y:0,w:300,h:300},x,y); }
@@ -206,3 +241,4 @@ function bzGo(){
   var _v=bkvVeil; bkvVeil=function(){ BZ.ch++; try{ return _v.apply(this,arguments); } finally{ BZ.ch--; } }; var _a=bkvAll; bkvAll=function(){ BZ.ch++; try{ return _a.apply(this,arguments); } finally{ BZ.ch--; } };
   var _k=soinKey; soinKey=function(b){ var L=(b.pl||{})['cover:#0']; return _k(b)+(L?'|'+JSON.stringify(L).length+JSON.stringify(L).slice(0,400):''); };
 })();
+(function(){ var _r=renderLivre; renderLivre=function(){ try{ bzCatch(); }catch(e){ if(window.console) console.warn('noms',e); } return _r.apply(this,arguments); }; })();
