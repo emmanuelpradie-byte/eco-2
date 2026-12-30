@@ -5,8 +5,6 @@
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
   {id:'2026-12-30e',date:'30 décembre 2026',items:[
-    ['book','Livres de l’appli','Dans Livres, une nouvelle partie « Livres de l’appli » : la 16e Coupe de France de la Boulangerie, complète. Ouvre-la pour avoir ton exemplaire, à modifier ou à télécharger. L’original ne bouge pas.'],
-    ['folder','Dans Partage','Le dossier « 16e Coupe de France de la Boulangerie » d’Économat Pro : 31 recettes avec photo et page du livre, le book en PDF et le bon d’économat.'],
     ['sparkle','Style « Coupe de France »','Un nouveau style de livre : photo en pleine page à gauche, bande beige, chapitres en travers. Il marche avec tes propres recettes.']
   ]},
   {id:'2026-12-30d',date:'30 décembre 2026',items:[
