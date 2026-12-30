@@ -18,7 +18,7 @@ LAY="BKS.lay.map(e=>e.k==='rec'?e.id:e.k==='fam'?'['+e.id+']':'['+e.k+']').join(
 STY=['edition','ble','nuit','feuillete','gouter','stage','livret','gerbe','cahier','cosmos','carnet','encres']
 with sync_playwright() as p:
   for mob in (False,True):
-    print('=====','téléphone' if mob else 'ordinateur'); br=p.chromium.launch(); ctx=br.new_context(viewport={'width':390,'height':844} if mob else {'width':1366,'height':900},has_touch=mob,is_mobile=mob,accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type in('error','warning') and 'ERR_' not in m.text and errs.append(m.text)); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1200)
+    print('=====','téléphone' if mob else 'ordinateur'); br=p.chromium.launch(); ctx=br.new_context(viewport={'width':390,'height':844} if mob else {'width':1366,'height':900},has_touch=mob,is_mobile=mob,accept_downloads=True); ctx.route('**/modeles/*',lambda r:r.abort()); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type in('error','warning') and 'ERR_' not in m.text and 'modeles' not in m.text and errs.append(m.text)); pg.add_init_script(NOGATE); pg.goto(APP); pg.wait_for_timeout(1200)
     pg.evaluate("("+SEED+")(%s)"%__import__('json').dumps([im((150,90,40)),im((190,120,50)),im((120,60,30))])); pg.evaluate("poLibs()")
     def setb(js): pg.evaluate("()=>{var b=bkGet();"+js+";bkSave(b)}")
     if not mob:

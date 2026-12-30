@@ -24,7 +24,8 @@ self.addEventListener('fetch', function(e){
 
   // Bibliothèques (PDF, lecture de PDF, OCR) : gardées en cache après la
   // première utilisation, pour fonctionner ensuite sans connexion.
-  if(url.hostname === 'cdnjs.cloudflare.com'){
+  // Le modèle de détourage aussi : 4,6 Mo, téléchargé une seule fois.
+  if(url.hostname === 'cdnjs.cloudflare.com' || /\/modeles\/[^\/]+\.onnx$/.test(url.pathname)){
     e.respondWith(caches.open(LIB_CACHE).then(function(c){
       return c.match(e.request).then(function(hit){
         return hit || fetch(e.request).then(function(res){ if(res.ok||res.type==='opaque') c.put(e.request, res.clone()); return res; });

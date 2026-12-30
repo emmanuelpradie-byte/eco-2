@@ -1,0 +1,4 @@
+detourage.onnx : modèle U²-Net « small » (u2netp), qui repère le sujet d'une photo.
+Auteurs : Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net, licence Apache 2.0.
+Conversion ONNX : https://github.com/danielgatis/rembg (licence MIT).
+Il est lu dans le navigateur avec ONNX Runtime Web (Microsoft, licence MIT). Les photos ne quittent pas l'appareil.

@@ -16,7 +16,7 @@ function bktUses(b){ var D=bksDef(b); return !!D.tbl&&(D.k==='cosmos'||/\+/.test
 // rejoue les traits sur un masque
 function bktPlay(c,T){
   var x=c.getContext('2d'), w=c.width, h=c.height, M=Math.max(w,h)/1000; x.save(); x.lineCap=x.lineJoin='round'; x.strokeStyle=x.fillStyle='#000';
-  (T||[]).forEach(function(t){ if(t[0]==='x') return bktBit(c,x,t[2],t[3]); x.globalCompositeOperation=t[0]==='e'?'destination-out':'source-over'; x.lineWidth=Math.max(1,t[1]*M); x.beginPath(); for(var i=2;i<t.length;i+=2) x[i>2?'lineTo':'moveTo'](t[i]*w/1000,t[i+1]*h/1000); if(t[0]==='l'){ x.closePath(); x.fill(); } else { if(t.length<5) x.lineTo(t[2]*w/1000+.01,t[3]*h/1000); x.stroke(); } }); x.restore();
+  (T||[]).forEach(function(t){ if(t[0]==='x') return bktBit(c,x,t[2],t[3]); x.globalCompositeOperation=t[0]==='e'||t[0]==='h'?'destination-out':'source-over'; x.lineWidth=Math.max(1,t[1]*M); x.beginPath(); for(var i=2;i<t.length;i+=2) x[i>2?'lineTo':'moveTo'](t[i]*w/1000,t[i+1]*h/1000); if(t[0]==='l'||t[0]==='h'){ x.closePath(); x.fill(); } else { if(t.length<5) x.lineTo(t[2]*w/1000+.01,t[3]*h/1000); x.stroke(); } }); x.restore();
 }
 // morceau touché : effacé en entier, sauf si c'est le produit lui-même (le plus gros)
 function bktBit(c,x,px,py,dry){
@@ -26,7 +26,7 @@ function bktBit(c,x,px,py,dry){
   if(L.length>n*.45) return false; if(dry) return true; L.forEach(function(i){ [i,i-1,i+1,i-w,i+w].forEach(function(q){ if(q>=0&&q<w*h) a[q*4+3]=0; }); }); x.putImageData(d,0,0); return true;
 }
 function bktMask(im,m0,man){
-  if(!man) return m0; if(man.no) return null; var s=380/Math.max(im.naturalWidth,im.naturalHeight), w=m0?m0.m.width:Math.round(im.naturalWidth*s), h=m0?m0.m.height:Math.round(im.naturalHeight*s), c=bkvCv(w,h), x=c.getContext('2d',{willReadFrequently:true}), a, i, j, n=0, x0=w, y0=h, x1=0, y1=0;
+  if(!man) return m0; if(man.no) return null; if(man.o) m0=null; var s=(man.o?900:380)/Math.max(im.naturalWidth,im.naturalHeight), w=m0?m0.m.width:Math.round(im.naturalWidth*s), h=m0?m0.m.height:Math.round(im.naturalHeight*s), c=bkvCv(w,h), x=c.getContext('2d',{willReadFrequently:true}), a, i, j, n=0, x0=w, y0=h, x1=0, y1=0;
   if(m0) x.drawImage(m0.m,0,0); bktPlay(c,man.t); a=x.getImageData(0,0,w,h).data;
   for(j=0;j<h;j++) for(i=0;i<w;i++) if(a[(j*w+i)*4+3]>102){ n++; if(i<x0) x0=i; if(i>x1) x1=i; if(j<y0) y0=j; if(j>y1) y1=j; }
   if(n<w*h*.004) return null; var bw=x1-x0+1, bh=y1-y0+1; return {m:c,ed:0,man:1,bl:m0?m0.bl:new Float32Array(w*h),dk:m0?m0.dk:true,f:n/(bw*bh)*Math.min(bw/bh,bh/bw),x:x0/w,y:y0/h,w:bw/w,h:bh/h};
@@ -37,11 +37,11 @@ function bktMask(im,m0,man){
   var W={}, E={}, WB=null, WF='', _l=bkdLoad;
   function net(e){ if(e.s0){ delete BKT.man[e.s]; e.s=e.s0; delete e.s0; } Object.keys(e.t||{}).forEach(function(z){ delete MB.al[e.t[z]]; }); delete e.t; delete e.fd; delete e.g; delete BKT.man[e.s]; delete BKV.cut[e.s]; var q=e.s.length+e.s.slice(-48); Object.keys(BKV.im).forEach(function(z){ if(z.indexOf(q)>=0) delete BKV.im[z]; }); }
   bkdLoad=function(src){ return _l.apply(this,arguments).then(function(r){
-    var e=BKD_IM[src], man=W[src]||null, ed=E[src]||null, yy=man&&man.y&&!man.no&&WB, bg=yy&&!WF?WB:null, ke=ed?JSON.stringify(ed):'', k=ke+(man?JSON.stringify(man)+(yy?WF||WB:''):''); if(!e||(e.mk||'')===k) return r; e.mk=k; net(e);
-    var q=Promise.resolve(); if((e.ek||'')!==ke){ e.ek=ke; if(e.r0){ e.s=e.r0; delete e.r0; } if(ed) q=bcrMake(e.s,ed).then(function(u){ if(u){ e.r0=e.s; e.s=u; } }); }   // photo recadrée et réglée
-    return q.then(function(){ var z=e.r0&&BKD_SZ[e.r0]; if(man) BKT.man[e.s]=z&&man.t?Object.assign({},man,{t:bcrTr(man.t,ed,z.w,z.h)}):man; e.y=yy?WF:''; if(e.y) return bkdTon(src,WF).then(function(){ return r; }); if(!bg) return r;
+    var e=BKD_IM[src], wf=WF, man=W[src]||null, ed=E[src]||null, yy=man&&man.y&&!man.no&&WB, bg=yy&&!WF?WB:null, ke=ed?JSON.stringify(ed):'', k=ke+(man?JSON.stringify(man)+(yy?WF||WB:''):''); if(!e) return r; if((e.mk||'')===k) return e.pr?e.pr.then(function(){ return r; }):r; e.mk=k;   // déjà en préparation : on attend, sinon la photo sortirait avec son fond
+    var me=e.pr=(e.pr||Promise.resolve()).then(function(){ net(e); var q=Promise.resolve(); if((e.ek||'')!==ke){ e.ek=ke; if(e.r0){ e.s=e.r0; delete e.r0; } if(ed) q=bcrMake(e.s,ed).then(function(u){ if(u){ e.r0=e.s; e.s=u; } }); }   // photo recadrée et réglée
+    return q.then(function(){ var z=e.r0&&BKD_SZ[e.r0]; if(man) BKT.man[e.s]=z&&man.t?Object.assign({},man,{t:bcrTr(man.t,ed,z.w,z.h)}):man; e.y=yy?wf:''; if(e.y) return bkdTon(src,wf).then(function(){ return r; }); if(!bg) return r;
     // style à photos entières : la photo devient le produit seul, sur le papier du style
-    return bkvImg(e.s).then(function(im){ try{ var m=im&&bkvMask(im); if(!m) return r; var c=bkvCv(im.naturalWidth,im.naturalHeight), x=c.getContext('2d'); x.drawImage(im,0,0); bkdFond(c,x,im,m,bg); var u=c.toDataURL('image/jpeg',.88); e.s0=e.s; e.s=u; BKD_SZ[u]={w:c.width,h:c.height}; c.width=1; }catch(z){ if(window.console) console.warn('détourage',z); } return r; }); }); }); };
+    return bkvImg(e.s).then(function(im){ try{ var m=im&&bkvMask(im); if(!m) return r; var c=bkvCv(im.naturalWidth,im.naturalHeight), x=c.getContext('2d'); x.drawImage(im,0,0); bkdFond(c,x,im,m,bg); var u=c.toDataURL('image/jpeg',.88); e.s0=e.s; e.s=u; BKD_SZ[u]={w:c.width,h:c.height}; c.width=1; }catch(z){ if(window.console) console.warn('détourage',z); } return r; }); }); }).then(function(){ if(e.pr===me) e.pr=null; return r; },function(){ if(e.pr===me) e.pr=null; return r; }); return me; }); };
   var _x=bkExtImages; bkExtImages=function(b){ W={}; E={}; try{ WB=bktUses(b)?null:bktBg(b); WF=WB?bktFull(b):''; bkWith(b,function(){ (b.items||[]).forEach(function(x){ var r=x.ph&&x.ph.m&&bkR(x.id), m=r&&bktOf(x.ph.m,r.image); if(m) W[r.image]=m; }); (b.items||[]).forEach(function(x){ var r=x.ph&&x.ph.e&&bkR(x.id), m=r&&bcrOf(x.ph.e,r.image); if(m) E[r.image]=m; }); }); var c=b.cover||{}, m=bktOf(c.m,c.img); if(m) W[c.img]=m; m=bcrOf(c.e,c.img); if(m) E[c.img]=m; }catch(e){} return _x.apply(this,arguments); };
   var _im=bkdIm; bkdIm=function(src){ var e=BKD_IM[src]; return e&&e.y&&e.t&&e.t[e.y]&&BK_ST&&BK_ST.print!=='n'?e.t[e.y]:_im.apply(this,arguments); };
   var _k=soinKey; soinKey=function(b){ var c=b.cover||{}; return _k(b)+'|'+(b.items||[]).map(function(x){ return x.ph&&(x.ph.m||x.ph.e)?JSON.stringify([x.ph.m,x.ph.e]):''; }).join('')+(c.m||c.e?JSON.stringify([c.m,c.e]):''); };
@@ -59,7 +59,7 @@ function bktOpen(id){
   bkdLoad(src).then(function(){ var e=BKD_IM[src]||{s:src}; z0=BKD_SZ[e.r0||e.s]||{w:1000,h:1000}; if(!e.r0) ed=null; return bkvImg(e.s0||e.s); }).then(function(im){
     if(!im){ toast('Photo illisible','err'); return; } var m0=null; try{ m0=BKT.auto(im); }catch(e){}
     var s=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)), P=bkvCv(im.naturalWidth*s,im.naturalHeight*s), D=bksDef(b), us=bktUses(b), bg=!us?bktBg(b):D.k==='cosmos'?D.pal.beige:BKD_BG[D.mar?'nuit_'+D.mar:D.m||D.k]||[236,232,225]; P.getContext('2d').drawImage(im,0,0,P.width,P.height);
-    BKT.cur={id:own?'':id,own:!!own,src:src,im:im,m0:m0,P:P,Q:bkvCv(P.width,P.height),bg:'rgb('+bg.join()+')',T:man&&man.t?bcrTr(JSON.parse(JSON.stringify(man.t)),ed,z0.w,z0.h):[],ed:ed,z0:z0,fut:[],no:!!(man&&man.no&&us),tool:m0?'e':'l',r:46,v:{s:1,x:0,y:0},pt:{},nm:nm,y:!us||!!(man&&man.y)}; BKT.cur.was=JSON.stringify([BKT.cur.T,BKT.cur.no]);
+    BKT.cur={id:own?'':id,own:!!own,src:src,im:im,m0:m0,P:P,Q:bkvCv(P.width,P.height),bg:'rgb('+bg.join()+')',T:man&&man.t?bcrTr(JSON.parse(JSON.stringify(man.t)),ed,z0.w,z0.h):[],ed:ed,z0:z0,fut:[],no:!!(man&&man.no&&us),o:man&&man.o?1:0,n0:man&&man.o?man.t.filter(function(t){ return t[0]==='h'||t[0]==='l'&&!t[1]; }).length:0,tool:m0||man&&man.o?'e':'l',r:46,v:{s:1,x:0,y:0},pt:{},nm:nm,y:!us||!!(man&&man.y)}; BKT.cur.was=JSON.stringify([BKT.cur.T,BKT.cur.no]);
     bktUI(); try{ document.getElementById('toast').classList.remove('show'); }catch(e){}
   });
 }
@@ -70,17 +70,17 @@ function bktUI(){
 }
 function bktBar(){
   var C=BKT.cur, t=function(k,l,h){ return '<button type="button" class="'+(C.tool===k&&!C.no?'on':'')+'" aria-pressed="'+(C.tool===k&&!C.no)+'" onclick="bktTool(\''+k+'\')" title="'+h+'"'+(C.no?' disabled':'')+'>'+l+'</button>'; }, i=function(f,n,l,off){ return '<button type="button" class="bo-t" onclick="'+f+'" title="'+l+'" aria-label="'+l+'"'+(off?' disabled':'')+'>'+n+'</button>'; };
-  document.getElementById('bkt-bar').innerHTML='<div class="seg bka-seg" role="group" aria-label="Outil">'+t('e','Effacer','Passe sur ce qui est en trop')+t('r','Remettre','Passe sur ce qui manque')+t('l','Entourer','Fais le tour du produit')+'</div><div class="bkt-l"><label class="bkt-r"'+(C.tool==='l'||C.no?' style="visibility:hidden"':'')+'><span>Taille</span><input type="range" min="12" max="140" value="'+C.r+'" oninput="BKT.cur.r=+this.value;bktSize()" aria-label="Taille du pinceau"></label>'+i('bktUndo()',ic('undo'),'Annuler le dernier trait',!C.T.length)+i('bktRedo()',ic('redo'),'Rétablir',!C.fut.length)+i('bktZoom(.7)','−','Réduire')+i('bktZoom(1.4)','+','Agrandir')+'</div><div class="bkt-l"><label class="bk-ck"><input type="checkbox"'+(C.no?' checked':'')+' onchange="bktNo(this.checked)"> Garder la photo entière</label><button type="button" class="btn btn-ghost btn-sm" onclick="bktReset()"'+(C.T.length||C.no?'':' disabled')+'>Recommencer</button></div>';
+  document.getElementById('bkt-bar').innerHTML='<div class="seg bka-seg" role="group" aria-label="Outil">'+t('e','Effacer','Passe sur ce qui est en trop')+t('r','Remettre','Passe sur ce qui manque')+t('l','Entourer','Fais le tour du produit')+'</div><div class="bkt-l"><label class="bkt-r"'+(C.tool==='l'||C.no?' style="visibility:hidden"':'')+'><span>Taille</span><input type="range" min="12" max="140" value="'+C.r+'" oninput="BKT.cur.r=+this.value;bktSize()" aria-label="Taille du pinceau"></label>'+i('bktUndo()',ic('undo'),'Annuler le dernier trait',C.T.length<=(C.o?C.n0:0))+i('bktRedo()',ic('redo'),'Rétablir',!C.fut.length)+i('bktZoom(.7)','−','Réduire')+i('bktZoom(1.4)','+','Agrandir')+'</div><div class="bkt-l"><label class="bk-ck"><input type="checkbox"'+(C.no?' checked':'')+' onchange="bktNo(this.checked)"> Garder la photo entière</label><span class="bkt-2"><button type="button" class="btn btn-ghost btn-sm" onclick="bsgEdit()"'+(C.run?' disabled':'')+'>'+ic('sparkle')+' '+(C.run?'Recherche…':'Automatique')+'</button><button type="button" class="btn btn-ghost btn-sm" onclick="bktReset()"'+(C.T.length||C.no?'':' disabled')+'>Recommencer</button></span></div>';
   document.getElementById('bkt-h').textContent=C.no?'La photo restera entière dans le livre, avec son fond.':C.tool==='e'?'Touche un morceau en trop pour l’enlever d’un coup, ou passe le doigt dessus. Avec deux doigts, tu agrandis.':C.tool==='r'?'Passe le doigt sur la partie du produit qui a disparu (elle est en transparence).':'Fais le tour du produit d’un seul trait : tout ce qui est dedans est gardé.';
 }
 function bktTool(k){ BKT.cur.tool=k; bktBar(); }
 function bktNo(v){ BKT.cur.no=v; bktBar(); bktDraw(); }
-function bktReset(){ var C=BKT.cur; C.fut=C.T.slice().reverse(); C.T=[]; C.no=false; bktBar(); bktRe(); bktDraw(); }
-function bktUndo(){ var C=BKT.cur; if(!C.T.length) return; C.fut.push(C.T.pop()); bktBar(); bktRe(); bktDraw(); }
+function bktReset(){ var C=BKT.cur; C.fut=C.o?[]:C.T.slice().reverse(); C.T=[]; C.o=0; C.no=false; bktBar(); bktRe(); bktDraw(); }
+function bktUndo(){ var C=BKT.cur; if(C.T.length<=(C.o?C.n0:0)) return; C.fut.push(C.T.pop()); bktBar(); bktRe(); bktDraw(); }
 function bktRedo(){ var C=BKT.cur; if(!C.fut.length) return; C.T.push(C.fut.pop()); bktBar(); bktRe(); bktDraw(); }
 // masque → produit découpé
 function bktRe(live){
-  var C=BKT.cur, m, x; if(!live){ C.M=bkvCv(C.m0?C.m0.m.width:Math.round(C.P.width*.38),C.m0?C.m0.m.height:Math.round(C.P.height*.38)); if(C.m0) C.M.getContext('2d').drawImage(C.m0.m,0,0); bktPlay(C.M,C.T); }
+  var C=BKT.cur, m, x; if(!live){ var m0=C.o?null:C.m0, k=C.o?.9:.38; C.M=bkvCv(m0?m0.m.width:Math.round(C.P.width*k),m0?m0.m.height:Math.round(C.P.height*k)); if(m0) C.M.getContext('2d').drawImage(C.m0.m,0,0); bktPlay(C.M,C.T); }
   m=C.M; if(live&&live[0]!=='l'){ m=bkvCv(C.M.width,C.M.height); m.getContext('2d').drawImage(C.M,0,0); bktPlay(m,[live]); }
   x=C.Q.getContext('2d'); x.globalCompositeOperation='copy'; x.imageSmoothingQuality='high'; x.drawImage(m,0,0,C.Q.width,C.Q.height); x.globalCompositeOperation='source-in'; x.drawImage(C.P,0,0); x.globalCompositeOperation='source-over';
 }
@@ -103,7 +103,7 @@ function bktBind(cv){
   function up(e){ delete C.pt[e.pointerId]; if(two){ if(!Object.keys(C.pt).length) two=null; return; } if(!C.li) return; var L=C.li; C.li=null; if(C.touch) C.at=null; if(L[0]==='e'&&L.length<=6&&e.type!=='pointercancel'&&bktBit(C.M,C.M.getContext('2d'),L[2],L[3],1)) L=['x',0,L[2],L[3]]; if(e.type!=='pointercancel'&&(L[0]!=='l'||L.length>9)){ C.T.push(L); C.fut=[]; } bktRe(); bktBar(); bktDraw(); }
   cv.onpointerup=up; cv.onpointercancel=up; cv.onpointerleave=function(){ if(!C.li){ C.at=null; bktDraw(); } }; cv.onwheel=function(e){ e.preventDefault(); var p=at(e); bktZoom(Math.exp(-e.deltaY*.0016),p[0],p[1]); };
 }
-function bktMan(){ var C=BKT.cur; var m=C.no?{no:1}:C.T.length||C.y?{t:bcrTr(C.T,C.ed,C.z0.w,C.z0.h,1)}:null; if(m){ m.s=bktSig(C.src); if(C.y&&!m.no) m.y=1; } return m; }
+function bktMan(){ var C=BKT.cur; var m=C.no?{no:1}:C.T.length||C.y?{t:bcrTr(C.T,C.ed,C.z0.w,C.z0.h,1)}:null; if(m){ m.s=bktSig(C.src); if(C.o&&m.t) m.o=1; if(C.y&&!m.no) m.y=1; } return m; }
 function bktClose(){ var C=BKT.cur; if(!C){ closeMod('m-bkcut'); return; } function out(){ BKT.cur=null; closeMod('m-bkcut'); } if(JSON.stringify([C.T,C.no])===C.was) return out(); gfAsk({title:'Garder tes corrections\u00a0?',html:'<p>Le détourage a été modifié.</p>',btn:[{t:'Enregistrer',c:'btn-gold',f:bktSave},{t:'Quitter sans enregistrer',f:out}]}); boTop('m-gf'); }
 function bktSave(){
   var C=BKT.cur, b=bkGet(), m=bktMan(); if(!C||!b.id) return; if(C.own){ b.cover=Object.assign({},b.cover||{}); if(m) b.cover.m=m; else delete b.cover.m; } else { var o=bkGetItem(b,C.id); if(!o) return; o.ph=Object.assign({},o.ph||{}); if(m) o.ph.m=m; else delete o.ph.m; if(!Object.keys(o.ph).length) delete o.ph; }

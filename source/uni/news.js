@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30b',date:'30 décembre 2026',items:[
+    ['sparkle','Le fond s’enlève tout seul','Dans l’aperçu du livre, reste appuyé sur une photo puis touche « Enlever le fond » : l’appli trouve le produit, même au milieu du fournil. « Enlever le fond partout » le fait pour toutes les recettes. Tes photos restent sur ton appareil.'],
+    ['image','Toucher les photos, même avec une page tournée','Une page tournée dans « Organiser » n’empêche plus de déplacer les photos des autres pages.']
+  ]},
   {id:'2026-12-30a',date:'30 décembre 2026',items:[
     ['image','Déplace tes photos au doigt','Dans l’aperçu du livre, fais glisser la photo d’une recette : le texte se range autour en direct. Tire un coin pour changer sa taille. Pour une grande photo, touche-la d’abord.'],
     ['menu','Reste appuyé pour les options','Un appui long sur une photo (clic droit sur ordinateur) : recadrer, enlever le fond, remplacer, page entière, ou même place pour toutes les recettes.'],
