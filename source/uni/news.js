@@ -4,8 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
-  {id:'2026-12-30e',date:'30 décembre 2026',items:[
-    ['sparkle','Style « Coupe de France »','Un nouveau style de livre : photo en pleine page à gauche, bande beige, chapitres en travers. Il marche avec tes propres recettes.']
+  {id:'2026-12-30f',date:'30 décembre 2026',items:[
+    ['sparkle','Style « Coupe de France » refait','Les crèmes et garnitures sont sur la page de leur recette, chacune sous son titre. La photo reste toujours à gauche, la recette en face. Le grand nom du chapitre est dans la bande.'],
+    ['edit','Argumentation commerciale','Avec ce style, écris « Argumentation commerciale : » puis ton texte à la fin de la méthode : il se place dans un cadre en bas de page.']
   ]},
   {id:'2026-12-30d',date:'30 décembre 2026',items:[
     ['edit','Le texte se déplace comme les photos','Dans l’aperçu du livre, touche une recette : elle s’ouvre en grand. Fais glisser le titre, les ingrédients, la méthode ou la photo, tire un coin pour changer la largeur. Le reste se range autour.'],

@@ -17,6 +17,8 @@ with sync_playwright() as p:
     M="bkWith(bkGet(),()=>bkExpand(bkGet(),bkSorted(bkGet())).find(x=>x.id==='ab:a').m)"; ok(pg.evaluate(M)==1,'quantités du livre d’origine'); m=pg.evaluate("()=>{var b=bkGet();b.items[0].m=2;bkSave(b);var m=%s;b.items[0].m=1;bkSave(b);return m}"%M); ok(abs(m-1.4)<1e-6,'recette doublée : les besoins s’additionnent',m)
     f=pg.evaluate("bkWith(bkGet(),()=>{var f=bkFiche(bkGet(),bkR('ab:b'),{id:'ab:b',m:1});return [f.cat,f.process.map(x=>x.text).join()]})"); ok(f[0]=='Pain' and 'Source' not in f[1] and 'Pointage' in f[1],'chapitre dans la bande, source retirée',f)
     o=pg.evaluate("()=>{var o=bkMakeBon();return [o.items.length,o.items.every(i=>ingredients.some(g=>g.id===i.ingId))]}"); ok(o==[3,True],'bon : ingrédients ajoutés au catalogue',o)
+    u="()=>{var x=CLOUD.shared.l;x.updated_at='2026-12-31T10:00:00Z';x.data.book.sub='Neuf';bkOpen(bkAll()[0].id);return [bkAll().length,bkGet().sub||'']}"
+    ok(pg.evaluate(u)==[1,''],'exemplaire modifié : gardé tel quel'); pg.evaluate("()=>{var l=bkAll();l[0].updatedAt=l[0].createdAt;bkPutAll(l)}"); ok(pg.evaluate(u)==[1,'Neuf'],'exemplaire non modifié : suit la mise à jour, sans doublon')
     pg.evaluate("()=>{CLOUD.shared={};AB.key=''}"); ok(pg.evaluate("bkGet().items.length")==3,'hors ligne : les recettes gardent leur place')
     ok(not E,'aucune erreur',E); b.close()
 print('ÉCHECS' if BAD else 'TOUT EST BON',BAD); sys.exit(bool(BAD))

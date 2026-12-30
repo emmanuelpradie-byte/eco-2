@@ -1,4 +1,4 @@
-// ══ LIVRES DE L'APPLI + STYLE « COUPE DE FRANCE » ══════════════════════
+// ══ LIVRES DE L'APPLI  ══════════════════════
 // Un livre « de base » est un partage de type « book » : il n'appartient à
 // aucun compte. Il ne garde que la liste des recettes (elles aussi de base,
 // dans Partage), le style et les chapitres. L'ouvrir crée un exemplaire à soi
@@ -24,13 +24,17 @@ function abSnap(b){
   (b.items||[]).forEach(function(x){ if(/^ab:/.test(x.id)&&!out.rec[x.id]) out.rec[x.id]={id:x.id,name:(x.ov&&x.ov.name)||x.n||'Recette de Partage',cat:'',image:'',notes:'',items:[],updatedAt:''}; });
   AB.key=key; AB.snap=out; return out;
 }
+// l'exemplaire à soi, tiré du livre de l'appli
+function abMake(x,id){ var b=JSON.parse(JSON.stringify(x.data.book)); b.id=id; b.app=x.id; b.createdAt=b.updatedAt=now(); b.abAt=x.updated_at; delete b.im; b.abSids=(b.items||[]).map(function(i){ return i.sid; });
+  b.items=(b.items||[]).map(function(i){ var o=Object.assign({},i,{id:'ab:'+i.sid}); delete o.sid; return o; }); if(b.layout){ b.layout=b.layout.map(function(e){ return e.sid?{k:e.k,id:'ab:'+e.sid}:e; }); b.layoutKnown=b.layout.map(bkKey).concat(b.known||[]); } return b; }
+// exemplaire jamais modifié : il suit les mises à jour du livre de l'appli ; modifié, il reste tel quel
+function abFresh(id){ var l=bkAll(), i=l.findIndex(function(z){ return z.id===id; }), b=l[i], x=b&&b.app&&((typeof CLOUD!=='undefined'&&CLOUD.shared)||{})[b.app]; if(!x||x.deleted||!x.data||!x.data.book||b.abAt===x.updated_at||b.createdAt!==b.updatedAt) return; l[i]=abMake(x,b.id); bkPutAll(l); }
 function abOpen(id){
   var x=((typeof CLOUD!=='undefined'&&CLOUD.shared)||{})[id]; if(!x||!x.data||!x.data.book) return;
   if(!bkUnlocked()){ goPage('livre'); return; }
   try{ closeMod('m-shr'); }catch(e){}
   var l=bkAll(), b=l.find(function(z){ return z.app===id; });
-  if(!b){ b=JSON.parse(JSON.stringify(x.data.book)); b.id=uid(); b.app=id; b.createdAt=b.updatedAt=now(); b.abSids=(b.items||[]).map(function(i){ return i.sid; });
-    b.items=(b.items||[]).map(function(i){ var o=Object.assign({},i,{id:'ab:'+i.sid}); delete o.sid; return o; }); l.unshift(b); bkPutAll(l); toast('« '+(b.title||'Livre')+' » est dans tes livres : tu peux le modifier','ok'); }
+  if(!b){ b=abMake(x,uid()); l.unshift(b); bkPutAll(l); toast('« '+(b.title||'Livre')+' » est dans tes livres : tu peux le modifier','ok'); }
   bkOpen(b.id);
 }
 function abCard(x){
@@ -39,6 +43,7 @@ function abCard(x){
     '<div class="rt-b"><div class="rt-n">'+esc(d.name)+'</div><div class="rt-m">'+n+' recettes</div><div class="rt-c">'+ic('book')+' Livre de l’appli</div></div></div>';
 }
 (function(){
+  var _op=bkOpen; bkOpen=function(id){ try{ abFresh(id); }catch(e){ if(window.console) console.warn(e); } return _op.apply(this,arguments); };
   var _s=bkSnapOf; bkSnapOf=function(b){ var r=_s.apply(this,arguments); return r||!b||!b.app?r:{s:abSnap(b),over:false}; };
   var _g=bkGone; bkGone=function(id){ return /^ab:/.test(String(id))?false:_g.apply(this,arguments); };
   // un bon tiré du livre : ses ingrédients entrent au catalogue (sans doublon), comme pour un bon copié de Partage
@@ -57,13 +62,7 @@ var _o=bkSortList; bkSortList=function(){ var L=_o.apply(this,arguments), b=BK_C
     w.insertAdjacentHTML('beforeend','<div class="ab-sec"><div class="sh"><div class="sh-t">Livres de l’appli</div></div><div class="rgrid tiles">'+L.map(abCard).join('')+'</div></div>'); return r; };
   // les partages arrivent après l'ouverture de la page
   var _p=clPull; clPull=function(){ var n=abRows().length; return _p.apply(this,arguments).then(function(v){ try{ if(CUR==='livre'&&!BK.cur&&abRows().length!==n&&!(document.activeElement&&document.activeElement.id==='bkl-q')) renderLivres(); }catch(e){} return v; }); };
-  // style : celui des livrets de concours (titres Futura, bande beige, photo en face)
-  var i=BKD_L.findIndex(function(s){ return s.k==='ble'; }), o=BKD_L[i], c=Object.assign({},o,{k:'coupe',m:'ble',n:'Coupe de France',d:'Livret de concours : photo en face, bande beige, chapitres en travers',ts:26,sec:null,trav:1,photo:'p',cover:'coupe',pal:{ink:[35,31,32],beige:[240,221,189],alt:[250,245,236],sep:[190,180,164],acc:[35,31,32]}});
-  BKD_L.splice(i+1,0,c); BK_STYLES.splice(BK_STYLES.indexOf(o)+1,0,c);
-  // photos laissées telles quelles, chapitre dans la bande, source déjà dite sur la couverture
-  var _k=bkdTk; bkdTk=function(s){ return s&&s.trav&&s.tn!=='acc'?'':_k.apply(this,arguments); };
+  // la source est déjà dite sur la couverture
   var _f=bkFiche; bkFiche=function(b,r){ var f=_f.apply(this,arguments); if(b&&b.app) f.process.forEach(function(p){ if(/^\s*Source : /.test(p.text||'')){ p.text=String(p.text).replace(/^\s*Source : [^\n]*\n*/,''); if(p.html) p.html=p.html.replace(/^\s*(<(p|div)[^>]*>)?\s*Source : [^<]*(<\/\2>)?(\s*<br\s*\/?>)*/,''); } });
     if(bksDef(b).trav&&bkChaps(b).length&&!/^__/.test(bkGroupOf(b,r.id))) f.cat=bkCatOf(r); return f; };
-  // page de chapitre : le nom en travers, sur fond blanc
-  var _x=bkdSection; bkdSection=function(X,name,recs){ var S=BK_ST; if(!S||!S.trav) return _x.apply(this,arguments); var doc=X.doc, T=String(name), PW=595.28, PH=841.89, fs=64, a=38*Math.PI/180, w; bksPaper(doc); doc.setFillColor(255,255,255); doc.rect(0,0,PW,PH,'F'); bkTF(doc,X.F,'bold',T); for(;fs>24;fs-=2){ doc.setFontSize(fs); if(doc.getTextWidth(T)<=560) break; } w=doc.getTextWidth(T); doc.setTextColor.apply(doc,S.pal.ink); doc.text(T,PW/2-Math.cos(a)*w/2,PH/2-Math.sin(a)*w/2+fs*.3,{angle:-38}); };
 })();

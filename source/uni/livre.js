@@ -653,7 +653,7 @@ function bkPdf(b,items,opt){
   var lines=[], lastCat=null, AN=bkAnxAt(lay), EXT=typeof bk2Ext==='function'?bk2Ext(b,lay,items):{};
   lay.forEach(function(e,ei){
     if(e.k==='chap'){ var ch=(b.chapters||[]).find(function(c){ return c.id===e.id; }); if(ch){ lines.push({cat:ch.name,ent:ei}); lastCat=ch.name; } return; }
-    if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(t) lines.push({txt:t.title||'Texte',ent:ei}); return; }
+    if(e.k==='text'){ var t=(b.texts||[]).find(function(x){ return x.id===e.id; }); if(t&&!t.nt) lines.push({txt:t.title||'Texte',ent:ei}); return; }
     if(e.k==='plan'){ lines.push({txt:'Planning de fabrication',ent:ei}); return; }
     if(e.k==='anx'){ lines.push({cat:BK_ANX,ent:ei}); lastCat=BK_ANX; return; }
     if((e.k==='index'||e.k==='bon')&&ei>=AN&&lastCat!==BK_ANX){ lines.push({cat:BK_ANX}); lastCat=BK_ANX; }
@@ -678,7 +678,7 @@ function bkPdf(b,items,opt){
     var from=first?1:doc.getNumberOfPages()+1;
     if(e.k==='cover'){ np(); drawCover(); }
     else if(e.k==='toc'){ perPage.forEach(function(_,i){ np(); if(!i) tocFirst=doc.getNumberOfPages(); }); }
-    else if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return; var f0=first; first=false; pageOf[r.id]=f0?1:doc.getNumberOfPages()+1; ficheDrawPDF(doc,F,bkFiche(b,r,it),f0); if(typeof BKD_DEC!=='undefined'&&BKD_DEC) pageOf[r.id]++; }
+    else if(e.k==='rec'){ var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return; var f0=first; first=false; pageOf[r.id]=f0?1:doc.getNumberOfPages()+1; ficheDrawPDF(doc,F,bkFiche(b,r,it),f0); if(typeof BKD_DEC!=='undefined'&&BKD_DEC) pageOf[r.id]+=BKD_DEC; }
     else if(e.k==='blank'){ np(); }
     else if(e.k==='chap'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawChap(X2,e.id,lay); }
     else if(e.k==='text'){ np(); entPage[ei]=doc.getNumberOfPages(); bk2DrawText(X2,e.id); }
@@ -690,7 +690,7 @@ function bkPdf(b,items,opt){
     else if(e.k==='index'){ var nIx=EXT.index?Math.max(1,bk2IdxPages(X2,EXT.index).length):1; for(var ix=0;ix<nIx;ix++){ np(); if(!ix) entPage[ei]=doc.getNumberOfPages(); } }
     else if(e.k==='ext'){ np(); var im=opt.ext&&opt.ext[e.att.id+':'+e.p];
       if(im){ var s=Math.min(PW/im.w,PH/im.h), w=im.w*s, h=im.h*s; try{ doc.addImage(im.src,'JPEG',(PW-w)/2,(PH-h)/2,w,h,undefined,'FAST'); }catch(x){} } }
-    ranges.push({e:ei,from:from,to:doc.getNumberOfPages(),rot:e.rot||0});
+    ranges.push({e:ei,from:Math.min(from,doc.getNumberOfPages()),to:doc.getNumberOfPages(),rot:e.rot||0});
   });
   if(first){ drawCover(); }
   } finally { window.FICHE_NOPRICE=_np; window.FICHE_NONUM=_nn; window.FICHE_SUBREF=_sr; }

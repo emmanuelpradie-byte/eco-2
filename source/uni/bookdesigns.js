@@ -17,7 +17,7 @@ var BKD_L=[
 ];
 // anciens styles : chaque livre déjà fait prend le style le plus proche
 var BKD_OLD={odyssee:'edition',croute:'edition',rosace:'edition',epure:'gouter',ardoise:'edition',concours:'ble',fournil:'feuillete',moisson:'ble',moulin:'livret',bistrot:'gerbe',marche:'feuillete',agrumes:'feuillete',plan:'cahier',vitrine:'gouter'};
-var BKD_FAM={archivo:['archivo','archivo-b'],jost:['jost-r','jost'],garamond:['garamond-r','garamond','garamond-i'],source:['source','source-b'],carlito:['carlito','carlito-b','carlito-i'],raleway:['raleway-r','raleway'],marcellus:['marcellus','marcellus']};
+var BKD_FAM={futura:['jost-m','jost-x','jost-mi'],archivo:['archivo','archivo-b'],jost:['jost-r','jost'],garamond:['garamond-r','garamond','garamond-i'],source:['source','source-b'],carlito:['carlito','carlito-b','carlito-i'],raleway:['raleway-r','raleway'],marcellus:['marcellus','marcellus']};
 var BKD_FN=[['archivo','Archivo'],['jost','Jost'],['garamond','Garamond'],['source','Source Sans'],['carlito','Carlito'],['raleway','Raleway'],['','Poppins']];
 var BKD_SIZE='';
 (function(){
@@ -180,7 +180,7 @@ function bkdFiche(doc,F,f,first,Z,probe,drop){
   function notes1(l,r,c){ if(!nt.length) return; if(OB&&AM) c=AM==='centre'; tag('n',l,r); ft('normal',7); var N=doc.splitTextToSize(nt.join(' '),r-l); y+=5; need(N.length*9*Z+4); N.forEach(function(t){ need(9*Z); ft('normal',7); col(G); y+=9*Z; doc.text(t,c?(l+r)/2:l,y,{align:c?'center':'left'}); }); }
 
   // ── place de la photo : hb haut, bb bas, sw côté (d ou g), ps petite photo ──
-  var IMG=!!f.image&&f.photo!=='n'&&!OB, big=f.photo==='b', HB=IMG&&f.hb||0, BB=IMG&&f.bb||0, SW=0, SG=f.sw==='g', XR=SIDE?533:PW, PS=IMG&&!big?f.ps||'':'', INS=S.ban==='in';
+  var IMG=!!f.image&&f.photo!=='n'&&!OB, big=f.photo==='b', HB=IMG&&f.hb||0, BB=IMG&&f.bb||0, SW=0, SG=f.sw==='g', XR=SIDE?(S.trav&&!CP.off?538.5:533):PW, PS=IMG&&!big?f.ps||'':'', INS=S.ban==='in';
   if(IMG&&big&&f.sw){ var l0=SG?24+(PW-XR>0?XR-R:PW-R):L+24; SW=Math.min(225,XR-l0-Math.max(T==='duo'||T==='panneau'||T==='liste'?0:KW+(T==='axe'?120:140)*Z,SIDE?236:285)); if(SW<100) SW=0; else if(SG) L=SW+24; else R=XR-SW-24; if(SW) CX=(L+R)/2; }
   if(BB) BOT1=BOT=PH-BB-(big?20:16);
   LC=L0=L; RC=R0=R; if(OB){ LC=LP; RC=RP; if(OB.k==='base'){ PY=OB.py||36; chrome(); return {y:0}; } if(OB.k==='ph'){ pic('r',f.fr.x,f.fr.y,f.fr.w,f.fr.h,f.fr.x>8&&f.fr.y>8&&f.fr.x+f.fr.w<PW-8&&f.fr.y+f.fr.h<PH-8); return {y:0}; } } if(IMG&&f.fr){ FR={x:f.fr.x,y:f.fr.y,w:f.fr.w,h:f.fr.h}; if(SIDE&&FR.x+FR.w>XR&&!(FR.x<=2&&FR.w>560&&FR.h>700)){ FR.x=Math.max(0,Math.min(FR.x,XR-Math.min(FR.w,XR))); FR.w=Math.min(FR.w,XR-FR.x); } if(!probe&&window.BKW&&BKW.frp) BKW.frp[pg]=FR; mcT=T==='duo'||T==='panneau'||T==='liste'?200:Math.max(200,KW+(T==='axe'?85:92)*Z); var mc=200, wl=FR.x-FG-L, wr=R-FR.x-FR.w-FG;
