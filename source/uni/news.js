@@ -4,6 +4,12 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-30c',date:'30 décembre 2026',items:[
+    ['book','Le livre, revu de fond en comble','Plus de grand vide quand la photo est au milieu, noms longs jamais coupés, titre lisible sur une photo claire, produit détouré affiché en grand, bon d’économat plus court, pourcentages dans tous les styles.'],
+    ['check','Des coûts honnêtes','S’il manque un prix, même dans une sous-recette, le coût porte un * et l’appli dit quel ingrédient compléter : dans la recette, la fiche, le livre et le bon.'],
+    ['grid','Index complet','L’index des ingrédients du livre compte aussi ceux des sous-recettes.'],
+    ['edit','Deux fenêtres ouvertes, rien de perdu','Si l’appli est ouverte deux fois sur le même appareil, les changements de l’une arrivent dans l’autre. Et « Annuler » ne remet que la photo que tu viens de toucher.']
+  ]},
   {id:'2026-12-30b',date:'30 décembre 2026',items:[
     ['sparkle','Le fond s’enlève tout seul','Dans l’aperçu du livre, reste appuyé sur une photo puis touche « Enlever le fond » : l’appli trouve le produit, même au milieu du fournil. « Enlever le fond partout » le fait pour toutes les recettes. Tes photos restent sur ton appareil.'],
     ['image','Toucher les photos, même avec une page tournée','Une page tournée dans « Organiser » n’empêche plus de déplacer les photos des autres pages.']

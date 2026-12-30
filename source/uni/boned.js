@@ -28,7 +28,7 @@ function beRecap(){
       var c=g.items.reduce(function(s,i){ return s+(i.cost||0); },0), pc=tot>0?c/tot:0;
       return '<div class="be-rr"><span class="be-rn">'+(mode==='sup'?ic('truck'):catDot(g.cat))+esc(g.cat)+'<small>'+g.items.length+' article'+(g.items.length>1?'s':'')+'</small><i style="width:'+(pc*100).toFixed(1)+'%"></i></span><b>'+fEur(c)+'</b></div>';
     }).join('')+
-    '<div class="be-rr tt"><span>Total TTC</span><b>'+fEur(tot)+'</b></div></div>'+
+    '<div class="be-rr tt"><span>Total TTC</span><b>'+costTx(tot,bonMiss(d))+'</b></div></div>'+missHTML(bonMiss(d))+
     ((d.recipesUsed||[]).length?'<div class="re-lb" style="margin-top:12px">Recettes incluses</div><div class="be-recs">'+d.recipesUsed.map(function(r){ return '<span>'+ic('book')+esc(r)+'</span>'; }).join('')+'</div>':'');
 }
 (function(){

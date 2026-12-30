@@ -63,7 +63,7 @@ function bsgThin(p,eps){ var n=p.length, K=new Uint8Array(n), st, half=n>>1; K[0
 // photo du livre (recadrée si besoin) → détourage à garder, ou null. id '' : couverture
 function bsgPhoto(b,id){
   var own=!id, c=b.cover||{}, r=own?null:bkWith(b,function(){ return bkR(id); }), src=own?c.img:r&&r.image, it=own?null:bkGetItem(b,id), ed=bcrOf(own?c.e:(it&&it.ph||{}).e,src); if(!src) return Promise.resolve(null);
-  return bkdLoad(src).then(function(){ var e=BKD_IM[src]; if(!e) return null; var z=BKD_SZ[e.r0||e.s]||{w:1000,h:1000}; if(!e.r0) ed=null; return bkvImg(e.s0||e.s).then(function(im){ return im&&bsgFind(im); }).then(function(T){ if(!T||!T.length) return null; var m={s:bktSig(src),o:1,t:ed?bcrTr(T,ed,z.w,z.h,1):T}; if(!bktUses(b)) m.y=1; return m; }); });
+  return bkdLoad(src).then(function(){ var e=BKD_IM[src]; if(!e) return null; var z=BKD_SZ[e.r0||e.s]||{w:1000,h:1000}; if(!e.r0) ed=null; var au=e.r0&&e.ed&&e.ed.au; if(au) ed=null; return bkvImg(au?e.r0:e.s0||e.s).then(function(im){ return im&&bsgFind(im); }).then(function(T){ if(!T||!T.length) return null; var m={s:bktSig(src),o:1,t:ed?bcrTr(T,ed,z.w,z.h,1):T}; if(!bktUses(b)) m.y=1; return m; }); });
 }
 // reflet qui passe sur la photo pendant la recherche
 function bsgWait(id,on){ document.querySelectorAll('#bka-pg .bpt').forEach(function(n){ if(on&&(n.getAttribute('data-id')||'')===(id||'')||!on) n.classList.toggle('ia',on); }); }

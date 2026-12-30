@@ -7,7 +7,7 @@
   var _k=bksCover; bksCover=function(doc,F,b,foot){
     var CV=bkCov(b), S=BK_ST; if(!CV.img||!CV.full||!S) return _k.apply(this,arguments);
     var PW=595.28, PH=841.89, lt=CV.light, ink=lt?[24,22,20]:[255,255,255], veil=lt?[255,252,246]:[8,10,14], I=bksCoverInfo(b), T=S.up?S.title.toUpperCase():S.title, c=S.al==='c', x=c?PW/2:48, al={align:c?'center':'left'}, sub=(b.sub||'').trim(), i;
-    bksPaper(doc); doc.setFillColor.apply(doc,veil); doc.rect(0,0,PW,PH,'F'); if(!bksImg(doc,(S.print==='n'?bkdIm(CV.img):(BKD_IM[CV.img]||{}).s)||CV.img,0,0,PW,PH)) return _k.apply(this,arguments); if(CV.solo) return;   // image déjà finie (couverture faite dans Canva, par exemple)
+    bksPaper(doc); doc.setFillColor.apply(doc,veil); doc.rect(0,0,PW,PH,'F'); if(!bksImg(doc,(S.print==='n'?bkdIm(CV.img):(BKD_IM[CV.img]||{}).s)||CV.img,0,0,PW,PH)) return _k.apply(this,arguments); if(CV.solo) return; doc.__raw=1; try{   // image déjà finie (couverture faite dans Canva, par exemple)
     var TP=bkvTp(b), op=lt?.9:.82; if(TP!=='b'){ if(TP==='h') bkvVeil(doc,veil,0,PH*.54,op,1); else { bkvVeil(doc,veil,PH*.12,PH*.36,op*.95,0); bkvVeil(doc,veil,PH*.48,PH*.36,op*.95,1); } bkvVeil(doc,veil,PH-170,171,op*.8,0); } else { doc.setFillColor.apply(doc,veil); } if(TP==='b') for(i=0;i<44;i++){ var t=i/43; doc.setGState(new doc.GState({opacity:Math.pow(t,1.25)*(lt?.9:.82)})); doc.rect(0,PH*.46+i*PH*.54/44,PW,PH*.54/44+.4,'F'); } doc.setGState(new doc.GState({opacity:1}));
     var fs=58, L; bkTF(doc,F,'bold',T); for(;;fs-=2){ doc.setFontSize(fs); L=doc.splitTextToSize(T,PW-96); if(fs<=22||(L.length<=3&&T.split(/\s+/).every(function(m){ return doc.getTextWidth(m)<=PW-96; }))) break; } L=L.slice(0,4);
     doc.setFont(F,'normal'); doc.setFontSize(17); var sl=sub?doc.splitTextToSize(sub,PW-110).slice(0,3):[], y=TP==='h'?(I.tag?74:52)+fs*.8:TP==='m'?(PH-sl.length*23-(L.length-2)*fs*1.06)/2:PH-96-sl.length*23-(L.length-1)*fs*1.06-(I.foot?14:0), y0=y;
@@ -15,7 +15,7 @@
     bkTF(doc,F,'bold',T); doc.setFontSize(fs); doc.setTextColor.apply(doc,ink); L.forEach(function(t){ doc.text(t,x,y,al); y+=fs*1.06; }); bksHit(doc,'bt',48,y0-fs*.85,PW-96,y-y0,b.title);
     y+=17-fs*.72; var y1=y; doc.setFont(F,'normal'); doc.setFontSize(17); doc.setTextColor.apply(doc,ink); sl.forEach(function(t){ doc.text(t,x,y+6,al); y+=23; }); if(sub) bksHit(doc,'bs',48,y1-12,PW-96,y-y1+4,b.sub);
     if(I.foot){ doc.setFont(F,'bold'); doc.setFontSize(12); doc.text(I.foot.replace(/\s+·\s+/g,'   '),x,PH-52,al); } doc.setFont(F,'normal'); doc.setFontSize(9); doc.text(foot,x,PH-34,al);
-    if(CV.logo) try{ var z=bkImgSize(CV.logo,96,58); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',PW-z.w-40,TP==='h'?PH-z.h-34:38,z.w,z.h,undefined,'FAST'); }catch(e){}
+    if(CV.logo) try{ var z=bkImgSize(CV.logo,96,58); doc.addImage(CV.logo,/^data:image\/png/.test(CV.logo)?'PNG':'JPEG',PW-z.w-40,TP==='h'?PH-z.h-34:38,z.w,z.h,undefined,'FAST'); }catch(e){} }finally{ doc.__raw=0; }   // encre choisie selon la photo, pas selon le papier du style
   };
   // étape Couverture : place de la photo
   var _h=bkCovHTML; bkCovHTML=function(b){

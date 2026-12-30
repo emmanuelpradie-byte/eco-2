@@ -27,7 +27,7 @@ function ficheSplit(rec,mult){
   ficheHTML=function(f){
     var h=_html.apply(this,arguments);
     if(!f||!f.subs||!f.subs.length) return h;
-    h=h.replace(/<span style="color:#9A9A9A;font-weight:400;font-size:8\.5px">\(sous-recette\)<\/span>/g,'<span style="color:#9A9A9A;font-weight:400;font-size:8.5px">(sous-recette · fiche plus bas)</span>');
+    h=h.replace(/<span style="color:#6B6B6B;font-weight:400;font-size:8\.5px">\(sous-recette\)<\/span>/g,'<span style="color:#6B6B6B;font-weight:400;font-size:8.5px">(sous-recette · fiche plus bas)</span>');
     return h+f.subs.map(function(s){ return '<div class="fs-sep">'+ic('layers')+' Sous-recette</div>'+_html(s); }).join('');
   };
   // PDF : une fiche par sous-recette, avec renvoi de page

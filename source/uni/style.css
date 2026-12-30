@@ -1495,7 +1495,8 @@ html.th-cdd .bx-band img.c1{width:34px;}
 .use-r:last-child{border-bottom:0;}
 .use-r:hover{background:var(--bg2,rgba(0,0,0,.03));}
 .use-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--i1);}
-.use-m{font-size:11.5px;color:var(--i4);white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.use-m{font-size:11.5px;color:var(--i4);display:block;max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.use-m .ic{vertical-align:-2px;margin-right:3px}
+.mx-p{display:flex;gap:7px;align-items:flex-start;font-size:12px;line-height:1.4;color:var(--i2,#444);background:var(--p2,#f6f5f2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:8px 0}.mx-p .ic{flex:none;margin-top:1px}
 .use-r>.ic{color:var(--i4);font-size:13px;}
 .use-empty{font-size:12px;color:var(--i4);margin-top:4px;}
 
@@ -2394,7 +2395,7 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
 
 /* ── livre : couverture, mise en page, partage ── */
 .bkc-sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.bkc-c{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--bd2);cursor:pointer}
+.bkc-c{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--bd2);cursor:pointer}
 .bkc-c.on{box-shadow:0 0 0 2px var(--i)}
 .bkc-pic{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .bkc-pic img,.bkc-none{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--bd);flex:none}
@@ -2424,7 +2425,7 @@ html.lay-mob .po-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:
   .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}
   .po-side .po-act span{display:none}
 }
-#bk-cov .bk-ck{white-space:normal;display:flex;align-items:flex-start;gap:8px;line-height:1.35}
+#bk-cov .bk-ck{white-space:normal;display:flex;align-items:flex-start;gap:11px;line-height:1.35;padding:9px 2px}#bk-cov .bk-ck input{width:19px;height:19px;accent-color:var(--i);flex:none;margin:0}
 #bk-cov .bk-ck small{color:var(--i4)}
 
 /* ── accueil : télécharger PDF / Word / Excel ── */

@@ -212,7 +212,7 @@ function gfConflicts(){
 // ── noms des champs et onglets pour les lecteurs d'écran ──
 function gfA11y(){
   [['be-t-items','be-t-prev'],['re-t-rec','re-t-prix'],['bk-t-items','bk-t-prev']].forEach(function(p){ p.forEach(function(id){ var b=document.getElementById(id); if(b){ b.setAttribute('role','tab'); b.setAttribute('aria-selected',b.classList.contains('on')?'true':'false'); } }); });
-  [['e-date','Date du bon'],['e-notes','Notes du bon'],['e-name','Nom du bon'],['e-img-file','Image du bon'],['r-name','Nom de la recette'],['r-img-file','Photo de la recette'],['r-att-file','Document à joindre']].forEach(function(x){ var e=document.getElementById(x[0]); if(e&&!e.getAttribute('aria-label')) e.setAttribute('aria-label',x[1]); });
+  [['e-date','Date du bon'],['e-notes','Notes du bon'],['e-name','Nom du bon'],['e-img-file','Image du bon'],['r-name','Nom de la recette'],['r-img-file','Photo de la recette'],['r-att-file','Document à joindre']].forEach(function(x){ var e=document.getElementById(x[0]); if(e&&(!e.getAttribute('aria-label')||e.getAttribute('data-lb')==='2')) e.setAttribute('aria-label',x[1]); });
   document.querySelectorAll('#r-items input[title]').forEach(function(i){ if(!i.getAttribute('aria-label')) i.setAttribute('aria-label',i.title); });
   document.querySelectorAll('#e-items .ir').forEach(function(r){ var nm=(r.querySelector('.ir-n')||{}).textContent||'', i=r.querySelector('input'), d=r.querySelector('.idel'); if(i&&!i.getAttribute('aria-label')) i.setAttribute('aria-label','Quantité de '+nm.trim()); if(d&&!d.getAttribute('aria-label')) d.setAttribute('aria-label','Retirer '+nm.trim()); });
 }

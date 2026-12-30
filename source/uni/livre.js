@@ -67,7 +67,9 @@ function bkOpen(id){
   if(CUR!=='livre'){ BK.keep=1; goPage('livre'); BK.keep=0; return; }
   document.documentElement.classList.add('re-full'); bkTop(); renderLivre();
 }
-function bkClose(){ BK.cur=null; document.documentElement.classList.remove('re-full'); bkTop(); renderLivre(); }
+// un livre resté tout vide n'est pas gardé
+function bkBlank(b){ return !!b&&!b.sid&&!(b.items||[]).length&&!String(b.title||'').trim()&&!String(b.sub||'').trim()&&!(b.texts||[]).length&&!(b.chapters||[]).length&&!Object.keys(b.cover||{}).some(function(k){ return b.cover[k]; }); }
+function bkClose(){ var l=bkAll(), z=l.find(function(x){ return x.id===BK.cur; }); if(bkBlank(z)) bkPutAll(l.filter(function(x){ return x!==z; })); BK.cur=null; document.documentElement.classList.remove('re-full'); bkTop(); renderLivre(); }
 function bkDup(id){
   var l=bkAll(), b=l.find(function(x){ return x.id===id; }); if(!b) return;
   var c=JSON.parse(JSON.stringify(b)); c.id=uid(); c.title=(b.title||'Livre sans titre')+' (copie)'; c.createdAt=c.updatedAt=now();
@@ -75,8 +77,8 @@ function bkDup(id){
 }
 function bkDel(id){
   var l=bkAll(), b=l.find(function(x){ return x.id===id; }); if(!b) return;
-  if(!confirm('Supprimer le livre « '+(b.title||'Livre sans titre')+' » ? Les recettes restent dans ton carnet.')) return;
-  bkPutAll(l.filter(function(x){ return x.id!==id; })); if(BK.cur===id) BK.cur=null; renderLivre(); bkNav(); toast('Livre supprimé','ok');
+  var _i=l.indexOf(b); bkPutAll(l.filter(function(x){ return x.id!==id; })); if(BK.cur===id){ BK.cur=null; document.documentElement.classList.remove('re-full'); bkTop(); } renderLivre(); bkNav();
+  toastUndoIc('Livre « '+(b.title||'Livre sans titre')+' » supprimé',function(){ var z=bkAll(); if(z.some(function(x){ return x.id===id; })) return; z.splice(Math.min(_i,z.length),0,b); bkPutAll(z); renderLivre(); bkNav(); });
 }
 // barre du haut + bouton + flottant (comme la page des bons)
 function bkTop(){
@@ -132,7 +134,7 @@ window.bkAdd=function(ids,opt){
 function bkToggle(id){ var b=bkGet(); if(bkHas(b,id)) b.items=b.items.filter(function(x){ return x.id!==id; }); else b.items.push({id:id,m:1}); bkSave(b); renderLivre(true); }
 function bkMult(id,v){ var b=bkGet(), e=bkItem(b,id); if(!e) return; var n=parseFloat(String(v).replace(',','.')); e.m=n>0?n:1; bkSave(b); bkSide(); }
 function bkField(k,v){ var b=bkGet(); b[k]=v; bkSave(b); if(k==='title'){ var m=document.getElementById('bk-meta'); if(m) m.innerHTML=bkMetaHTML(b); } }
-function bkClear(){ if(!confirm('Vider le livre ? Les recettes restent dans ton carnet.')) return; var b=bkGet(); b.items=[]; bkSave(b); renderLivre(true); }
+function bkClear(){ var b=bkGet(), was=b.items; if(!was.length) return; b.items=[]; bkSave(b); renderLivre(true); toastUndoIc('Livre vidé. Les recettes restent dans ton carnet.',function(){ var z=bkGet(); if(z.id!==b.id) return; z.items=was.concat(z.items.filter(function(x){ return !was.some(function(w){ return w.id===x.id; }); })); bkSave(z); renderLivre(true); }); }
 function bkAutoSubs(v){ var b=bkGet(); b.autoSubs=!!v; bkSave(b); bkSide(); }
 
 // recettes du livre avec leurs adaptations (ingrédients / procédé propres au livre)
@@ -159,7 +161,7 @@ function renderLivre(keep){
   w.innerHTML=
     '<div class="re-top">'+
       '<button class="re-x" onclick="bkClose()" title="Retour à mes livres" aria-label="Retour à mes livres">'+ic('x')+'</button>'+
-      '<div class="re-tabs" role="tablist"><button id="bk-t-items" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button id="bk-t-prev" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
+      '<div class="re-tabs" role="tablist"><button type="button" role="tab" id="bk-t-items" aria-selected="'+(BK.tab==='items')+'" class="'+(BK.tab==='items'?'on':'')+'" onclick="bkTab(\'items\')">Recettes</button><button type="button" role="tab" id="bk-t-prev" aria-selected="'+(BK.tab==='prev')+'" class="'+(BK.tab==='prev'?'on':'')+'" onclick="bkTab(\'prev\')">Aperçu</button></div>'+
       '<div class="re-top-r">'+
         '<button class="btn btn-gold btn-full re-save" onclick="bookBuild()">'+ic('download')+' Créer le livre</button>'+
       '</div></div>'+
@@ -252,9 +254,9 @@ function bkiPut(id,items,paint){
 }
 function bkIng(id){ return ingredients.find(function(x){ return x.id===id; })||(typeof archIng==='function'?archIng(id):null); }
 function bkiTotHTML(id){
-  var b=bkGet(), it=bkItem(b,id), w=0, c=0;
-  try{ bkWith(b,function(){ w=recWeight(id); c=recCost(id); }); }catch(e){}
-  return '<span>Poids <b>'+fQtyNice(w)+'</b></span><span>Coût matière <b>'+fEur(c)+'</b></span>'+(it&&it.m&&it.m!==1?'<span>× '+String(it.m).replace('.',',')+'</span>':'');
+  var b=bkGet(), it=bkItem(b,id), w=0, c=0, m=[];
+  try{ bkWith(b,function(){ w=recWeight(id); c=recCost(id); m=recMiss(id); }); }catch(e){}
+  return '<span>Poids <b>'+fQtyNice(w)+'</b></span><span>Coût matière <b>'+costTx(c,m)+'</b></span>'+(it&&it.m&&it.m!==1?'<span>× '+String(it.m).replace('.',',')+'</span>':'');
 }
 function bkiTot(id){ var t=document.getElementById('bki-tot-'+id); if(t) t.innerHTML=bkiTotHTML(id); }
 function bkiHTML(b,id){
@@ -424,10 +426,10 @@ function bkeRender(){
 }
 function bkeTot(){
   var t=document.getElementById('bke-tot'); if(!t) return;
-  var tmp={id:BKE.id,name:'',items:BKE.items}, w=0, c=0, orig=recipes;
+  var tmp={id:BKE.id,name:'',items:BKE.items}, w=0, c=0, m=[], orig=recipes;
   recipes=orig.map(function(r){ return r.id===BKE.id?Object.assign({},r,{items:BKE.items}):r; });
-  try{ w=recWeight(BKE.id); c=recCost(BKE.id); }catch(e){} finally{ recipes=orig; }
-  t.innerHTML='<span>Poids <b>'+fQtyNice(w)+'</b></span><span>Coût matière <b>'+fEur(c)+'</b></span>';
+  try{ w=recWeight(BKE.id); c=recCost(BKE.id); m=recMiss(BKE.id); }catch(e){} finally{ recipes=orig; }
+  t.innerHTML='<span>Poids <b>'+fQtyNice(w)+'</b></span><span>Coût matière <b>'+costTx(c,m)+'</b></span>';
 }
 function bkeQty(i,v){ var it=BKE.items[i]; if(!it) return; it.qty=Math.max(0,parseFloat(String(v).replace(',','.'))||0); bkeTot(); }
 function bkeUnit(i,u){ var it=BKE.items[i]; if(it){ it.unit=u; bkeTot(); } }

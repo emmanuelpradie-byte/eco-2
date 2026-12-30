@@ -65,6 +65,8 @@ function bksTodo(b,it){ return bksPcsKg(it)>0||(bksStepKg(b)>0&&!!bkGetItem(b,it
 function bkGetItem(b,id){ return (b.items||[]).find(function(x){ return x.id===id; }); }
 // quantité à réaliser : une décimale en grammes, ou des grammes entiers
 function bksQty(kg,dec){ if(dec!==false) return fQtyNice(kg); var g=Math.round(kg*1000); return g<1000?fNum(g,0)+' g':fNum(g/1000,3)+' kg'; }
+// ingrédient compté à la pièce : il reste en pièces
+function bksRowQ(r,k,dec){ return r.pc&&r.pc[0]>0?ficheQty(r.pc[0]*k,r.pc[1],r.kg*k):r.kg>0?bksQty(r.kg*k,dec):/^Q/.test(r.qty)?'Q.S.':'—'; }
 function bkFiche(b,r,it){
   var f=ficheData(r,it.m,true), own=bkGetItem(b,r.id), M=Number(it.m)>0?Number(it.m):1, dec=bksShow(b,'dec'); f.cols=[]; f.dec=dec;
   if(own) f.hid=r.id; var n=0, rs=f.sections[0].rows; (r.items||[]).forEach(function(x,i){ if(x.type!=='ingredient'&&!recipes.some(function(y){ return y.id===x.refId; })) return; if(rs[n]) rs[n].ix=i; n++; });
@@ -92,10 +94,10 @@ function bkFiche(b,r,it){
 // ── dessin : pages sans bandeau latéral, image recadrée, couvertures ──
 function bksImg(doc,src,x,y,w,h,ent){
   try{ var p=doc.getImageProperties(src), s=Math.max(w/p.width,h/p.height), iw=p.width*s, ih=p.height*s;
-    var z=typeof BKD_SZ!=='undefined'&&BKD_SZ[src]; if(ent&&z&&z.fd&&BK_ST){ s=Math.min(w/p.width,h/p.height); iw=p.width*s; ih=p.height*s; doc.addImage(src,p.fileType,x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,'FAST'); return true; }   // fond = fond de page : le produit entier
+    var z=typeof BKD_SZ!=='undefined'&&BKD_SZ[src]; if(z&&(ent&&z.fd||z.co)&&BK_ST){ s=Math.min(w/p.width,h/p.height); iw=p.width*s; ih=p.height*s; doc.addImage(src,p.fileType,x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,'FAST'); return true; }   // fond = fond de page : le produit entier
     doc.saveGraphicsState(); doc.rect(x,y,w,h,null); doc.clip(); doc.discardPath(); var fo=(typeof BKD_FO!=='undefined'&&BKD_FO[src])||[.5,.5]; doc.addImage(src,p.fileType,x+(w-iw)*fo[0],y+(h-ih)*fo[1],iw,ih,undefined,'FAST'); doc.restoreGraphicsState(); return true; }catch(e){ return false; }
 }
-function bksLogo(doc,x,y){ var S=BK_ST; if(!S||!S.logo) return 0; try{ var z=bkImgSize(S.logo,60,20); doc.addImage(S.logo,/^data:image\/png/.test(S.logo)?'PNG':'JPEG',x,y-z.h/2,z.w,z.h,'bkFootLogo','FAST'); return z.w+8; }catch(e){ return 0; } }
+function bksLogo(doc,x,y){ var S=BK_ST; if(!S||!S.logo) return 0; try{ var z=bkImgSize(S.logo,72,26); doc.addImage(S.logo,/^data:image\/png/.test(S.logo)?'PNG':'JPEG',x,y-z.h/2,z.w,z.h,'bkFootLogo','FAST'); return z.w+8; }catch(e){ return 0; } }
 function bksChrome(doc,F,L,R,label,num){
   var S=BK_ST, P=S.pal, PW=595.28, PH=841.89;
   if(S.band==='top'){ doc.setFillColor.apply(doc,P.hf||P.ink); doc.rect(0,0,PW,12,'F'); doc.setFillColor.apply(doc,P.acc); doc.rect(0,12,PW,2.5,'F'); }
@@ -223,7 +225,7 @@ function bksPane(){
 }
 function bksZoom(v){ BKS.ui.z=+v; bksUi(); document.getElementById('bka-zo').textContent=v+' %'; clearTimeout(BKS.zt); bksSize(true); BKS.zt=setTimeout(bksSize,180); }
 function bksVisible(){ return !BKS.off&&CUR==='livre'&&!!BK.cur&&!!document.getElementById('bka-pg')&&(bksWide()||BK.tab==='prev'); }
-function bksLive(now){ clearTimeout(BKS.t); BKS.t=setTimeout(bksDraw,now?0:Math.max(350,Math.min(2500,(BKS.ms||0)*1.5))); }
+function bksLive(now){ clearTimeout(BKS.t); BKS.t=setTimeout(bksDraw,now?0:Math.max(350,Math.min(900,(BKS.ms||0)*1.5))); }
 function bksMsg(t){ var p=document.getElementById('bka-pg'), n=document.getElementById('bka-n'); if(n) n.textContent=''; if(p) p.innerHTML='<div class="bka-em">'+t+'</div>'; BKS.pages=0; }
 function bksDraw(){
   if(!bksVisible()) return; var b=bkGet(), sq=++BKS.seq, id=b.id, t0;

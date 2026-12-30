@@ -110,7 +110,7 @@ function bk2ChapHTML(b){
     '<div class="bk2-acts"><button type="button" class="btn btn-ghost btn-sm" onclick="bk2ChAdd()">'+ic('plus')+' Chapitre</button>'+
     (b.items.length?'<button type="button" class="btn btn-ghost btn-sm" onclick="bk2ChAuto()">'+ic('folder')+' Depuis les catégories</button>':'')+'</div>'+
     (chs.length?'<label class="bk-ck"><input type="checkbox"'+(b.chapPages!==false?' checked':'')+' onchange="bk2Set(\'chapPages\',this.checked)"> Page intercalaire avant chaque chapitre</label>'+
-      '<div class="re-lb">Nouvelles recettes ajoutées dans</div><select class="fi" onchange="BK2.addCh=this.value">'+'<option value="">Aucun chapitre</option>'+chs.map(function(c){ return '<option value="'+c.id+'"'+(BK2.addCh===c.id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>':'');
+      '<div class="re-lb">Nouvelles recettes ajoutées dans</div><select class="fi" aria-label="Chapitre des nouvelles recettes" onchange="BK2.addCh=this.value">'+'<option value="">Aucun chapitre</option>'+chs.map(function(c){ return '<option value="'+c.id+'"'+(BK2.addCh===c.id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>':'');
 }
 function bk2Set(k,v){ if(bk2Frozen()) return; var b=bkGet(); b[k]=v; bk2Changed(b); }
 function bk2ChAdd(){ if(bk2Frozen()) return; var b=bkGet(); b.chapters=bkChaps(b).slice(); var c={id:'c'+uid(),name:'Chapitre '+(b.chapters.length+1)}; b.chapters.push(c); BK2.addCh=c.id; bk2Changed(b); setTimeout(function(){ var i=document.querySelectorAll('#bk-chx .bk2-in'); if(i.length){ var x=i[i.length-1]; x.focus(); x.select(); } },60); }
@@ -282,7 +282,8 @@ function bk2Ext(b,lay,items){
   lay.forEach(function(e){
     if(e.k!=='rec') return; var r=bkR(e.id), it=byId[e.id]; if(!r||!it) return;
     var f; try{ f=ficheData(r,it.m,true); }catch(x){ return; }
-    (f.sections[0]&&f.sections[0].rows||[]).forEach(function(row){ if(row.sub||!row.name||row.name==='?') return; (ing[row.name]=ing[row.name]||{})[r.id]=1; });
+    // ingrédients de la recette et de ses sous-recettes
+    flatten(r.id).forEach(function(i){ var g=ingredients.find(function(x){ return x.id===i.ingId; }); if(g&&g.name) (ing[g.name]=ing[g.name]||{})[r.id]=1; });
     ((f.allergens&&f.allergens.keys)||[]).forEach(function(k){ var n=typeof algLabel==='function'?algLabel(k):k; (alg[n]=alg[n]||{})[r.id]=1; });
   });
   var lines=[];
@@ -333,12 +334,12 @@ function bk2Check(b){
       if(!(String(r.notes||'').trim()||String(r.notesHtml||'').replace(/<[^>]*>/g,'').trim())) out.push({lvl:'warn',txt:'« '+nm+' » : pas de procédé',fix:fix});
       var noP=0, miss=0, subMiss=0;
       (r.items||[]).forEach(function(it){
-        if(it.type==='ingredient'){ var g=ingredients.find(function(z){ return z.id===it.refId; }); if(!g) miss++; else if(!(g.price>0)) noP++; }
+        if(it.type==='ingredient'){ var g=ingredients.find(function(z){ return z.id===it.refId; }); if(!g) miss++; }
         else if(!recipes.some(function(z){ return z.id===it.refId; })) subMiss++;
       });
-      if(miss) out.push({lvl:'err',txt:'« '+nm+' » : '+miss+' ingrédient'+(miss>1?'s':'')+' introuvable'+(miss>1?'s':''),fix:fix});
+      noP=recMiss(r.id); if(miss) out.push({lvl:'err',txt:'« '+nm+' » : '+miss+' ingrédient'+(miss>1?'s':'')+' introuvable'+(miss>1?'s':''),fix:fix});
       if(subMiss) out.push({lvl:'err',txt:'« '+nm+' » : '+subMiss+' sous-recette'+(subMiss>1?'s':'')+' supprimée'+(subMiss>1?'s':''),fix:fix});
-      if(noP&&!np) out.push({lvl:'warn',txt:'« '+nm+' » : '+noP+' ingrédient'+(noP>1?'s':'')+' sans prix',fix:fix});
+      if(noP.length&&!np) out.push({lvl:'warn',txt:'« '+nm+' » : coût incomplet, '+noP.length+' ingrédient'+(noP.length>1?'s':'')+' sans prix ('+noP.slice(0,4).join(', ')+(noP.length>4?'…':'')+')',fix:''});
       try{ var f=ficheData(r,x.m,true); if(f.allergens&&f.allergens.unknown&&f.allergens.unknown.length) out.push({lvl:'warn',txt:'« '+nm+' » : allergènes non renseignés ('+f.allergens.unknown.slice(0,3).join(', ')+(f.allergens.unknown.length>3?'…':'')+')',fix:''});
         if(f.allergens&&(f.allergens.auto||[]).length&&bksShow(b,'alg')) AU[x.id]=f.allergens.auto;
         var rows=f.sections.reduce(function(s,z){ return s+z.rows.length; },0); if(rows>34) out.push({lvl:'info',txt:'« '+nm+' » : fiche longue, sur 2 pages',fix:fix}); }catch(e){}

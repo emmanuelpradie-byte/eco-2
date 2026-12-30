@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.evaluate("bkOpen('%s')"%bid); pg.wait_for_timeout(300); pg.evaluate("bkTab('prev')"); pg.wait_for_timeout(400); ix=pg.locator('.bkv-idx'); ok(ix.locator('table').count()==2 and 'Recettes' in ix.inner_text(),'aperçu du livre : index en tableaux')
         ix.scroll_into_view_if_needed(); ix.screenshot(path=OUT+'tf_ix_%s.png'%tag)
         pp=[x for x in pdftext(dl(pg,"exBook('%s','pdf')"%bid,'pb_%s.pdf'%tag)) if 'INGRÉDIENTS' in x]; line=[l for l in pp[0].split('\n') if l.strip().startswith('Sel fin')][0]
-        ok(len(pp)==1 and re.search(r'Ingrédients\s+Recettes',pp[0]) and 'Copie — Empois de sarrasin, Pesto' in line,'PDF : index « Ingrédients | Recettes » avec les noms : '+line.strip())
+        ok(len(pp)==1 and re.search(r'Ingrédients\s+Recettes',pp[0]) and 'Copie — Empois de sarrasin, Pain sarrasin au pesto, Pesto' in line,'PDF : index « Ingrédients | Recettes » avec les noms : '+line.strip())
         f=dl(pg,"exBook('%s','docx')"%bid,'b_%s.docx'%tag); d=docx.Document(f); t=[t for t in d.tables if t.rows[0].cells[1].text=='Recettes']; ok([x.rows[0].cells[0].text for x in t]==['Ingrédients','Allergènes'],'Word : index avec le même en-tête'); wi=[r.cells[1].text for r in t[0].rows]; ok(any('dont 8,75 kg pour la recette' in x.text for x in d.paragraphs),'Word : détail « dont … » comme le PDF')
         f=dl(pg,"exBook('%s','xlsx')"%bid,'b_%s.xlsx'%tag); wb=openpyxl.load_workbook(f); xi=[r[1].value for r in wb['Index'].iter_rows() if r[1].value]; ok(xi[:len(wi)]==wi,'Excel et Word : même index')
         n=[x for x in pdftext(topdf(f)) if x.strip()]; ok(len(n)==len(wb.sheetnames)==5,'Excel : une page par feuille, procédé très long compris (%d pages, %d feuilles)'%(len(n),len(wb.sheetnames)))

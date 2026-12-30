@@ -276,7 +276,7 @@ function exBon(o,fmt){
   } else {
     var bl=[{page:'ÉCONOMAT'},{title:d.name,sub:head,img:d.image}];
     if(d.notes) bl.push({p:d.notes,i:true});
-    var cat2=null, brow=[]; d.items.forEach(function(i){ if(i.cat!==cat2){ cat2=i.cat; brow.push({band:true,cells:[cat2||'Sans catégorie','','','','','']}); } brow.push([i.name,i.sup||'—',fQtyNice(i.qty),i.price>0?fEur(i.price)+' / kg':'—',fEur(i.cost)]); });
+    var cat2=null, brow=[]; d.items.forEach(function(i){ if(i.cat!==cat2){ cat2=i.cat; brow.push({band:true,cells:[cat2||'Sans catégorie','','','','','']}); } brow.push([i.name,i.sup||'—',fQtyNice(i.qty),i.price>0?fEur(i.price)+' / kg':'—',bonCostLabel(i)]); });
     brow=brow.map(function(r){ return r.band?{band:true,cells:r.cells.slice(0,5)}:r; });
     bl.push({table:{head:['Ingrédients','Fournisseur','Quantité','Prix unit. TTC','Coût TTC'],w:[36,22,14,15,13],right:[2,4],bold:[2,4],
       rows:brow,
@@ -303,12 +303,12 @@ function exFicheBlocks(f,np,subs){
   f.sections.forEach(function(s,si){
     // comme le PDF : le nom et le poids ne sont pas répétés en haut, le total est en bas
     if(si>0){ var bt='Sous-recette : '+s.title, bw=s.weight>0?fQtyNice(s.weight):'Q.S.'; rows.push({band:true,cells:np?[bt,bw]:[bt,'','',bw]}); }
-    s.rows.forEach(function(r){ var see=r.sub&&subs&&subs[r.id], nm=r.name+(r.sub?(np&&see?' (sous-recette, voir sa fiche)':' (sous-recette)'):''), c=[r.pct?{t:nm,n:r.pct}:nm,r.qty]; if(!np) c.push(see?'voir sa fiche':r.noPrice?'—':r.price,r.noPrice?'—':fEur(r.cost)); rows.push(c); });
+    s.rows.forEach(function(r){ var see=r.sub&&subs&&subs[r.id], nm=r.name+(r.sub?(np&&see?' (sous-recette, voir sa fiche)':' (sous-recette)'):''), c=[r.pct?{t:nm,n:r.pct}:nm,r.qty]; if(!np) c.push(see?'voir sa fiche':r.noPrice?'—':r.price,fiC(r)); rows.push(c); });
   });
   bl.push({table:{fiche:true,head:np?['Ingrédients','Quantité']:['Ingrédients','Quantité','Prix unit. TTC','Coût TTC'],w:np?[70,30]:[43,17.3,19.7,20],right:np?[1]:[1,3],bold:np?[1]:[1,3],rows:rows,
-    foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fEur(f.cost!=null?f.cost:m.cost)]}});
+    foot:np?['TOTAL',fQtyNice(m.weight)]:['TOTAL',fQtyNice(m.weight),'',fiT(m,f.cost!=null?f.cost:m.cost)]}});
   }
-  if(!np) bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',i:true,c:'8C8C8C',sz:15});
+  if(!np) bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue.'+(fiNote(f)?' '+fiNote(f):''),i:true,c:'8C8C8C',sz:15});
   var al=f.noAlg?[]:exAlg(f); if(al.length){ bl.push({h:2,t:'Allergènes'}); al.forEach(function(l){ bl.push({p:l.t,b:l.b,i:l.i,c:l.i?'8C8C8C':'',sz:l.i?17:18,tight:true}); }); }
   if(f.process&&f.process.length){ bl.push({h:2,t:'Procédé'}); f.process.forEach(function(p){ if(f.process.length>1) bl.push({p:p.title,b:true}); exProcText(p).split(/\n+/).forEach(function(l){ if(l.trim()) bl.push({p:l.trim(),c:'3B3536',sz:18,tight:true}); }); }); }
   return bl;
@@ -328,7 +328,7 @@ function exFicheRows(f,np,subs){
       if(bp) c.push({v:r.pct||'',s:'r'}); rows.push({f:i%2?'alt':'',r:c}); });
   });
   var t=[{v:'TOTAL',s:'b'},exNum(fQtyNice(m.weight),'br')]; if(!np) t.push('',{v:+((f.cost!=null?f.cost:m.cost)||0).toFixed(2),s:'beur'}); if(bp) t.push(''); rows.push({f:'ink',r:t});
-  if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.',s:'sub'}]);
+  if(!np) rows.push([{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue.'+(fiNote(f)?' '+fiNote(f):''),s:'sub'}]);
   var al=f.noAlg?[]:exAlg(f); if(al.length){ rows.push([],[{v:'Allergènes',s:'h2'}]); al.forEach(function(l){ rows.push([{v:l.t,s:l.i?'sub':l.b?'b':''}]); }); }
   if(f.process&&f.process.length){ rows.push([],[{v:'Procédé',s:'h2'}]); f.process.forEach(function(p){ if(f.process.length>1) rows.push([{v:p.title,s:'b'}]); exProcText(p).split('\n').forEach(function(l){ if(l.trim()) rows.push([l.trim()]); }); }); }
   rows.band='FICHE TECHNIQUE';

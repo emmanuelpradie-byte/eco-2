@@ -350,20 +350,20 @@ function reLineWeight(it){ return reTmp([it],recWeight)||0; }
 function renderRePrix(){
   var box=document.getElementById('re-pane-prix'); if(!box) return;
   if(!recItems.length){ box.innerHTML='<section class="re-card"><div class="re-empty-t">Ajoute des ingrédients pour voir le détail des coûts.</div></section>'; return; }
-  var tot=reCostAll(), w=reWeight(), pcs=REC_ED.pcs||0, coef=REC_ED.coef||0;
+  var mss=reTmp(recItems,recMiss)||[], tot=reCostAll(), w=reWeight(), pcs=REC_ED.pcs||0, coef=REC_ED.coef||0;
   var rows=recItems.map(function(it){
     var c=reLineCost(it), lw=reLineWeight(it), nm, pu='';
-    if(it.type==='ingredient'){ var g=ingredients.find(function(x){ return x.id===it.refId; }); nm=g?g.name:'?'; if(g) pu=fEur(g.price)+' / '+esc(g.unit||'kg'); }
+    if(it.type==='ingredient'){ var g=ingredients.find(function(x){ return x.id===it.refId; }); nm=g?g.name:'?'; if(g) pu=g.price>0?fEur(g.price)+' / '+esc(g.unit||'kg'):ingFree(g.name)?'':'sans prix'; }
     else { var r=recipes.find(function(x){ return x.id===it.refId; }); nm=ic('sub')+' '+esc(r?r.name:'?'); pu=fKg(reTmp(r?r.items:[],recWeight))+' · '+fEur(r?recCost(r.id):0); }
     var pc=tot>0?c/tot:0;
     return {nm:it.type==='ingredient'?esc(nm):nm, q:fQtyNice(lw), pu:pu, c:c, pc:pc};
   }).sort(function(a,b){ return b.c-a.c; });
   var sell=coef>0?tot*coef:0;
-  box.innerHTML=
+  box.innerHTML=missHTML(mss)+
     '<div class="re-kpis">'+
-      '<div class="re-kpi"><span>Coût matière TTC</span><b>'+fEur(tot)+'</b></div>'+
-      '<div class="re-kpi"><span>Coût au kilo</span><b>'+(w>0?fEur(tot/w):'—')+'</b></div>'+
-      '<div class="re-kpi"><span>Coût par pièce</span><b>'+(pcs?fEur(tot/pcs):'—')+'</b>'+(pcs?'':'<small>Indique le nombre de pièces à gauche</small>')+'</div>'+
+      '<div class="re-kpi"><span>Coût matière TTC</span><b>'+costTx(tot,mss)+'</b></div>'+
+      '<div class="re-kpi"><span>Coût au kilo</span><b>'+(w>0?costTx(tot/w,mss):'—')+'</b></div>'+
+      '<div class="re-kpi"><span>Coût par pièce</span><b>'+(pcs?costTx(tot/pcs,mss):'—')+'</b>'+(pcs?'':'<small>Indique le nombre de pièces à gauche</small>')+'</div>'+
     '</div>'+
     '<section class="re-card"><div class="re-card-t">Détail des coûts</div><div class="re-pt">'+
       '<div class="re-pr hd"><span>Élément</span><span>Quantité</span><span>Prix</span><span>Coût</span></div>'+

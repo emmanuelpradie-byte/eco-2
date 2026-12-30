@@ -32,7 +32,7 @@ function mbCol(k){ return MB.my&&MB.my[k]||MB_C.find(function(c){ return c.k===k
     return r; };
   var _c=bkdChrome; bkdChrome=function(){ var o=MB.soft; MB.soft=true; try{ return _c.apply(this,arguments); } finally{ MB.soft=o; } };
   var _x=bkExtImages; bkExtImages=function(b){ var a=arguments, t=this; return (bksDef(b).mar&&b.print!=='l'&&b.print!=='n'?mbLoad():Promise.resolve()).then(function(){ return _x.apply(t,a); }); };
-  var _i=bksImg; bksImg=function(doc,src,x,y,w,h,ent){ return MB.al[src]&&BK_ST&&BK_ST.mar&&BK_ST.page&&mbPose(doc,src,x,y,w,h,ent)||_i.apply(this,arguments); };
+  var _i=bksImg; bksImg=function(doc,src,x,y,w,h,ent){ if(BKD_SZ[src]&&BKD_SZ[src].co) ent=1; return MB.al[src]&&BK_ST&&BK_ST.mar&&BK_ST.page&&mbPose(doc,src,x,y,w,h,ent)||_i.apply(this,arguments); };
   // choix du coloris, sous la galerie des styles
   var _h=bksStyHTML; bksStyHTML=function(b){ var h=_h.apply(this,arguments), D=bksDef(b); if(!D.mar) return h; var i=h.indexOf('<div class="bka-gal">'); setTimeout(mbSwatch,0);
     return h.slice(0,i)+'<div class="bka-lb">Coloris du marbre</div><div class="mb-cs" role="group" aria-label="Coloris du marbre">'+MB_C.map(function(c){ var on=c.k===D.mar; return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="mbPick(\''+c.k+'\')"><i data-mb="'+c.k+'" style="background-color:rgb('+c.b.join()+')"></i><span>'+c.n+'</span></button>'; }).join('')+'</div>'+(b.print==='l'||b.print==='n'?'<p class="bka-hint">Le marbre apparaît seulement en « '+(BK_PRINTS.find(function(x){ return x[0]==='c'; })||['','Couleurs'])[1]+' » : ici, le papier reste blanc.</p>':'')+h.slice(i); };

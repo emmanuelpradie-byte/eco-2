@@ -5,7 +5,15 @@
 // Sans photo : un cadre « Ajouter une photo », visible seulement dans l'aperçu.
 var BPT={sel:null,run:null,more:null,g:null,t0:0}, BPT_HOLE=false, BPT_W=595.28, BPT_H=841.89;
 function bptBox(r){ var w=Math.max(64,Math.min(BPT_W,r.w)), h=Math.max(64,Math.min(BPT_H,r.h)), f=function(v){ return Math.round(v*10)/10; }; return {x:f(Math.max(0,Math.min(BPT_W-w,r.x))),y:f(Math.max(0,Math.min(BPT_H-h,r.y))),w:f(w),h:f(h)}; }
-function bptUndo(t,was,id){ toastUndoIc(t,function(){ var o=JSON.parse(was); if(!bkAll().some(function(x){ return x.id===id; })) return; bkSave(o); if(BK.cur===id){ bksRe0(); bksLive(true); } },'check'); }
+// « Annuler » ne remet que ce que le geste a changé : le reste, modifié entre-temps, est gardé
+function bptBack(was,aft,cur){
+  var J=JSON.stringify, P=function(o){ return !!o&&typeof o==='object'&&!Array.isArray(o); }, cl=function(v){ return JSON.parse(J(v)); };
+  function kid(x){ return P(x)?(x.k||'')+'|'+(x.id||''):J(x); }
+  function list(w,a,c){ var M={}; a.forEach(function(x){ M[kid(x)]=x; }); w.forEach(function(x,i){ var k=kid(x), y=M[k], z=c.find(function(q){ return kid(q)===k; }); if(y&&z&&P(x)) obj(x,y,z); else if(!y&&!z) c.splice(Math.min(i,c.length),0,cl(x)); }); for(var i=c.length-1;i>=0;i--){ var k=kid(c[i]); if(M[k]&&!w.some(function(x){ return kid(x)===k; })) c.splice(i,1); } }
+  function obj(w,a,c){ Object.keys(Object.assign({},w,a)).forEach(function(k){ if(k==='updatedAt'||J(w[k])===J(a[k])) return; if(P(w[k])&&P(a[k])&&P(c[k])) return obj(w[k],a[k],c[k]); if((k==='items'||k==='layout'||k==='chapters'||k==='texts')&&Array.isArray(w[k])&&Array.isArray(a[k])&&Array.isArray(c[k])) return list(w[k],a[k],c[k]); if(w[k]===undefined) delete c[k]; else c[k]=cl(w[k]); }); }
+  obj(was,aft,cur); return cur;
+}
+function bptUndo(t,was,id){ var g=function(){ return bkAll().find(function(x){ return x.id===id; }); }, aft=JSON.stringify(g()||null); toastUndoIc(t,function(){ var c=g(); if(!c) return; bkSave(bptBack(JSON.parse(was),JSON.parse(aft)||{},c)); if(BK.cur===id){ bksRe0(); bksLive(true); } },'check'); }
 function bptPg(p){ var x=document.querySelectorAll('#bka-pg .bka-1')[p-1]; return x&&x.querySelector('.bka-sh'); }
 function bptRec(id){ return bkWith(bkGet(),function(){ return bkR(id); }); }
 

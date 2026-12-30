@@ -7,7 +7,7 @@ function bksMix(a,b,k){ return a.map(function(v,i){ return Math.max(0,Math.min(2
 function bksInfoRow(doc,F,f,x,y,x2,np){
   var P=bonPal(), C=[['Poids',fQtyNice(f.weight)]], b=f.bp;
   if(b&&b.th!=null) C.push(['Hydratation',bpF(b.th)]); if(f.pcs) C.push(['Pièces',String(f.pcs)]); if(f.time) C.push(['Durée',fDur(f.time)]);
-  if(f.todo) C.push(['À réaliser',bksQty(f.todo.own,f.dec)+(f.todo.txt?'|'+f.todo.txt:'')]); if(!np&&!window.FICHE_NOPRICE) C.push(['Coût TTC',fEur(f.cost)]);
+  if(f.todo) C.push(['À réaliser',bksQty(f.todo.own,f.dec)+(f.todo.txt?'|'+f.todo.txt:'')]); if(!np&&!window.FICHE_NOPRICE) C.push(['Coût TTC',fiT(f)]);
   var w=(x2-x)/C.length, h=f.todo&&f.todo.txt?40:31;
   doc.setDrawColor.apply(doc,P.sep); doc.setLineWidth(.8); doc.rect(x,y,x2-x,h,'S');
   C.forEach(function(c,i){ var X=x+i*w, v=c[1].split('|'), on=c[0]==='À réaliser'; if(on){ doc.setFillColor.apply(doc,P.beige); doc.rect(X,y,w,h,'F'); } if(i) doc.line(X,y,X,y+h);
@@ -68,10 +68,10 @@ function bksDrawBon(X){ var y=bksTable(X,bksBonRows(X.b),'ANNEXE',74), doc=X.doc
 // Word et Excel : mêmes colonnes de quantités que le PDF
 function exColsRows(f,np){
   var s=f.sections[0], base=!f.noBase, many=f.cols.length>1; if(many) np=true;
-  var q=function(r){ return f.cols.map(function(c){ return r.kg>0?bksQty(r.kg*c.k,f.dec):/^Q/.test(r.qty)?'Q.S.':'—'; }); };
+  var q=function(r){ return f.cols.map(function(c){ return bksRowQ(r,c.k,f.dec); }); };
   return {b:(base?1:0)+1, head:['Ingrédients'].concat(base?[f.baseH||'Base']:[],f.cols.map(function(c){ return c.h; }),np?[]:['Coût TTC']),
-    rows:s.rows.map(function(r){ var n=r.name+(r.sub?' (sous-recette)':''); return [r.pct?n+' '+r.pct:n].concat(base?[r.qty]:[],q(r),np?[]:[r.noPrice?'—':fEur(r.cost)]); }),
-    foot:['TOTAL'].concat(base?[fQtyNice(s.weight)]:[],f.cols.map(function(c){ return bksQty(s.weight*c.k,f.dec); }),np?[]:[fEur(f.cost)])};
+    rows:s.rows.map(function(r){ var n=r.name+(r.sub?' (sous-recette)':''); return [r.pct?n+' '+r.pct:n].concat(base?[r.qty]:[],q(r),np?[]:[fiC(r)]); }),
+    foot:['TOTAL'].concat(base?[fQtyNice(s.weight)]:[],f.cols.map(function(c){ return bksQty(s.weight*c.k,f.dec); }),np?[]:[fiT(f)])};
 }
 function exColsSheet(f,np){
   var T=exColsRows(f,np), rows=[[{v:f.name,s:'h'}],[{v:f.subt||ficheSubtitle(f),s:'sub'}],[],{f:'ink',r:T.head.map(function(h,i){ return {v:h,s:i?'br':'b'}; })}];

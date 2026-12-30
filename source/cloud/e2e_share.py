@@ -94,7 +94,7 @@ with sync_playwright() as p:
     ok(r.startswith('refusé'),'ni la supprimer en se faisant passer pour lui')
     # Copier dans mes recettes
     nrB=B.evaluate("recipes.length"); niB=B.evaluate("ingredients.length")
-    B.evaluate("openShared('%s')"%sid); B.wait_for_timeout(300); B.click('#shr-copy'); B.wait_for_timeout(1200)
+    B.evaluate("openShared('%s')"%sid); B.wait_for_timeout(300); B.click('#shr-copy'); B.wait_for_timeout(500); B.locator('#m-shchk .m-foot button',has_text='Tout valider').click(); B.wait_for_timeout(400); B.locator('#m-shchk .m-foot .btn-gold').last.click(); B.wait_for_timeout(1500)
     cp=B.evaluate("recipes.find(r=>r.fromShared&&r.fromShared.id==='%s')"%sid)
     ok(cp and cp['name']==rname and len(cp.get('attachments',[]))==2,'copie dans les recettes de Paul, avec ses 2 documents')
     ok(B.evaluate("ingredients.length")==niB,'ingrédients reconnus dans le catalogue de Paul (aucun doublon)')

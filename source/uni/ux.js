@@ -142,6 +142,8 @@
       if(m){ m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); if(h) m.setAttribute('aria-label',h.textContent.trim()); }
     });
   }
+  // champs sans étiquette reliée : le texte écrit juste au-dessus
+  var _en=enhance; enhance=function(root){ _en(root); (root||document).querySelectorAll('input:not([type=hidden]):not([data-lb]),select:not([data-lb]),textarea:not([data-lb])').forEach(function(e){ e.setAttribute('data-lb','1'); if(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.labels&&e.labels.length||e.title) return; var p=e, i, l; for(i=0;i<3&&p&&!l;i++){ l=p.previousElementSibling; while(l&&!/(^|\s)(fl|re-lb|bka-lb)(\s|$)/.test(l.className||'')) l=l.previousElementSibling; p=p.parentElement; } if(l){ e.setAttribute('data-lb','2'); e.setAttribute('aria-label',l.textContent.trim().slice(0,60)); } }); };
   var T=null, obs=new MutationObserver(function(){ if(T) return; T=setTimeout(function(){ T=null; enhance(); },60); });
   function start(){ enhance(); obs.observe(document.body,{childList:true,subtree:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();

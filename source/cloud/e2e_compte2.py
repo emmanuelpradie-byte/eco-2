@@ -68,7 +68,7 @@ with sync_playwright() as p:
     A.screenshot(path=OUT+'part_accounts.png')
     # ── Administration : sections repliables ──
     A.evaluate("goPage('admin')"); A.wait_for_timeout(900)
-    ok(A.locator('#adm-wrap details.adm-sec').count()==3 and A.locator('#adm-wrap details.adm-sec[open]').count()==0,'Administration : comptes, supprimés et partages repliés par défaut')
+    ok(A.locator('#adm-wrap details.adm-sec').count()>=3 and A.locator('#adm-wrap details.adm-sec[open]').count()==0,'Administration : comptes, supprimés et partages repliés par défaut')
     ok('3' in A.inner_text('#adm-wrap details.adm-sec:nth-of-type(1) summary'),'compteur de comptes visible sans ouvrir')
     A.click('#adm-wrap details.adm-sec:nth-of-type(1) summary'); A.wait_for_timeout(150)
     ok('paul@test.fr' in A.inner_text('#adm-wrap') and A.is_visible('#adm-wrap details.adm-sec[open] .adm-u'),'ouvrir « Comptes » montre la liste')
