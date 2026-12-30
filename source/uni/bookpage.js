@@ -51,6 +51,8 @@ function bpePos(n,r){ r=bpePd(n.getAttribute('data-k'),Object.assign({el:(BPE.B&
 function bpeOv(){
   var o=document.getElementById('bpe-ov'), B=bpeBoxes(), fk=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-k'); if(!o) return; BPE.B=B; o.innerHTML=''; if(BPE.sel&&!B[BPE.sel]) BPE.sel=null;
   Object.keys(B).sort(function(a,b){ return B[b].w*B[b].h-B[a].w*B[a].h; }).forEach(function(k){ var r=B[k], n=document.createElement('div'); n.className='bpe-b'+(k==='ph'?' ph':r.el?' el':'')+(BPE.sel===k?' on':'')+(r.k?' lk':'')+(r.y<34?' lo':''); n.setAttribute('data-k',k); n.tabIndex=0; n.setAttribute('role','button'); n.setAttribute('aria-label',bpeNm(k)+(r.k?', fixé':'')+' : fais glisser pour déplacer, reste appuyé pour les options'); bpePos(n,r); n.innerHTML='<u>'+bpeNm(k)+'</u>'+(r.k?'<em>'+ic('lock')+'</em>':'')+['nw','ne','sw','se'].map(function(c){ return '<i class="k '+c+'" data-c="'+c+'"></i>'; }).join(''); o.appendChild(n); if(fk===k) n.focus({preventScroll:true}); });
+  // pas de photo : le même cadre que dans l'aperçu
+  var t=bptMiss(bkGet(),BPE.id), L=0; if(t!==null&&Object.keys(B).length&&!B.ph&&BPE.R.n===1){ Object.keys(B).forEach(function(k){ L=Math.max(L,B[k].y+B[k].h); }); o.appendChild(bptPlus(BPE.id,t,bptFree(L+14,779,BPT_W/2))); }
   bpeBar();
 }
 function bpeSel(k){ BPE.sel=k||null; document.querySelectorAll('#bpe-ov .bpe-b').forEach(function(n){ n.classList.toggle('on',n.getAttribute('data-k')===BPE.sel); }); bpeBar(); }
@@ -161,7 +163,7 @@ function bpeEnd(G,no){
 function bpeBind(st){
   var P={}, G=null, two=null, lp=0, tap=0; function off(){ clearTimeout(lp); lp=0; } function k1(){ return BPT_W/Math.max(1,BPE.w*BPE.v.s); } function at(e){ var q=document.getElementById('bpe-pg').getBoundingClientRect(); return {x:(e.clientX-q.left)*k1(),y:(e.clientY-q.top)*k1()}; }
   st.onpointerdown=function(e){
-    if(e.button>0||BPT.mn||e.target.closest('.bpe-pn')) return; e.preventDefault(); P[e.pointerId]=[e.clientX,e.clientY]; try{ st.setPointerCapture(e.pointerId); }catch(x){} var K=Object.keys(P);
+    if(e.button>0||BPT.mn||e.target.closest('.bpe-pn,.bpt-add')) return; e.preventDefault(); P[e.pointerId]=[e.clientX,e.clientY]; try{ st.setPointerCapture(e.pointerId); }catch(x){} var K=Object.keys(P);
     if(K.length===2){ off(); if(G&&G.on) return; G=null; var a=P[K[0]], b=P[K[1]]; two={d:Math.max(30,Math.hypot(a[0]-b[0],a[1]-b[1])),s:BPE.v.s,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,v:Object.assign({},BPE.v)}; return; } if(K.length>2||BPE.G) return;
     var n=e.target.closest('.bpe-b'), cn=e.target.getAttribute('data-c');
     // le rond d'un coin déborde sur le bloc voisin : loin du rond, c'est le voisin qu'on touche
@@ -176,6 +178,22 @@ function bpeBind(st){
   st.onpointerup=st.onpointercancel=up; st.oncontextmenu=function(e){ e.preventDefault(); var n=e.target.closest('.bpe-b'); off(); if(!n||BPT.mn||BPT.up) return; G=null; P={}; bpeMenu(n.getAttribute('data-k'),e.clientX,e.clientY); };
   st.onwheel=function(e){ if(!(e.ctrlKey||e.metaKey)){ if(BPE.v.s>1.01){ e.preventDefault(); BPE.v.x-=e.deltaX; BPE.v.y-=e.deltaY; bpeView(); } return; } e.preventDefault(); var q=st.getBoundingClientRect(), s0=BPE.v.s, s=Math.max(1,Math.min(4,s0*Math.exp(-e.deltaY*.004))), cx=e.clientX-q.left, cy=e.clientY-q.top; BPE.v={s:s,x:cx-(cx-BPE.v.x)*s/s0,y:cy-(cy-BPE.v.y)*s/s0}; bpeView(); clearTimeout(BPE.zt); BPE.zt=setTimeout(function(){ if(BPE.on) bpePaint(); },300); };
 }
+// ══ APPUI LONG DANS L'APERÇU ══ ouvre la recette et, tout de suite, les options du texte ou de la photo touchés
+function bpeLong(go,x,y){
+  var p=[].slice.call(document.querySelectorAll('#bka-pg .bka-1')).indexOf(go.closest('.bka-1'))+1, e=bksEntry(p)||bpeDuo(p,{clientX:x}), b=bkGet(), g=(BKS.ranges||[]).find(function(r){ return p>=r.from&&p<=r.to; }), q=go.getBoundingClientRect(), fx=(x-q.left)/q.width, fy=(y-q.top)/q.height; if(!e||e.k!=='rec'||!bkHas(b,e.id)||bk2Frozen()) return false;
+  BPT.up=0; bpeOpen(e.id); if(!BPE.on||BKS.fm==='duo'||g&&g.rot) return true; var S=BPE, n=0; if(g&&p>g.from) S.pg=p-g.from+1;
+  (function wait(){ if(S!==BPE||!S.on||S.G||S.sel||BPT.mn||++n>80) return; if(!S.B||S.run){ setTimeout(wait,60); return; } var X=fx*BPT_W, Y=fy*BPT_H, K=Object.keys(S.B).filter(function(k){ var r=S.B[k]; return X>=r.x-6&&X<=r.x+r.w+6&&Y>=r.y-6&&Y<=r.y+r.h+6; }).sort(function(a,c){ return S.B[a].w*S.B[a].h-S.B[c].w*S.B[c].h; })[0]; if(!K) return; var c=document.querySelector('#bpe-pg').getBoundingClientRect(); bpeMenu(K,c.left+fx*c.width,c.top+fy*c.height); })();
+  return true;
+}
+(function(){
+  var t=0, P=null, eat=0; function off(){ clearTimeout(t); t=0; P=null; }
+  document.addEventListener('pointerdown',function(e){ off(); var g=e.target.closest&&e.target.closest('#bka-pg .bka-go'); if(!g||e.button>0||BPT.mn||BPE.on) return; P=[e.clientX,e.clientY]; t=setTimeout(function(){ var q=P; t=0; if(!q) return; P=null; if(bpeLong(g,q[0],q[1])){ eat=Date.now(); try{ if(navigator.vibrate) navigator.vibrate(12); }catch(x){} } },480); },true);
+  document.addEventListener('pointermove',function(e){ if(P&&Math.hypot(e.clientX-P[0],e.clientY-P[1])>8) off(); },true); ['pointerup','pointercancel'].forEach(function(k){ document.addEventListener(k,function(){ if(eat) eat=Date.now(); off(); },true); });
+  document.addEventListener('scroll',off,true);
+  // le doigt se lève : ce n'est pas un toucher de plus
+  document.addEventListener('click',function(e){ if(eat&&Date.now()-eat<500){ e.preventDefault(); e.stopPropagation(); } eat=0; },true);
+  document.addEventListener('contextmenu',function(e){ var g=e.target.closest&&e.target.closest('#bka-pg .bka-go'); if(!g) return; e.preventDefault(); if(BPE.on||eat) return; off(); bpeLong(g,e.clientX,e.clientY); },true);
+})();
 // « 2 par feuille » : la moitié de feuille touchée → sa recette
 function bpeDuo(p,ev){
   if(BKS.fm!=='duo'||!BKS.ranges||!BKS.ranges.length) return null; var n=BKS.ranges.reduce(function(m,r){ return Math.max(m,r.to); },1), s=bkSheets(BKS.lay,BKS.ranges,n), L=(s.list||s)[p-1], c=document.querySelectorAll('#bka-pg .bka-1')[p-1], q=c&&(c.querySelector('.bka-sh')||c).getBoundingClientRect(), i=0, P=L&&L.pages; if(!P) return null;

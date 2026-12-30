@@ -79,6 +79,7 @@ function bklDraw(doc,F,f,first){
     ['i','a','t','n','m'].forEach(function(k){ var q=s[k], c=ly.b[k]||{}, r; if(!q||hole===k) return; var fz=k==='m'&&q.fz||1, o=bklH(X,k,q.w,fz); doc.setPage(pg); bklSt(c,k,function(){ r=bkdFiche(doc,bklFont(doc,F,c),bklMk(f,ly,k,{k:k,x:q.x,y:q.y-o.i0,w:q.w,sz:c.sz,al:c.al}),true,Z*(k==='t'?1:c.sz||1)*fz); }); last=Math.max(last,doc.getNumberOfPages()); });
     doc.setPage(pg); var EB={}; (ly.el||[]).forEach(function(e){ EB[e.id]=e.t==='box'?e.h||90:hole===e.id?0:bklEl(doc,F,e); });
   } finally{ BKD_LS=ls; }
+  if(window.BK_HITS&&f.hid){ var lw=0, k; for(k in s) if(k!=='ph'&&s[k]) lw=Math.max(lw,s[k].y+s[k].h); if(hid) lw=Math.max(lw,hid.y+ph.h); (ly.el||[]).forEach(function(e){ lw=Math.max(lw,e.y+(EB[e.id]||0)); }); BK_HITS.push({p:pg,t:'end',id:f.hid,x:54,y:lw,w:487,h:1,bot:779}); }
   if(R){ R.free=1; R.p=R.fp=pg-(ly.so&&ph?1:0); R.pp=ly.so&&ph?2:1; R.s=s; R.np=last-R.p+1; R.el=EB; if(hid) R.ph={x:hid.x,y:hid.y,w:ph.w,h:ph.h,s:'r',p:1}; }
   for(p1=pg;p1<=last;p1++) if(window.BKW&&BKW.frp) BKW.frp[p1]=1; doc.setPage(last); return {y:0,pages:last};
 }
