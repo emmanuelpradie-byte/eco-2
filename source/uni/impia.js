@@ -27,7 +27,7 @@ function aiFail(code,msg,x){ var e=new Error(msg); e.ai=code; for(var k in x||{}
 function aiHttp(prov,st,body){
   var o=null; try{ o=JSON.parse(body); }catch(e){} var er=(o&&(o.error||(o[0]&&o[0].error)))||{}, m=String((typeof er==='string'?er:er.message)||(o&&(o.detail||o.message))||body||''), who=aiName(prov);
   if(/safety screening/i.test(m)) return st===503?aiFail('down','NVIDIA n’accepte aucune image en ce moment : c’est une panne de leur côté, ta clé n’est pas en cause. En attendant, une clé Google Gemini (gratuite) fonctionne.'):aiFail('block',who+' a refusé cette image.');
-  if(/relais: compte/.test(m)) return aiFail('key','Connecte-toi à ton compte Économat Pro pour utiliser une clé NVIDIA.');
+  if(/relais: compte/.test(m)) return aiFail('key','Connecte-toi à ton compte eco-byte pour utiliser une clé NVIDIA.');
   if(prov==='n'&&st===401&&/jwt/i.test(body)) return aiFail('key','Ta connexion a expiré : reconnecte-toi, puis réessaie.');
   if(prov!=='g'&&(st===402||/credit balance|billing|insufficient_quota|insufficient credits/i.test(body))) return aiFail('credit','Le compte '+who+' n’a pas de crédit : ajoutes-en sur le site de '+AI.P[prov].who+'.');
   if(prov==='r'&&/data policy|privacy/i.test(m)) return aiFail('key','OpenRouter bloque les modèles gratuits : autorise-les dans openrouter.ai, Settings, Privacy.');
@@ -75,7 +75,7 @@ function aiCall(key,model,parts,bare,small){
   if(prov==='c'){ url=AI.URLC; h['x-api-key']=key; h['anthropic-version']='2023-06-01'; h['anthropic-dangerous-direct-browser-access']='true';
     b={model:model,max_tokens:small?2000:24000,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.j}}:{type:'text',text:p.t}; })}]};
     if(!bare) b.output_config=small?{effort:'low'}:{effort:'medium',format:{type:'json_schema',schema:AI_SCHEMA}};
-  } else if(prov!=='g'){ url=prov==='n'?aiRelay():AI.P[prov].url+'chat/completions'; if(!url) return Promise.reject(aiFail('key','Connecte-toi à ton compte Économat Pro pour utiliser une clé NVIDIA.'));
+  } else if(prov!=='g'){ url=prov==='n'?aiRelay():AI.P[prov].url+'chat/completions'; if(!url) return Promise.reject(aiFail('key','Connecte-toi à ton compte eco-byte pour utiliser une clé NVIDIA.'));
     if(prov==='n'){ h.apikey=CLOUD.cfg.key; h.Authorization='Bearer '+CLOUD.sess.access_token; h['x-ia-key']=key; } else h.Authorization='Bearer '+key;
     if(prov==='r') h['X-Title']='Economat Pro';
     b={model:model,messages:[{role:'user',content:parts.map(function(p){ return p.j?{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+p.j}}:{type:'text',text:p.t}; })}]};

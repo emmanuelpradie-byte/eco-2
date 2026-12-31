@@ -1,6 +1,6 @@
 {
-  "name": "Économat Pro",
-  "short_name": "Économat",
+  "name": "eco-byte",
+  "short_name": "eco-byte",
   "description": "Bons d’économat, recettes, fiches techniques, allergènes et fournisseurs pour la boulangerie",
   "start_url": "./index.html",
   "scope": "./",

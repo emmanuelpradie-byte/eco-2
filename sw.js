@@ -1,8 +1,8 @@
-// Économat Pro — Service Worker
+// eco-byte — Service Worker
 // Met l'appli en cache pour l'ouvrir hors connexion et instantanément.
 // Les données restent dans le navigateur (IndexedDB) : le service worker n'y touche pas.
 
-const CACHE_NAME = 'economat-babe5e98a5';
+const CACHE_NAME = 'economat-41437a6204';
 const LIB_CACHE = 'economat-libs-v1';
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -59,7 +59,7 @@ self.addEventListener('fetch', function(e){
 self.addEventListener('push', function(e){
   var d = {};
   try{ d = e.data ? e.data.json() : {}; }catch(x){ d = { body: e.data ? e.data.text() : '' }; }
-  var title = d.title || 'Économat Pro';
+  var title = d.title || 'eco-byte';
   var opt = {
     body: d.body || 'Nouveau message',
     tag: d.tag || 'chat',

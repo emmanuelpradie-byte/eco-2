@@ -143,7 +143,7 @@ function chRenderThread(scrollEnd,fresh){
     var grp=prev&&prev.author===m.author; prev=m;
     var rp=m.attach&&m.attach.reply, sel=CHAT.sel===m.id;
     h+='<div class="ch-m'+(mine?' me':'')+(grp?' grp':'')+(sel?' sel':'')+'" id="chm-'+m.id+'" onclick="chSel('+m.id+')">'+
-      (!mine&&!grp&&(CHAT.ch==='general'||chIsGrp(CHAT.ch))?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(m.name||'—')+'</div>':'')+
+      (!mine&&!grp&&(CHAT.ch==='general'||chIsGrp(CHAT.ch))?'<div class="ch-by" style="color:hsl('+chHue(m.name)+' 45% 38%)">'+esc(chIsApp(m)?'eco-byte':(m.name||'—'))+'</div>':'')+
       '<div class="ch-b">'+(rp?'<div class="ch-q" onclick="event.stopPropagation();chJump('+(+rp.id||0)+')"><b>'+esc(rp.name||'')+'</b><span>'+esc(rp.text||'')+'</span></div>':'')+
       (m.body&&!chIsApp(m)?'<div class="ch-tx">'+chText(m.body)+'</div>':'')+chAttachHTML(m)+
       '<div class="ch-meta">'+chTime(m.at)+(mine?'<span class="ch-tick">'+ic('check')+'</span>':'')+'</div></div>'+

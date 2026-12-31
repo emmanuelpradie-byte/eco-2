@@ -153,13 +153,13 @@
         function icon(n){
           var c=document.createElement('canvas'); c.width=c.height=n; var g=c.getContext('2d');
           g.fillStyle='#fff'; g.fillRect(0,0,n,n);
-          if(L.logo){ var s=n*.8/Math.max(img.width,img.height); g.drawImage(img,(n-img.width*s)/2,(n-img.height*s)/2,img.width*s,img.height*s); } else { g.fillStyle='#111'; g.font='700 '+Math.round(n*.52)+'px Poppins,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('É',n/2,n*.54); }
+          if(L.logo){ var s=n*.8/Math.max(img.width,img.height); g.drawImage(img,(n-img.width*s)/2,(n-img.height*s)/2,img.width*s,img.height*s); } else { g.fillStyle='#111'; g.font='700 '+Math.round(n*.52)+'px Poppins,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('eb',n/2,n*.54); }
           return c.toDataURL('image/png');
         }
         var at=document.querySelector('link[rel=apple-touch-icon]'); if(at) at.href=icon(180);
         var ml=document.querySelector('link[rel=manifest]');
         if(ml) ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({
-          name:'Économat Pro · '+L.n, short_name:'Économat', start_url:url, scope:base, display:'standalone',
+          name:'eco-byte · '+L.n, short_name:'eco-byte', start_url:url, scope:base, display:'standalone',
           background_color:L.bg, theme_color:L.bg, lang:'fr',
           icons:[{src:icon(192),sizes:'192x192',type:'image/png'},{src:icon(512),sizes:'512x512',type:'image/png'}]}));
       };

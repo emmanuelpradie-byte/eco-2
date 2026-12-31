@@ -60,10 +60,10 @@ def head(manifest=None, icon=None):
        '<meta name="theme-color" content="#FBF8F3">',
        '<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="mobile-web-app-capable" content="yes">',
        '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
-       '<meta name="apple-mobile-web-app-title" content="Économat">']
+       '<meta name="apple-mobile-web-app-title" content="eco-byte">']
     if manifest: h.append('<link rel="manifest" href="%s">'%manifest)
     if icon: h.append('<link rel="apple-touch-icon" href="%s">'%icon)
-    h.append('<title>Économat Pro</title>')
+    h.append('<title>eco-byte</title>')
     h.append('<style>'+css+'</style>')
     h.append('<script>window.ECO_SERVER='+json.dumps(SERVER)+';window.ECO_BUILD="'+BUILD+'";</script>')   # serveur intégré (rempli par « Télécharger l’appli préconfigurée »)
     h.append('<script>'+open('theme.js',encoding='utf-8').read().replace('__CDD_LOGO__',open('logo_cdd.b64').read().strip())+'</script>')
@@ -106,7 +106,7 @@ for folder,prefix in [('economat-pro','icons/'),('economat-pwa','icons/'),('pwa-
     d=O+folder+'/'
     os.makedirs(d+prefix,exist_ok=True)
     for f in ['icon-192.png','icon-512.png','apple-touch-icon.png']: shutil.copy('icons/'+f,d+prefix+f)
-    json.dump(manifest(prefix,'Économat Pro','Économat'),open(d+'manifest.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+    json.dump(manifest(prefix,'eco-byte','eco-byte'),open(d+'manifest.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
     assets=['./','./index.html','./manifest.json','./'+prefix+'icon-192.png','./'+prefix+'icon-512.png','./'+prefix+'apple-touch-icon.png']
     open(d+'sw.js','w',encoding='utf-8').write(sw.replace('__ASSETS__',json.dumps(assets)).replace("const CACHE_NAME = 'economat-v3';","const CACHE_NAME = 'economat-"+BUILD+"';"))
     shutil.copy('INSTALLATION.md',d+'INSTALLATION.md')

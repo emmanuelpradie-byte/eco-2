@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-31c',date:'31 décembre 2026',items:[
+    ['sparkle','L’appli s’appelle eco-byte','Nouveau nom et nouveau logo. Rien d’autre ne change : même adresse, même compte, mêmes recettes et mêmes livres.'],
+    ['image','Icônes redessinées','Toutes les icônes ont un trait plus fin, avec une touche de beige.'],
+    ['mobile','Nouvelle icône sur le téléphone','Si l’ancienne icône reste sur ton écran d’accueil, vérifie que tout est enregistré, supprime le raccourci puis ajoute l’appli à nouveau.']]},
   {id:'2026-12-31b',date:'31 décembre 2026',items:[
     ['edit','Sous-recettes modifiables','Dans l’aperçu du livre, touche la page d’une sous-recette : elle s’ouvre comme une recette. Déplace, fixe, change les textes ou ajoute une photo. Ta recette du carnet ne change pas.'],
     ['book','Coupe de France, bloc par bloc','Chaque préparation est un bloc à part, la méthode de la 2e page se modifie aussi, et un bloc peut passer d’une page à l’autre. Avec une photo en haut de page, les préparations restent affichées.'],
