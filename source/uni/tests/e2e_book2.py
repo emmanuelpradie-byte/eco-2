@@ -93,6 +93,11 @@ with sync_playwright() as p:
         ok(pg.evaluate("bkGet().layout.length>0 && (bkGet().layoutKnown||[]).length>0"),'ordre organisé enregistré')
         pg.evaluate("bk2ChAdd()"); pg.wait_for_timeout(300); pg.evaluate("bkPlace('r4')"); pg.click('#bkp-b .bk2-o:has-text("Chapitre 3")'); pg.wait_for_timeout(200); pg.evaluate("closeMod('m-bkplace')")
         t4=[x.replace('P A R T I E','PARTIE') for x in pg.evaluate(PDFTXT)]; ok(any('PARTIE 3' in x and 'Chapitre 3' in x for x in t4),'nouveau chapitre ajouté après l’organisation : bien placé dans le PDF')
+        # ── recette ajoutée : dans le chapitre de sa catégorie ──
+        q=pg.evaluate("""()=>{var o=bkGet(),k=BK.cur,r=recipes.find(x=>x.cat&&x.id==='r4'),x=bkNew('Auto',false),n=r.cat.toUpperCase().replace(/S$/,'');BK2.addCh='';x.chapters=[{id:'ca',name:'Autre chose'},{id:'cb',name:n}];
+          var l=bkAll();l.find(z=>z.id===x.id).chapters=x.chapters;l.find(z=>z.id===x.id).items=[{id:'r4',m:1}];bkPutAll(l);var b=bkAll().find(z=>z.id===x.id),A=[bkGroupOf(b,'r4'),bkWith(b,()=>bkCatOf(bkR('r4')))===n];
+          bkSave(b);b=bkAll().find(z=>z.id===x.id);A.push(b.items[0].ch);b.items[0].ch='';A.push(bkGroupOf(b,'r4'));delete b.items[0].ch;b.layoutKnown=['rec:r4'];A.push(bkGroupOf(b,'r4'));bkPutAll(bkAll().filter(z=>z.id!==x.id));bkOpen(k);return A}""")
+        ok(q==['cb',True,'cb','__none','__none'],'recette ajoutée : chapitre de sa catégorie, sauf « Aucun » choisi ou livre organisé '+str(q))
         # ── Word suit les chapitres ──
         with pg.expect_download(timeout=60000) as d: pg.evaluate("exBook(BK.cur,'docx')")
         f='/home/claude/t/b2_%s.docx'%tag; d.value.save_as(f); dd=docx.Document(f); tx='\n'.join(x.text for x in dd.paragraphs)

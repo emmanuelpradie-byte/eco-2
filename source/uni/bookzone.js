@@ -132,7 +132,7 @@ function bzNames(b){
   (b.texts||[]).forEach(function(t){ if(t.title) o.push({k:'text',id:t.id,n:t.title}); }); return o;
 }
 // renommer dans ce livre : la page, le sommaire et la catégorie changent ensemble ; l'ordre des pages reste
-function bzRen(b,L){
+function bzRen(b,L){ bk2ChFix(b);
   var N=bzNames(b), F={}, n=0; if(!Array.isArray(L)||L.length!==N.length) return 0;
   N.forEach(function(x,i){ var v=String(L[i]||'').trim(); if(!v||v===x.n) return; if(x.k==='chap'){ bkChaps(b).find(function(c){ return c.id===x.id; }).name=v; n++; } else if(x.k==='text'){ b.texts.find(function(t){ return t.id===x.id; }).title=v; n++; } else { F[x.n]=v; n++; } });
   if(!Object.keys(F).length) return n; var lay=bkWith(b,function(){ var a=BK_AUTO; try{ return bkLayout(b,bkExpand(b,bkSorted(b))).map(function(e){ var o=Object.assign({},e), r=e.k==='rec'&&bkR(e.id), c=e.k==='fam'?e.id:r?bkCatOf(r):null; if(c!=null&&F[c]){ if(e.k==='fam') o.id=F[c]; else o.__c=F[c]; } return o; }); } finally{ BK_AUTO=a; } });

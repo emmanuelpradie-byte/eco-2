@@ -4,6 +4,8 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-31a',date:'31 décembre 2026',items:[
+    ['folder','La recette va dans le bon chapitre','Quand tu ajoutes une recette à un livre avec des chapitres, elle se range toute seule dans celui qui porte le nom de sa catégorie, au lieu d’« Autres recettes ».']]},
   {id:'2026-12-30h',date:'30 décembre 2026',items:[
     ['lock','Fixer ne décale plus rien','Quand tu fixes un texte ou une photo, la page reste exactement pareille. Et quand tu déplaces un autre bloc, ce qui est fixé reste à sa place.'],
     ['list','Un seul nom partout','Change le titre d’une page intercalaire : la catégorie et le sommaire suivent. Dans le sommaire, « Modifier » sur la liste permet de renommer catégories, chapitres et textes d’un coup.']]},

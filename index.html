@@ -3026,7 +3026,7 @@ html.lay-mob .po-side{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-hei
 html.lay-mob .po-tip{display:none}
 html.lay-mob .po-pa button{display:none}html.lay-mob .po-pa .bo-more{display:inline-flex;width:40px;height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}html.lay-mob .po-side{flex-wrap:wrap!important;overflow:visible!important;max-height:none}html.lay-mob .po-side .po-h,html.lay-mob .po-side .po-tip{display:none}html.lay-mob .po-side .po-act{width:38px;height:36px;padding:0;justify-content:center}html.lay-mob .po-side .po-act span{display:none}
 </style>
-<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="7edfb11a42";</script>
+<script>window.ECO_SERVER={"url": "https://fbwuhejcphsjhhkfkjku.supabase.co", "key": "sb_publishable_QRPVGvql3M2eSfvwkBDTfw_9Pc8fuo0"};window.ECO_BUILD="d3849ecb68";</script>
 <script>/* Apparence : mode clair / sombre et couleur de l'application.
    Lu de façon synchrone au chargement pour éviter un flash de couleur. */
 (function(){
@@ -13623,7 +13623,7 @@ function boBook(){
     var p=bkSubPick(b,e.id), sub=p?p==='s':r.image==='⊛'||!!BO.auto[e.id], it=bkItem(b,e.id);
     if(s.sub){ if(!sub) b.subCat[e.id]='s'; return; }
     if(sub) b.subCat[e.id]='c';
-    if(C){ if(it){ if((it.ch||'')!==(s.ch||'')) it.ch=s.ch||''; } if(!it||b.subCat[e.id]==='c') b.subCh[e.id]=s.ch||''; }
+    if(C){ if(it){ if(it.ch!==(s.ch||'')) it.ch=s.ch||''; } if(!it||b.subCat[e.id]==='c') b.subCh[e.id]=s.ch||''; }
     else if(s.name===(r.cat||'Sans catégorie')) delete b.recCat[e.id]; else b.recCat[e.id]=s.name; }); }); });
   ['recCat','subCat','subCh'].forEach(function(k){ if(!Object.keys(b[k]).length) delete b[k]; });
   // catégorie renommée : ce qu'on a déplacé sur sa page la suit
@@ -13860,6 +13860,8 @@ clPushAtt=function(){
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-31a',date:'31 décembre 2026',items:[
+    ['folder','La recette va dans le bon chapitre','Quand tu ajoutes une recette à un livre avec des chapitres, elle se range toute seule dans celui qui porte le nom de sa catégorie, au lieu d’« Autres recettes ».']]},
   {id:'2026-12-30h',date:'30 décembre 2026',items:[
     ['lock','Fixer ne décale plus rien','Quand tu fixes un texte ou une photo, la page reste exactement pareille. Et quand tu déplaces un autre bloc, ce qui est fixé reste à sa place.'],
     ['list','Un seul nom partout','Change le titre d’une page intercalaire : la catégorie et le sommaire suivent. Dans le sommaire, « Modifier » sur la liste permet de renommer catégories, chapitres et textes d’un coup.']]},
@@ -14704,8 +14706,15 @@ function bkChaps(b){ return Array.isArray(b&&b.chapters)?b.chapters:[]; }
 function bkDays(b){ return Array.isArray(b&&b.days)?b.days:[]; }
 function bkGroupOf(b,id){
   var it=(b.items||[]).find(function(x){ return x.id===id; }); if(!it) return '__sub';
-  return it.ch&&bkChaps(b).some(function(c){ return c.id===it.ch; })?it.ch:'__none';
+  return it.ch&&bkChaps(b).some(function(c){ return c.id===it.ch; })?it.ch:bk2ChOf(b,it)||'__none';
 }
+// recette ajoutée sans chapitre : celui qui porte le nom de sa catégorie (accents, majuscules et pluriel ignorés).
+// « Aucun » choisi à la main (ch vide) et livres déjà organisés : on n'y touche pas
+function bk2ChN(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/[sx]\b/g,''); }
+function bk2ChOf(b,it){
+  if(it.ch!==undefined||!bkChaps(b).length||(b.layoutKnown||[]).indexOf('rec:'+it.id)>=0) return ''; var r=bkR(it.id), n=bk2ChN(r&&r.cat), c=n&&bkChaps(b).find(function(x){ return bk2ChN(x.name)===n; }); return c?c.id:'';
+}
+function bk2ChFix(b){ if(b&&bkChaps(b).length) (b.items||[]).forEach(function(x){ var c=bk2ChOf(b,x); if(c) x.ch=c; }); }
 function bkTextPos(b,t){ var p=t.pos||'start'; if(p!=='start'&&p!=='end'&&!bkChaps(b).some(function(c){ return c.id===p; })) p='end'; return p; }
 function bkTexts(b,pos){ return (Array.isArray(b&&b.texts)?b.texts:[]).filter(function(t){ return bkTextPos(b,t)===pos; }); }
 function bk2Hash(s){ var h=5381; s=String(s); for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
@@ -14762,7 +14771,7 @@ function bk2Merge(list,map,over){
     return rank(a)-rank(c)||String(a).localeCompare(String(c),'fr');
   };
   // nouvelles recettes : dans le chapitre choisi pour l'ajout
-  var _save=bkSave; bkSave=function(b){ if(b&&BK2.addCh&&bkChaps(b).some(function(c){ return c.id===BK2.addCh; })) (b.items||[]).forEach(function(x){ if(x.ch===undefined) x.ch=BK2.addCh; }); return _save.apply(this,arguments); };
+  var _save=bkSave; bkSave=function(b){ if(b&&BK2.addCh&&bkChaps(b).some(function(c){ return c.id===BK2.addCh; })) (b.items||[]).forEach(function(x){ if(x.ch===undefined) x.ch=BK2.addCh; }); bk2ChFix(b); return _save.apply(this,arguments); };
 })();
 
 // ── garder l'ordre organisé quand la structure change ──
@@ -14801,11 +14810,11 @@ function bk2ChapHTML(b){
     }).join('')+(cnt.__none?'<div class="re-hint">'+cnt.__none+' recette'+(cnt.__none>1?'s':'')+' sans chapitre (rangée'+(cnt.__none>1?'s':'')+' dans « Autres recettes »).</div>':''):'<div class="re-hint">Crée des parties (« Jour 1 », « Pains spéciaux »…) puis range chaque recette avec le bouton '+ic('folder')+' de sa ligne.</div>')+
     '<div class="bk2-acts"><button type="button" class="btn btn-ghost btn-sm" onclick="bk2ChAdd()">'+ic('plus')+' Chapitre</button>'+
     (b.items.length?'<button type="button" class="btn btn-ghost btn-sm" onclick="bk2ChAuto()">'+ic('folder')+' Depuis les catégories</button>':'')+'</div>'+
-    (chs.length?'<div class="re-lb">Nouvelles recettes ajoutées dans</div><select class="fi" aria-label="Chapitre des nouvelles recettes" onchange="BK2.addCh=this.value">'+'<option value="">Aucun chapitre</option>'+chs.map(function(c){ return '<option value="'+c.id+'"'+(BK2.addCh===c.id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>':'');
+    (chs.length?'<div class="re-lb">Nouvelles recettes ajoutées dans</div><select class="fi" aria-label="Chapitre des nouvelles recettes" onchange="BK2.addCh=this.value">'+'<option value="">Le chapitre de leur catégorie</option>'+chs.map(function(c){ return '<option value="'+c.id+'"'+(BK2.addCh===c.id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('')+'</select>':'');
 }
 function bk2Set(k,v){ if(bk2Frozen()) return; var b=bkGet(); b[k]=v; bk2Changed(b); }
 function bk2ChAdd(){ if(bk2Frozen()) return; var b=bkGet(); b.chapters=bkChaps(b).slice(); var c={id:'c'+uid(),name:'Chapitre '+(b.chapters.length+1)}; b.chapters.push(c); BK2.addCh=c.id; bk2Changed(b); setTimeout(function(){ var i=document.querySelectorAll('#bk-chx .bk2-in'); if(i.length){ var x=i[i.length-1]; x.focus(); x.select(); } },60); }
-function bk2ChRen(id,v){ var b=bkGet(), c=bkChaps(b).find(function(x){ return x.id===id; }); if(!c) return; c.name=String(v||'').trim()||c.name; bkSave(b); renderLivre(true); }
+function bk2ChRen(id,v){ var b=bkGet(), c=bkChaps(b).find(function(x){ return x.id===id; }); if(!c) return; bk2ChFix(b); c.name=String(v||'').trim()||c.name; bkSave(b); renderLivre(true); }
 function bk2ChMove(id,d){ if(bk2Frozen()) return; var b=bkGet(), l=bkChaps(b), i=l.findIndex(function(x){ return x.id===id; }), j=i+d; if(i<0||j<0||j>=l.length) return; var t=l[i]; l[i]=l[j]; l[j]=t; bk2Changed(b); }
 function bk2ChDel(id){ if(bk2Frozen()) return; var b=bkGet(); b.chapters=bkChaps(b).filter(function(x){ return x.id!==id; }); b.items.forEach(function(x){ if(x.ch===id) x.ch=''; }); (b.texts||[]).forEach(function(t){ if(t.pos===id) t.pos='end'; }); if(BK2.addCh===id) BK2.addCh=''; bk2Changed(b); toast('Chapitre supprimé : ses recettes restent dans le livre','info'); }
 function bk2ChAuto(){
@@ -20593,7 +20602,7 @@ function bzNames(b){
   (b.texts||[]).forEach(function(t){ if(t.title) o.push({k:'text',id:t.id,n:t.title}); }); return o;
 }
 // renommer dans ce livre : la page, le sommaire et la catégorie changent ensemble ; l'ordre des pages reste
-function bzRen(b,L){
+function bzRen(b,L){ bk2ChFix(b);
   var N=bzNames(b), F={}, n=0; if(!Array.isArray(L)||L.length!==N.length) return 0;
   N.forEach(function(x,i){ var v=String(L[i]||'').trim(); if(!v||v===x.n) return; if(x.k==='chap'){ bkChaps(b).find(function(c){ return c.id===x.id; }).name=v; n++; } else if(x.k==='text'){ b.texts.find(function(t){ return t.id===x.id; }).title=v; n++; } else { F[x.n]=v; n++; } });
   if(!Object.keys(F).length) return n; var lay=bkWith(b,function(){ var a=BK_AUTO; try{ return bkLayout(b,bkExpand(b,bkSorted(b))).map(function(e){ var o=Object.assign({},e), r=e.k==='rec'&&bkR(e.id), c=e.k==='fam'?e.id:r?bkCatOf(r):null; if(c!=null&&F[c]){ if(e.k==='fam') o.id=F[c]; else o.__c=F[c]; } return o; }); } finally{ BK_AUTO=a; } });

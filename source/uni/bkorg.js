@@ -374,7 +374,7 @@ function boBook(){
     var p=bkSubPick(b,e.id), sub=p?p==='s':r.image==='⊛'||!!BO.auto[e.id], it=bkItem(b,e.id);
     if(s.sub){ if(!sub) b.subCat[e.id]='s'; return; }
     if(sub) b.subCat[e.id]='c';
-    if(C){ if(it){ if((it.ch||'')!==(s.ch||'')) it.ch=s.ch||''; } if(!it||b.subCat[e.id]==='c') b.subCh[e.id]=s.ch||''; }
+    if(C){ if(it){ if(it.ch!==(s.ch||'')) it.ch=s.ch||''; } if(!it||b.subCat[e.id]==='c') b.subCh[e.id]=s.ch||''; }
     else if(s.name===(r.cat||'Sans catégorie')) delete b.recCat[e.id]; else b.recCat[e.id]=s.name; }); }); });
   ['recCat','subCat','subCh'].forEach(function(k){ if(!Object.keys(b[k]).length) delete b[k]; });
   // catégorie renommée : ce qu'on a déplacé sur sa page la suit
