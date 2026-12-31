@@ -1,6 +1,6 @@
 {
-  "name": "Économat Pro · Compagnons du Devoir",
-  "short_name": "Économat",
+  "name": "eco-byte · Compagnons du Devoir",
+  "short_name": "eco-byte",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,7 +1,7 @@
 # Génère une page fixe par thème verrouillé : economat-pro/<clé>/ (thème intégré + manifeste + icônes propres)
 import json,os,base64,re,sys
 from playwright.sync_api import sync_playwright
-O='/mnt/user-data/outputs/economat-pro/'
+O=os.environ.get('LOCK_OUT') or '/mnt/user-data/outputs/economat-pro/'
 html=open(O+'index.html',encoding='utf-8').read()
 sw=open('sw_template.js',encoding='utf-8').read()
 BUILD=re.search(r"economat-([0-9a-f]+)'",open(O+'sw.js',encoding='utf-8').read()).group(1)
@@ -11,7 +11,7 @@ JS='''(L)=>new Promise(res=>{
    var c=document.createElement('canvas'); c.width=c.height=n; var g=c.getContext('2d');
    g.fillStyle=L.bg; g.fillRect(0,0,n,n);
    if(L.logo){ var s=n*.8/Math.max(img.width,img.height); g.drawImage(img,(n-img.width*s)/2,(n-img.height*s)/2,img.width*s,img.height*s); }
-   else { g.fillStyle=(L.bg.toLowerCase()<'#40'?'#f4f4f2':'#111'); g.font='700 '+Math.round(n*.52)+'px Poppins,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('eb',n/2,n*.54); }
+   else { g.fillStyle=(L.bg.toLowerCase()<'#40'?'#f4f4f2':'#111'); var s=n*.7/256; g.setTransform(s,0,0,s,n*.15,n*.15); document.querySelectorAll('.sb-mark path').forEach(function(p){ g.fill(new Path2D(p.getAttribute('d'))); }); g.setTransform(1,0,0,1,0,0); }
    out[n]=c.toDataURL('image/png'); }); res(out); }
  img.onload=go; if(L.logo) img.src=L.logo; else go(); })'''
 with sync_playwright() as p:

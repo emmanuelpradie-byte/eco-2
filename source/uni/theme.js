@@ -153,7 +153,7 @@
         function icon(n){
           var c=document.createElement('canvas'); c.width=c.height=n; var g=c.getContext('2d');
           g.fillStyle='#fff'; g.fillRect(0,0,n,n);
-          if(L.logo){ var s=n*.8/Math.max(img.width,img.height); g.drawImage(img,(n-img.width*s)/2,(n-img.height*s)/2,img.width*s,img.height*s); } else { g.fillStyle='#111'; g.font='700 '+Math.round(n*.52)+'px Poppins,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('eb',n/2,n*.54); }
+          if(L.logo){ var s=n*.8/Math.max(img.width,img.height); g.drawImage(img,(n-img.width*s)/2,(n-img.height*s)/2,img.width*s,img.height*s); } else { g.fillStyle='#111'; var s=n*.7/256; g.setTransform(s,0,0,s,n*.15,n*.15); document.querySelectorAll('.sb-mark path').forEach(function(p){ g.fill(new Path2D(p.getAttribute('d'))); }); g.setTransform(1,0,0,1,0,0); }
           return c.toDataURL('image/png');
         }
         var at=document.querySelector('link[rel=apple-touch-icon]'); if(at) at.href=icon(180);

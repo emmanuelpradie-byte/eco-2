@@ -1,4 +1,4 @@
-// Économat Pro pour Windows : une fenêtre qui ouvre l'appli en ligne, donc toujours à jour.
+// eco-byte pour Windows : une fenêtre qui ouvre l'appli en ligne, donc toujours à jour.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::webview::NewWindowResponse;
@@ -14,7 +14,7 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let mut fenetre = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(SITE.parse().unwrap()))
-                .title("Économat Pro")
+                .title("eco-byte")
                 .inner_size(1400.0, 900.0)
                 .min_inner_size(380.0, 600.0)
                 .center()
@@ -53,5 +53,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("Économat Pro n'a pas pu démarrer");
+        .expect("eco-byte n'a pas pu démarrer");
 }
