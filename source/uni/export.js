@@ -226,7 +226,7 @@ function exDocx(blocks,title,opt){
       headers.map(function(h){ return '<Override PartName="/word/'+h.part+'.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>'; }).join('')+
       '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/footer2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
-    {name:'docProps/core.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>'+exX(title||'')+'</dc:title><dc:creator>eco-byte</dc:creator></cp:coreProperties>'},
+    {name:'docProps/core.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>'+exX(title||'')+'</dc:title><dc:creator>eblyte</dc:creator></cp:coreProperties>'},
     {name:'word/_rels/document.xml.rels',data:docRels},
     {name:'word/styles.xml',data:styles},
     {name:'word/document.xml',data:doc},
@@ -263,7 +263,7 @@ function exBon(o,fmt){
     d.items.forEach(function(i){ if(i.cat!==cat){ cat=i.cat; k=0; rows.push({f:'beige',r:[String(cat||'Sans catégorie').toUpperCase()]}); }
       rows.push({f:(k++%2)?'alt':'',r:[i.name,i.cat,i.sup,{v:+i.qty.toFixed(3),s:'kg'},{v:+i.price.toFixed(2),s:'eur'},{v:+i.cost.toFixed(2),s:'eur'},exUses(i)]}); });
     rows.push({f:'ink',r:[{v:'TOTAL',s:'b'},'','',{v:+d.totalWeight.toFixed(3),s:'bkg'},'',{v:+d.totalCost.toFixed(2),s:'beur'},'']});
-    rows.push([],[{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue — eco-byte',s:'sub'}]); rows.band='ÉCONOMAT';
+    rows.push([],[{v:'Prix indicatifs TTC, calculés à partir des prix du catalogue — eblyte',s:'sub'}]); rows.band='ÉCONOMAT';
     // par fournisseur
     var by={}; d.items.forEach(function(i){ var k=i.sup||'Sans fournisseur'; (by[k]=by[k]||[]).push(i); });
     var r2=[[{v:d.name+' — par fournisseur',s:'h'}],[]]; r2.band='ÉCONOMAT';
@@ -282,7 +282,7 @@ function exBon(o,fmt){
       rows:brow,
       foot:['TOTAL','',fQtyNice(d.totalWeight),'',fEur(d.totalCost)]}});
     if(d.recipesUsed&&d.recipesUsed.length) bl.push({h:2,t:'Recettes du bon'},{p:d.recipesUsed.map(function(r){ return '• '+(typeof r==='string'?r:(r.name||r.n||'')); }).join('\n')});
-    bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue — eco-byte',i:true,c:'8C8C8C',sz:16});
+    bl.push({p:'Prix indicatifs TTC, calculés à partir des prix du catalogue — eblyte',i:true,c:'8C8C8C',sz:16});
     exSave(exDocx(bl,d.name),base+'.docx',EX_MIME.docx);
   }
 }

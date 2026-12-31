@@ -1,6 +1,6 @@
 {
-  "name": "eco-byte · Épuré",
-  "short_name": "eco-byte",
+  "name": "eblyte · Épuré",
+  "short_name": "eblyte",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

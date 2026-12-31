@@ -39,7 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import org.json.JSONObject;
 
-/** eco-byte pour Android : ouvre l'appli en ligne (toujours à jour) dans sa propre fenêtre. */
+/** eblyte pour Android : ouvre l'appli en ligne (toujours à jour) dans sa propre fenêtre. */
 public class Appli extends Activity {
     static final String SITE = "https://emmanuelpradie-byte.github.io/eco-2/";
     static final int CHOIX = 1, ECRITURE = 2;

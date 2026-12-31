@@ -159,7 +159,7 @@
         var at=document.querySelector('link[rel=apple-touch-icon]'); if(at) at.href=icon(180);
         var ml=document.querySelector('link[rel=manifest]');
         if(ml) ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({
-          name:'eco-byte · '+L.n, short_name:'eco-byte', start_url:url, scope:base, display:'standalone',
+          name:'eblyte · '+L.n, short_name:'eblyte', start_url:url, scope:base, display:'standalone',
           background_color:L.bg, theme_color:L.bg, lang:'fr',
           icons:[{src:icon(192),sizes:'192x192',type:'image/png'},{src:icon(512),sizes:'512x512',type:'image/png'}]}));
       };

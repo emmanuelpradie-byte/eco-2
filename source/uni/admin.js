@@ -159,7 +159,7 @@ function admThemeCopy(key,invite){
 function admThemeShare(key,invite){
   var L=(themeLocks().filter(function(x){ return x.key===key; })[0])||{n:''};
   admThemeGet(key,invite).then(function(link){ if(!link) return;
-    navigator.share({title:'eco-byte · '+L.n,text:invite?clMyName()+' t’invite sur eco-byte ('+L.n+')':'eco-byte · '+L.n,url:link}).catch(function(){}); });
+    navigator.share({title:'eblyte · '+L.n,text:invite?clMyName()+' t’invite sur eblyte ('+L.n+')':'eblyte · '+L.n,url:link}).catch(function(){}); });
 }
 function admThemeTry(key){
   if(!themeSetLock(key)) return;

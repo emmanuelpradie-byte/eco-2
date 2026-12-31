@@ -67,7 +67,7 @@ var ONB={i:0,wait:true,n:0}, ONB_SINCE=Date.parse('2026-12-22T00:00:00Z');
 function onbSteps(){
   var nm=''; try{ nm=(loadProfile().name||'').trim(); }catch(e){}
   return [
-    {ic:'home',t:'Bienvenue'+(nm?' '+nm:''),p:'eco-byte garde tes recettes, tes bons et ton catalogue au même endroit. Tout est enregistré dans ton compte : tu les retrouves sur ton téléphone et sur ton ordinateur.'},
+    {ic:'home',t:'Bienvenue'+(nm?' '+nm:''),p:'eblyte garde tes recettes, tes bons et ton catalogue au même endroit. Tout est enregistré dans ton compte : tu les retrouves sur ton téléphone et sur ton ordinateur.'},
     {ic:'book',t:'Tes recettes',p:'Crée une recette, ou importe une fiche (PDF, photo ou Excel). Le coût, les allergènes et les pourcentages boulanger se calculent tout seuls.'},
     {ic:'bon',t:'Tes bons d’économat',p:'Choisis les recettes à produire : le bon additionne les ingrédients et calcule le coût. Tu peux garder un bon comme modèle et le refaire en un geste.'},
     {ic:'users',t:'Avec les autres',p:'Partage une recette et discute dans la messagerie. Active les notifications pour être prévenu quand on t’écrit.',push:true}
