@@ -96,7 +96,7 @@ bksCntHTML=function(b){
       ck('cmd',opt('cmd'),'Page « Commande »','Au début : ce qu’il faut produire, recette par recette')+
       (opt('cmd')?'<label class="bka-f"><span class="re-lb">Informations de commande</span><textarea class="fi" id="bka-order" rows="2" placeholder="Client, livraison, remarques…" oninput="bksOrder(this.value)">'+esc(b.order||'')+'</textarea></label>':'')+
       ck('bon',opt('bon'),'Bon d’économat','À la fin : tous les ingrédients additionnés')+
-    '<h4 class="bka-h">Textes et quantités</h4><p class="bka-hint">Dans l’aperçu, touche une recette pour l’ouvrir, puis reste appuyé sur un texte pour le changer. Seul ce livre est modifié.</p><button type="button" class="btn btn-ghost btn-sm" onclick="bksReset()"'+(b.items.some(function(x){ return x.ov; })?'':' disabled')+'>'+ic('undo')+' Reprendre les recettes d’origine</button>';
+    '<h4 class="bka-h">Textes et quantités</h4><p class="bka-hint">Dans l’aperçu, touche une recette pour l’ouvrir, puis reste appuyé sur un texte pour le changer. Seul ce livre est modifié.</p><button type="button" class="btn btn-ghost btn-sm" onclick="bksReset()"'+(bksOvs(b).length?'':' disabled')+'>'+ic('undo')+' Reprendre les recettes d’origine</button>';
 };
 bksSet=function(k,v){
   if(bk2Frozen()) return bksRe0(); var b=bkGet(); if(!b.id) return; b.show=Object.assign({},b.show||{});
@@ -112,9 +112,10 @@ bksSet=function(k,v){
 };
 function bksRe0(){ var b=bkGet(), e=document.getElementById('bka-cnt'), a=document.activeElement; if(e&&!(a&&a.id==='bka-order')) e.innerHTML=bksCntHTML(b); e=document.getElementById('bk-fm'); if(e) e.innerHTML=bkFmHTML(b); }
 function bksOrder(v){ var b=bkGet(); if(!b.id) return; if(v.trim()) b.order=v; else delete b.order; bkSave(b); }
+function bksOvs(b){ return b.items.concat(Object.keys(b.subIt||{}).map(function(id){ return b.subIt[id]; })).filter(function(x){ return x.ov; }); }
 function bksReset(){
-  var b=bkGet(), L=b.items.filter(function(x){ return x.ov; }); if(!L.length||bk2Frozen()) return;
-  gfAsk({title:'Reprendre les recettes d’origine ?',html:'<p>'+(L.length>1?'Ces recettes ont été adaptées':'Cette recette a été adaptée')+' pour le livre :</p>'+gfNames(L.map(function(x){ return bkR(x.id)||{}; }))+'<p>Leurs titres, quantités et procédés redeviendront ceux de ton carnet.</p>',btn:[{t:'Reprendre l’origine',c:'btn-gold',f:function(){ var z=bkGet(); z.items.forEach(function(x){ delete x.ov; }); bkSave(z); renderLivre(true); toast('Recettes d’origine reprises','ok'); }},{t:'Annuler'}]});
+  var b=bkGet(), L=bksOvs(b); if(!L.length||bk2Frozen()) return;
+  gfAsk({title:'Reprendre les recettes d’origine ?',html:'<p>'+(L.length>1?'Ces recettes ont été adaptées':'Cette recette a été adaptée')+' pour le livre :</p>'+gfNames(L.map(function(x){ return bkR(x.id)||{}; }))+'<p>Leurs titres, quantités et procédés redeviendront ceux de ton carnet.</p>',btn:[{t:'Reprendre l’origine',c:'btn-gold',f:function(){ var z=bkGet(); bksOvs(z).forEach(function(x){ delete x.ov; }); bkSave(z); renderLivre(true); toast('Recettes d’origine reprises','ok'); }},{t:'Annuler'}]});
 }
 (function(){ var _f=bkFmSet; bkFmSet=function(v){ var b=bkGet(); if(b.id&&v==='full'&&b.show&&b.show.cost===false){ delete b.show.cost; bkSave(b); } var r=_f.apply(this,arguments); bksRe0(); return r; }; })();
 
@@ -132,7 +133,7 @@ function bksTlSet(id,k,v){ var b=bkGet(), it=bkItem(b,id); if(!it) return; var n
 function bksEditSave(z,v){
   var b=bkGet(), it;
   if(z.t==='bt'||z.t==='bs'){ bkField(z.t==='bt'?'title':'sub',v); var f=document.getElementById(z.t==='bt'?'bk-title':'bk-sub'); if(f) f.value=v; return; }
-  it=bkItem(b,z.id); if(!it) return; var r=bkR(z.id);
+  it=bkPg(b,z.id); if(!it) return; var r=bkR(z.id);
   if(z.t==='name'){ var ov=Object.assign({},it.ov||{}); if(v&&v!==r.name) ov.name=v; else delete ov.name; if(Object.keys(ov).length) it.ov=ov; else delete it.ov; bkSave(b); renderLivre(true); return; }
 }
 

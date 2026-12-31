@@ -39,6 +39,7 @@ function bkSnapCollect(b,base){
     });
   }
   (b.items||[]).forEach(function(x){ walk(x.id,0); (x.ov&&x.ov.items||[]).forEach(function(it){ if(it.type==='ingredient'){ if(!out.ing[it.refId]){ var g=ingredients.find(function(y){ return y.id===it.refId; }); if(g){ out.ing[it.refId]=clean(g); } } } else walk(it.refId,1); }); });
+  Object.keys(b.subIt||{}).forEach(function(id){ var v=b.subIt[id].ov; (v&&v.items||[]).forEach(function(it){ if(it.type!=='ingredient'){ walk(it.refId,1); return; } var g=!out.ing[it.refId]&&ingredients.find(function(y){ return y.id===it.refId; }); if(g) out.ing[it.refId]=clean(g); }); });
   return out;
 }
 // copies à utiliser pour ce livre : figées (elles remplacent tout) ou partagées (seulement si absentes)
@@ -77,7 +78,7 @@ function bk2Merge(list,map,over){
     return rank(a)-rank(c)||String(a).localeCompare(String(c),'fr');
   };
   // nouvelles recettes : dans le chapitre choisi pour l'ajout
-  var _save=bkSave; bkSave=function(b){ if(b&&BK2.addCh&&bkChaps(b).some(function(c){ return c.id===BK2.addCh; })) (b.items||[]).forEach(function(x){ if(x.ch===undefined) x.ch=BK2.addCh; }); bk2ChFix(b); return _save.apply(this,arguments); };
+  var _save=bkSave; bkSave=function(b){ if(b&&BK2.addCh&&bkChaps(b).some(function(c){ return c.id===BK2.addCh; })) (b.items||[]).forEach(function(x){ if(x.ch===undefined) x.ch=BK2.addCh; }); bk2ChFix(b); bkSubClean(b); return _save.apply(this,arguments); };
 })();
 
 // ── garder l'ordre organisé quand la structure change ──

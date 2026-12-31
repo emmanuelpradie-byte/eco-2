@@ -6,7 +6,7 @@ var BQT={id:null};
 // deux livres pareils ont la même signature : clés triées, valeurs vides et dates laissées de côté
 function bqSig(b){
   function n(v){ if(Array.isArray(v)) return v.map(n); if(v&&typeof v==='object'){ var o={}; Object.keys(v).sort().forEach(function(k){ var x=n(v[k]); if(x==null||x===''||x===false||typeof x==='object'&&!Object.keys(x).length) return; o[k]=x; }); return o; } return v; }
-  var o=Object.assign({},b||{}); ['updatedAt','bonId','layoutKnown'].forEach(function(k){ delete o[k]; }); return JSON.stringify(n(o));
+  var o=Object.assign({},b||{}); if(o.subIt){ o=JSON.parse(JSON.stringify(o)); bkSubClean(o); } ['updatedAt','bonId','layoutKnown'].forEach(function(k){ delete o[k]; }); return JSON.stringify(n(o));
 }
 function bqBook(id){ return bkAll().find(function(x){ return x.id===id; })||null; }
 function bqBase(b){ BQT={id:b.id,j:JSON.stringify(b),s:bqSig(b),nw:bkBlank(b)}; }

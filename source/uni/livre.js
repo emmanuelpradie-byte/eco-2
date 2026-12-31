@@ -123,6 +123,11 @@ function bkSortList(list){
     .map(function(o){ var y={id:o.x.id,m:o.x.m>0?o.x.m:1}; if(o.x.ov) y.ov=o.x.ov; if(o.x.pcs) y.pcs=o.x.pcs; return y; });
 }
 function bkHas(b,id){ return b.items.some(function(x){ return x.id===id; }); }
+// fiche telle qu'elle est réglée dans le livre : choisie, ou sous-recette ajoutée toute seule (b.subIt, gardée à part pour ne pas compter dans les bons).
+// bkPg la crée si besoin (pour la modifier), bkPgR lit seulement
+function bkPgR(b,id){ return bkGetItem(b,id)||(b&&b.subIt||{})[id]; }
+function bkPg(b,id){ var x=bkPgR(b,id); if(x||!b||!b.items||b.autoSubs===false||!bkSubHosts(b,id).length) return x; b.subIt=Object.assign({},b.subIt||{}); return b.subIt[id]={id:id,m:1}; }
+function bkSubClean(b){ if(!b||!b.subIt) return b; Object.keys(b.subIt).forEach(function(id){ var s=b.subIt[id], it=bkGetItem(b,id), K=['ph','ly','ov']; if(it) K.forEach(function(k){ if(s[k]&&!it[k]) it[k]=s[k]; }); if(it||!K.some(function(k){ return s[k]&&Object.keys(s[k]).length; })) delete b.subIt[id]; }); if(!Object.keys(b.subIt).length) delete b.subIt; return b; }
 function bkItem(b,id){ return b.items.find(function(x){ return x.id===id; }); }
 // ajoute des recettes : dans un nouveau livre (titre donné) ou dans le livre ouvert
 window.bkAdd=function(ids,opt){
@@ -139,7 +144,7 @@ function bkAutoSubs(v){ var b=bkGet(); b.autoSubs=!!v; bkSave(b); bkSide(); }
 
 // recettes du livre avec leurs adaptations (ingrédients / procédé propres au livre)
 function bkVirtual(b){
-  var ov={}; b.items.forEach(function(x){ if(x.ov) ov[x.id]=x.ov; });
+  var ov={}; Object.keys(b.subIt||{}).forEach(function(id){ if(b.subIt[id].ov) ov[id]=b.subIt[id].ov; }); b.items.forEach(function(x){ if(x.ov) ov[x.id]=x.ov; else delete ov[x.id]; });
   var base=typeof archRecsFor==='function'?recipes.concat(archRecsFor()):recipes;
   return base.map(function(r){ var o=ov[r.id]; if(!o) return r; var v=Object.assign({},r,{items:(o.items||r.items||[]).map(function(i){ return Object.assign({},i); })}); if(o.name) v.name=o.name; if(o.notesHtml!=null){ v.notesHtml=o.notesHtml; v.notes=o.notes||''; } return v; });
 }
@@ -379,13 +384,13 @@ function bkAddOpen(){ bkStartPick(); }
 // ── adapter une recette pour le livre (comme la modification de recette) ──
 var BKE=null;
 function bkEdit(id){
-  var b=bkGet(), it=bkItem(b,id), r=bkR(id); if(!it||!r) return;
+  var b=bkGet(), it=bkPg(b,id), r=bkR(id), own=bkHas(b,id); if(!it||!r) return;
   bkModals();
   BKE={id:id,m:it.m||1,items:((it.ov&&it.ov.items)||r.items).map(function(x){ return Object.assign({},x); }),html:it.ov&&it.ov.notesHtml!=null?it.ov.notesHtml:rteHtmlOf(r),q:'',had:!!it.ov};
   document.getElementById('bke-title').textContent='Adapter « '+r.name+' » pour le livre';
   document.getElementById('bke-body').innerHTML=
     '<div class="ustrip">'+ic('info')+' Ces changements ne servent que dans le livre : ta recette d’origine ne bouge pas.</div>'+
-    '<div class="re-card bke-card"><div class="re-card-t">Composition <span class="re-card-a"><label class="bk-m bke-mult" title="Multiplicateur">×<input type="text" inputmode="decimal" id="bke-m" value="'+esc(String(BKE.m).replace('.',','))+'" aria-label="Multiplicateur"></label></span></div>'+
+    '<div class="re-card bke-card"><div class="re-card-t">Composition <span class="re-card-a"'+(own?'':' style="display:none"')+'><label class="bk-m bke-mult" title="Multiplicateur">×<input type="text" inputmode="decimal" id="bke-m" value="'+esc(String(BKE.m).replace('.',','))+'" aria-label="Multiplicateur"></label></span></div>'+
       '<div id="bke-items"></div>'+
       '<div class="bke-add"><button type="button" class="cn-srch bp-srch cz-open" id="bke-q" onclick="czBookAdd()"><span>Ajouter un ingrédient ou une sous-recette…</span>'+ic('search')+'</button><div id="bke-sug" class="bke-sug"></div></div>'+
       '<div class="bke-tot" id="bke-tot"></div></div>'+
@@ -447,7 +452,7 @@ function bkeAdd(type,id){
   var ins=document.querySelectorAll('#bke-items .iq'); if(ins.length) ins[ins.length-1].focus();
 }
 function bkeSave(){
-  var b=bkGet(), it=bkItem(b,BKE.id), r=bkR(BKE.id); if(!it||!r) return;
+  var b=bkGet(), it=bkPg(b,BKE.id), r=bkR(BKE.id); if(!it||!r) return;
   var m=parseFloat(String((document.getElementById('bke-m')||{}).value||'1').replace(',','.')); it.m=m>0?m:1;
   var html=rteGet('bke-notes-rte'), same=JSON.stringify(BKE.items.map(function(x){ return [x.type,x.refId,+x.qty||0,x.unit]; }))===JSON.stringify(r.items.map(function(x){ return [x.type,x.refId,+x.qty||0,x.unit]; }))&&rteToText(html)===rteToText(rteHtmlOf(r))&&html===rteHtmlOf(r);
   var nm=it.ov&&it.ov.name;
@@ -457,7 +462,7 @@ function bkeSave(){
   toast(same?'Recette identique à l’originale':'Recette adaptée pour le livre','ok');
 }
 function bkeReset(){
-  var b=bkGet(), it=bkItem(b,BKE.id); if(!it) return; delete it.ov; bkSave(b); closeMod('m-bkedit'); renderLivre(true); toast('Recette d’origine reprise','ok');
+  var b=bkGet(), it=bkPg(b,BKE.id); if(!it) return; delete it.ov; bkSave(b); closeMod('m-bkedit'); renderLivre(true); toast('Recette d’origine reprise','ok');
 }
 
 // ── choisir des recettes dans la page Recettes (même recherche, filtres, vignettes) ──

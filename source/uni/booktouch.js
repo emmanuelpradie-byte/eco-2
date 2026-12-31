@@ -21,7 +21,7 @@ function bptPlus(id,t,r){ var n=document.createElement('button'); n.type='button
 // y : bas du texte, bot : bas de la page utile, c : milieu du texte
 function bptFree(y,bot,c){ var h=Math.min(190,bot-y-36); return h>=74?{x:c-125,y:y+26,w:250,h:h}:{x:14,y:14,w:0,h:0}; }
 // null : la recette a déjà sa photo ; '' : à ajouter ; sinon texte pour la remettre
-function bptMiss(b,id){ var R=bkR(id), has=R&&bkdHasPh(R); if(!R||R.image==='⊛'||!recipes.some(function(q){ return q.id===id; })) return null; if(!has) return ''; return bksDef(b).tbl&&bkGetItem(b,id)&&bkdPlc(b,id).t==='n'?'Remettre la photo':null; }
+function bptMiss(b,id){ var R=bkR(id), has=R&&bkdHasPh(R); if(!R||R.image==='⊛'||!recipes.some(function(q){ return q.id===id; })) return null; if(!has) return ''; return bksDef(b).tbl&&bkPgR(b,id)&&bkdPlc(b,id).t==='n'?'Remettre la photo':null; }
 (function(){
   var _t=bksTools; bksTools=function(x,p,e){
     var r=_t.apply(this,arguments), hs=x.querySelector('.bka-hs'), b=bkGet(), A=BKS.hits||[], g, t, z; if(!hs) return r; hs.querySelectorAll('.bpt-add').forEach(function(n){ n.remove(); }); if(!e||b.frozen||BKS.fm==='duo'||!A.length) return r;
@@ -32,7 +32,7 @@ function bptMiss(b,id){ var R=bkR(id), has=R&&bkdHasPh(R); if(!R||R.image==='⊛
 // ══ OPTIONS (appui long) ══
 function bptMenu(id,r,x,y){
   var up=BPT.up; bptMenuX(); BPT.up=up; try{ document.getElementById('toast').classList.remove('show'); }catch(e){} var b=bkGet(), c=b.cover||{}, D=bksDef(b), L=[], own=!id&&c.img, src, it, R, m, pid=id; if(bk2Frozen()) return;
-  if(id){ it=bkGetItem(b,id); R=bptRec(id); if(!it||!R) return; src=R.image; m=(it.ph||{}).m; } else if(own){ src=c.img; m=c.m; } else { pid=bptCovId(b); R=pid&&bptRec(pid); it=pid&&bkGetItem(b,pid); src=R&&R.image; m=it&&(it.ph||{}).m; }
+  if(id){ it=bkPg(b,id); R=bptRec(id); if(!it||!R) return; src=R.image; m=(it.ph||{}).m; } else if(own){ src=c.img; m=c.m; } else { pid=bptCovId(b); R=pid&&bptRec(pid); it=pid&&bkPg(b,pid); src=R&&R.image; m=it&&(it.ph||{}).m; }
   m=bktOf(m,src); var us=bktUses(b), nk=D.k==='encres'&&b.print==='n', cut=us?!(m&&m.no)&&bptCk(src,function(){ if(BPT.mn&&BPT.mk===src) bptMenu(id,r,x,y); })!==false:!!(m&&m.y), solo=!id&&/^(plein|seul)$/.test(bkcK(b)), J=function(s){ return "'"+escJS(s||'')+"'"; }, add=function(i,t,f,cl){ L.push('<button type="button" role="menuitem" class="'+(cl||'')+'" onclick="bptMenuX();'+f+'"><span>'+t+'</span>'+ic(i)+'</button>'); }, seg=function(t,A){ L.push('<div class="sg"><small>'+t+'</small><div role="group" aria-label="'+t+'">'+A.map(function(a){ return '<button type="button" class="'+(a[2]?'on':'')+'" aria-pressed="'+!!a[2]+'" onclick="bptMenuX();'+a[1]+'">'+a[0]+'</button>'; }).join('')+'</div></div>'); };
   BPT.mr=r; BPT.mk=src; if(id&&BPE.on){ var lk=(it.ph||{}).k; add(lk?'unlock':'lock',lk?'Libérer la photo':'Fixer à cette place','bpeLock()'); } if(src){ add('crop','Recadrer et régler',own?"bcrOpen('')":'bcrOpen('+J(pid)+(id?',BPT.mr':'')+')'); if(!solo&&!nk){ add(cut?'image':'cutb',cut?'Remettre le fond':'Enlever le fond','bptCut('+J(own?'':pid)+','+!cut+')'); if(!cut&&id&&b.items.length>1) add('sparkle','Enlever le fond partout','bsgAll()'); if(cut) add('edit','Retoucher le détourage','bktOpen('+J(own?'':pid)+')'); } }
   if(id){ add('upload','Remplacer la photo','bktAdd('+J(id)+')'); var t=bkdPlc(b,id), fr=!!t.r; seg('Taille',[['Petite',"bptSize("+J(id)+",'s')",!fr&&t.t==='s'],['Grande',"bptSize("+J(id)+",'b')",!fr&&t.t==='b'],['Page entière',"bptSize("+J(id)+",'p')",!fr&&t.t==='p']]); if(fr){ add('undo','Remettre la place du style','bptAuto('+J(id)+')'); } add('trash','Retirer du livre','bptHide('+J(id)+')','del'); }
@@ -48,8 +48,8 @@ function bptMenuX(){ if(BPT.mn){ BPT.mn.remove(); BPT.mn=null; } BPT.up=0; }
 // recette dont la photo est en couverture
 function bptCovId(b){ var L=bkdBook(b), a=(b.cover||{}).auto, r=a&&L.find(function(x){ return x.id===a; }), S; if(!r&&L[0]) try{ S=BK_ST; BK_ST=bksStyle(b); var q=bkdCovPh(b)[0]; r=q&&L.find(function(x){ return x.id===q.id; }); }catch(e){} finally{ BK_ST=S; } return (r||L[0]||{}).id||''; }
 function bptChg(t,fn){ var b=bkGet(), was=JSON.stringify(b); if(bk2Frozen()||fn(b)===false) return; bkSave(b); bksRe0(); bksLive(true); if(t) bptUndo(t,was,b.id); }
-function bptPh(b,id,fn){ var o=bkGetItem(b,id); if(!o) return false; o.ph=Object.assign({},o.ph||{}); fn(o.ph); if(!Object.keys(o.ph).length) delete o.ph; }
-function bptSize(id,t){ bptChg('Taille de la photo changée',function(b){ var o=bkGetItem(b,id), r=o&&(o.ph||{}).r; if(t==='p'&&o&&o.ly&&o.ly.b&&r) bpeUp(o.ly,r); return bptPh(b,id,function(p){ p.t=t; delete p.r; }); }); }
+function bptPh(b,id,fn){ var o=bkPg(b,id); if(!o) return false; o.ph=Object.assign({},o.ph||{}); fn(o.ph); if(!Object.keys(o.ph).length) delete o.ph; }
+function bptSize(id,t){ bptChg('Taille de la photo changée',function(b){ var o=bkPg(b,id), r=o&&(o.ph||{}).r; if(t==='p'&&o&&o.ly&&o.ly.b&&r) bpeUp(o.ly,r); return bptPh(b,id,function(p){ p.t=t; delete p.r; }); }); }
 function bptAuto(id){ bptChg('Place du style remise',function(b){ return bptPh(b,id,function(p){ delete p.r; delete p.p; }); }); }
 function bptShow(id){ bptChg('',function(b){ return bptPh(b,id,function(p){ var g=(b.show||{}).photo; if(g==='n'||!bksPhoto(b)||bksPhoto(b)==='n') p.t='b'; else delete p.t; }); }); }
 function bptHide(id){ bptChg(id?'Photo retirée du livre':'Photo retirée de la couverture',function(b){ if(id) return bptPh(b,id,function(p){ p.t='n'; }); b.cover=Object.assign({},b.cover||{}); if(b.cover.img) ['img','imgW','imgH','m','e','z','full'].forEach(function(k){ delete b.cover[k]; }); b.cover.auto='non'; }); bkCovRefresh(); }

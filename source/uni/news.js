@@ -4,6 +4,10 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2026-12-31b',date:'31 décembre 2026',items:[
+    ['edit','Sous-recettes modifiables','Dans l’aperçu du livre, touche la page d’une sous-recette : elle s’ouvre comme une recette. Déplace, fixe, change les textes ou ajoute une photo. Ta recette du carnet ne change pas.'],
+    ['book','Coupe de France, bloc par bloc','Chaque préparation est un bloc à part, la méthode de la 2e page se modifie aussi, et un bloc peut passer d’une page à l’autre. Avec une photo en haut de page, les préparations restent affichées.'],
+    ['image','Photo jamais sur le texte','Une photo ajoutée se met dans un espace libre. S’il n’y en a pas, ou si tu la glisses sur un texte, le texte se décale.']]},
   {id:'2026-12-31a',date:'31 décembre 2026',items:[
     ['folder','La recette va dans le bon chapitre','Quand tu ajoutes une recette à un livre avec des chapitres, elle se range toute seule dans celui qui porte le nom de sa catégorie, au lieu d’« Autres recettes ».']]},
   {id:'2026-12-30h',date:'30 décembre 2026',items:[

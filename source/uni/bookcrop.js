@@ -35,7 +35,7 @@ function bcrMake(u,e){ return bkvImg(u).then(function(im){ if(!im) return null; 
 // ══ ÉCRAN ══════════════════════════════════════════════════════════════
 // id de recette, ou '' : ta photo de couverture. fr : cadre de la photo dans la page {w,h}
 function bcrOpen(id,fr){
-  var b=bkGet(), c=b.cover||{}, own=!id, r=own?null:bkWith(b,function(){ return bkR(id); }), it=own?null:bkGetItem(b,id), src=own?c.img:r&&r.image; if(bk2Frozen()||!src||!own&&!it) return; var e=bcrOf(own?c.e:(it.ph||{}).e,src)||{};
+  var b=bkGet(), c=b.cover||{}, own=!id, r=own?null:bkWith(b,function(){ return bkR(id); }), it=own?null:bkPg(b,id), src=own?c.img:r&&r.image; if(bk2Frozen()||!src||!own&&!it) return; var e=bcrOf(own?c.e:(it.ph||{}).e,src)||{};
   toast('Ouverture de la photo…','info');
   bkdLoad(src).then(function(){ var z=BKD_IM[src]||{s:src}; return bkvImg(z.r0||z.s0||z.s); }).then(function(im){ if(!im){ toast('Photo illisible','err'); return; }
     var s=Math.min(1,1300/Math.max(im.naturalWidth,im.naturalHeight)), P=bkvCv(im.naturalWidth*s,im.naturalHeight*s); P.getContext('2d').drawImage(im,0,0,P.width,P.height);
@@ -120,7 +120,7 @@ function bcrBind(cv){
 function bcrClose(){ var C=BCR.cur; function out(){ BCR.cur=null; closeMod('m-bkcrop'); } if(!C||JSON.stringify(bcrVal())===C.was) return out(); gfAsk({title:'Garder tes changements\u00a0?',html:'<p>La photo a été modifiée.</p>',btn:[{t:'Enregistrer',c:'btn-gold',f:bcrSave},{t:'Quitter sans enregistrer',f:out}]}); boTop('m-gf'); }
 function bcrSave(){
   var C=BCR.cur, b=bkGet(), e, o; if(!C||!b.id) return; e=bcrVal(); if(JSON.stringify(e)===C.was){ BCR.cur=null; closeMod('m-bkcrop'); return; } var was=JSON.stringify(b), cut=JSON.stringify(e.c||0)!==C.c0||JSON.stringify([e.q,e.fl])!==JSON.stringify([JSON.parse(C.was).q,JSON.parse(C.was).fl]), r=C.c.w/C.c.h; if(Object.keys(e).length) e.s=bktSig(C.src); else e=null;
-  if(C.own){ b.cover=Object.assign({},b.cover||{}); if(e) b.cover.e=e; else delete b.cover.e; if(cut) delete b.cover.z; } else { o=bkGetItem(b,C.id); if(!o) return; o.ph=Object.assign({},o.ph||{}); if(e) o.ph.e=e; else delete o.ph.e; if(cut){ delete o.ph.f; bcrPlace(o,C,r); } if(!Object.keys(o.ph).length) delete o.ph; }
+  if(C.own){ b.cover=Object.assign({},b.cover||{}); if(e) b.cover.e=e; else delete b.cover.e; if(cut) delete b.cover.z; } else { o=bkPg(b,C.id); if(!o) return; o.ph=Object.assign({},o.ph||{}); if(e) o.ph.e=e; else delete o.ph.e; if(cut){ delete o.ph.f; bcrPlace(o,C,r); } if(!Object.keys(o.ph).length) delete o.ph; }
   BCR.cur=null; bkSave(b); closeMod('m-bkcrop'); bksRe0(); bksLive(true); bptUndo('Photo modifiée',was,b.id);
 }
 // nouveau format : la place dans la page prend la même forme, au même endroit
