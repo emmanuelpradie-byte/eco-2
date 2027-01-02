@@ -1,11 +1,11 @@
 // ══ LECTURE SUR L'APPAREIL : LiteParse + OCRia-nano (LlamaIndex) ══
 // Remplace Tesseract pour les photos : bien plus juste, sans clé, sans envoyer la photo.
-// Environ 15 Mo au premier usage (moteur LiteParse, licence Apache 2.0 ; modèle OCRia-nano, licence OCRia-nano-1,
+// Environ 30 Mo au premier usage (moteur LiteParse, licence Apache 2.0 ; modèle OCRia-nano, licence OCRia-nano-1,
 // https://huggingface.co/llamaindex/OCRia-nano), gardés ensuite pour lire hors connexion. Rien n'est chargé tant qu'on n'importe pas de photo.
-var LOC={tr:.18,w:null,n:0,cb:{},p:null,base:'https://cdn.jsdelivr.net/npm/@llamaindex/liteparse-wasm@2.26.0/pkg/',hf:'https://huggingface.co/llamaindex/OCRia-nano/resolve/10a92129ae8185c0b46404e72b6130b127465824'};
+var LOC={tr:.18,w:null,n:0,cb:{},p:null,base:'https://emmanuelpradie-byte.github.io/eco-2/modeles/lecteur/',hf:'https://emmanuelpradie-byte.github.io/eco-2/modeles/lecteur'};
 function locCode(){ return '('+function(){
   var of=self.fetch.bind(self), P=null;
-  function keep(u,o){ var url=typeof u==='string'?u:u.url; if(!/^https:\/\/(cdn\.jsdelivr\.net|huggingface\.co)\//.test(url)||!self.caches) return of(u,o);
+  function keep(u,o){ var url=typeof u==='string'?u:u.url; if(!/\/modeles\/lecteur\//.test(url)||!self.caches) return of(u,o);
     return caches.open('economat-libs-v1').then(function(c){ return c.match(url).then(function(h){ return h||of(url).then(function(r){ if(!r.ok) return r; return r.arrayBuffer().then(function(b){ var ct=r.headers.get('content-type')||'application/octet-stream'; return c.put(url,new Response(b.slice(0),{headers:{'content-type':ct}})).catch(function(){}).then(function(){ return new Response(b,{headers:{'content-type':ct}}); }); }); }); }); },function(){ return of(u,o); }); }
   self.fetch=keep;
   function load(d){ if(P) return P; P=Promise.all([keep(d.base+'liteparse_wasm.js').then(function(r){ if(!r.ok) throw new Error('moteur '+r.status); return r.text(); }),keep(d.base+'liteparse_wasm_bg.wasm').then(function(r){ if(!r.ok) throw new Error('moteur '+r.status); return r.arrayBuffer(); })]).then(function(a){
@@ -79,7 +79,7 @@ function locMiss(R,L){ var U=[]; R.docs.forEach(function(d){ vuLists(d).forEach(
     var q=Math.round(lpG(parseFloat(m[1].replace(',','.')),lpUnit(m[2])||'g')*10)/10, k=U.indexOf(q); if(k>=0){ U.splice(k,1); return; } if(/^\s*\d+([.,]\d+)?\s?\w{1,2}\W*$/.test(t)){ var mid=(r.y0+r.y1)/2, n=L.R.filter(function(x){ return x!==r&&x.x1<=r.x0+8&&Math.abs((x.y0+x.y1)/2-mid)<(r.y1-r.y0)*.6; }).sort(function(a,b){ return b.x1-a.x1; })[0]; if(!n) return; t=n.t+' '+t; if(/total|poids/i.test(t)) return; } o.push(t.trim()); }); return o; }
 function locMissTxt(M){ return (M.length>1?M.length+' lignes lues mais pas reprises':'1 ligne lue mais pas reprise')+', à ajouter si besoin : « '+M.slice(0,8).join(' », « ')+' »'+(M.length>8?'…':'')+'.'; }
 function locNote(R,L){ var M=R.hand?[]:locMiss(R,L); if(M.length) R.miss=M; return R; }
-function locFile(f){ VU.pg={}; var th=null, L1; return decodeImage(f).then(function(im){ try{ th=makeThumb(im); }catch(e){} var big=function(c){ var m=Math.max(c.width,c.height); return m<1700?vuUp(c,1700/m):c; }; var c=big(vuPrep(im)); vuKeep(1,vuJpeg(c)); logLine('Lecture sur l’appareil'+(LOC.n?'':' : premier usage, téléchargement du lecteur (15 Mo)')+'.');
+function locFile(f){ VU.pg={}; var th=null, L1; return decodeImage(f).then(function(im){ try{ th=makeThumb(im); }catch(e){} var big=function(c){ var m=Math.max(c.width,c.height); return m<1700?vuUp(c,1700/m):c; }; var c=big(vuPrep(im)); vuKeep(1,vuJpeg(c)); logLine('Lecture sur l’appareil'+(LOC.n?'':' : premier usage, téléchargement du lecteur (30 Mo)')+'.');
     return locWords(c).then(function(L){ L1=L; var R=locRes(L,f,th); R.docs=vuGlue(bestLocalDocs(R)); R.docs.forEach(function(d){ vuLocY(d,R); locTitle(d,L); if(R.docs.length===1) locName1(d,L); vuRevLocal(d); }); if(R.docs.length&&R.docs.every(function(d){ return d.check&&d.check.ok; })) return locNote(R,L);
       var H=locHand(L), n=vuScore(R), cf=L.R.reduce(function(a,r){ return a+r.c; },0)/Math.max(1,L.R.length); if(cf>=93&&n>=4) return locNote(R,L); logLine('Deuxième passage pour comparer.');
       return locWords(big(vuPrep(im,true))).then(function(M){ var k=locHand(M); var hd=locDoc(locMerge(H,k)), HR={docs:hd?[hd]:[]}; if(hd&&vuScore(HR)+(hd.check&&hd.check.ok?0:0)>=n-1){ vuRevLocal(hd); R.docs=[hd]; R.hand=1; } return locNote(R,L); }); }); }); }
