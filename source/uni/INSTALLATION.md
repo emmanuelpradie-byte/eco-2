@@ -30,7 +30,7 @@ Tout est sur la page **https://emmanuelpradie-byte.github.io/eco-2/installer.htm
 
 - **Windows** : `Economat-Pro-Windows.exe`
 - **Mac** : `Economat-Pro-Mac.dmg`
-- **Android** : `Economat-Pro-Android.apk`
+- **Android** : `ecoBymie-Android.apk`
 - **Sans fichier** : Chrome, Edge ou Safari peuvent aussi installer l'appli
   directement. C'est la seule façon de recevoir les notifications appli fermée.
 - **iPhone / iPad** : Safari → bouton Partager → « Sur l'écran d'accueil » → Ajouter.

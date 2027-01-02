@@ -83,11 +83,12 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
 
 <template id="t-android"><section>
 <h2>Android</h2><p class="sys">Android 7 ou plus récent</p>
-<a class="btn" href="telecharger/Economat-Pro-Android.apk" download>__DL__ Télécharger pour Android</a>
+<a class="btn" href="telecharger/ecoBymie-Android.apk" download>__DL__ Télécharger pour Android</a>
 <h3>Pour l’installer</h3>
-<ol><li>Ouvre le fichier <b>Economat-Pro-Android.apk</b> depuis les téléchargements.</li>
+<ol><li>Ouvre le fichier <b>ecoBymie-Android.apk</b> depuis les téléchargements.</li>
 <li>Si le téléphone le demande, autorise ton navigateur à installer des applis, puis reviens en arrière.</li>
-<li>Touche <b>Installer</b>. Si Play Protect s’affiche : <b>Plus de détails</b>, puis <b>Installer quand même</b>.</li></ol>
+<li>Touche <b>Installer</b>. Si Play Protect s’affiche : <b>Plus de détails</b>, puis <b>Installer quand même</b>.</li>
+<li>Si tu as déjà l’appli, ne la désinstalle pas : touche <b>Mettre à jour</b>, tes données restent.</li></ol>
 <div class="ou"><p><b>Sans fichier, avec les notifications.</b> Chrome peut installer l’appli directement, sans message d’alerte.</p>
 <button type="button" class="btn alt pwa" hidden>Installer avec ce navigateur</button>
 <a class="btn alt chrome" href="intent://emmanuelpradie-byte.github.io/eco-2/installer.html#Intent;scheme=https;package=com.android.chrome;end" hidden>Ouvrir cette page dans Chrome</a>
@@ -118,7 +119,7 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
   var natif=window.EcoPont||window.ECO_NATIF||(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.eco), inst=natif||navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(inst){ document.getElementById('deja').hidden=false; document.getElementById('fin').textContent='Revenir à l’appli'; }
   // depuis une appli téléchargée, le fichier Android passe par le navigateur
-  if(natif) document.querySelectorAll('a[href$=".apk"]').forEach(function(a){ a.removeAttribute('download'); a.href='https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/Economat-Pro-Android.apk'; });
+  if(natif) document.querySelectorAll('a[href$=".apk"]').forEach(function(a){ a.removeAttribute('download'); a.href='https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/ecoBymie-Android.apk'; });
   document.getElementById('lien').onclick=function(){
     var b=this, u='https://emmanuelpradie-byte.github.io/eco-2/installer.html';
     if(navigator.share){ navigator.share({title:'ecoBymie',url:u}).catch(function(){}); return; }
