@@ -4,9 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
-  {id:'2027-01-02a',date:'2 janvier 2027',items:[
+  {id:'2027-01-02b',date:'2 janvier 2027',items:[
     ['sparkle','L’appli s’appelle ecoBymie','Nouveau nom et nouveau logo. Rien d’autre ne change : même adresse, même compte, mêmes recettes et mêmes livres.'],
-    ['image','Icônes redessinées','Toutes les icônes ont un trait plus fin, avec une touche de beige.'],
+    ['image','Icônes redessinées','Toutes les icônes ont des traits épais et fins, comme les lettres du logo. L’accueil devient une boutique, le catalogue un sac de farine, le livre un livre ouvert.'],
     ['mobile','Nouvelle icône sur le téléphone','Si l’ancienne icône reste sur ton écran d’accueil, vérifie que tout est enregistré, supprime le raccourci puis ajoute l’appli à nouveau.']]},
   {id:'2026-12-31b',date:'31 décembre 2026',items:[
     ['edit','Sous-recettes modifiables','Dans l’aperçu du livre, touche la page d’une sous-recette : elle s’ouvre comme une recette. Déplace, fixe, change les textes ou ajoute une photo. Ta recette du carnet ne change pas.'],
