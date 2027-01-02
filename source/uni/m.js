@@ -2924,11 +2924,11 @@ function runImport(files){
     var docs=res.docs, aiCrossWarn=res.warn||'';
     if(docs.length>1){
       logLine('✓ '+docs.length+' recettes détectées dans le document');
-      draftQueue=docs.map(function(doc){
-        var p=doc.parsed;
+      draftQueue=docs.map(function(doc,qi){
+        doc.qref=qi; var p=doc.parsed;
         if(doc.name) p.recipeName=p.recipeName||doc.name;
         var d=buildDraft(p,res,files);
-        d.aiWarning=aiCrossWarn;
+        d.aiWarning=aiCrossWarn; d.qref=qi;
         d.queueDone=false; d.check=doc.check||null; d.lot=true; d.page=doc.page||0; d.last=doc.last||0; d.ai=!!res.ai; d.ocr=!!res.ocr;
         return d;
       });
@@ -2936,13 +2936,13 @@ function runImport(files){
       draftQueueIdx=0;
       draft=draftQueue[0];
       clearTimeout(watchdog);
-      setTimeout(function(){
+      Promise.all(draftQueue.map(function(d){ return vuMark(d,docs.find(function(x){ return x.parsed&&x.qref===d.qref; })); })).then(function(){ setTimeout(function(){
         try{
           document.getElementById('ri-loading').style.display='none';
           document.getElementById('ri-result').style.display='block';
           renderDraft();
         }catch(err){ showImportError('Affichage impossible : '+err.message); }
-      },600);
+      },600); });
       return;
     }
     var parsed = docs.length ? docs[0].parsed : parseFiche(res.text,function(i){
@@ -2962,7 +2962,7 @@ function runImport(files){
     logLine('✓ '+found+' trouvé(s) dans le catalogue');
     if(check) logLine('⚠️ '+check+' à vérifier');
 
-    setTimeout(function(){
+    vuMark(draft,docs.length===1?docs[0]:null).then(function(){ setTimeout(function(){
       try{
         document.getElementById('ri-loading').style.display='none';
         document.getElementById('ri-result').style.display='block';
@@ -2971,7 +2971,7 @@ function runImport(files){
         console.error('Affichage de la vérification :',err);
         showImportError('Le document a bien été lu, mais l\'écran de vérification n\'a pas pu s\'afficher : '+err.message);
       }
-    },700);
+    },700); });
   }).catch(function(e){
     finished=true; IMPORT_ARM=null;
     clearTimeout(watchdog);
@@ -3770,7 +3770,7 @@ function ocrFilesLocal(files){
           logLine('  '+esc(f.name)+' : image');
           step('décodage de l\'image');
           return decodeImage(f).then(function(img){
-            canvases.push(enhance(img, scaleForOCR(img)));
+            var pr=VU.raw?img:vuPrep(img,true); if(!VU.raw) vuKeep(canvases.length+1,vuJpeg(pr)); canvases.push(VU.raw?enhance(pr, scaleForOCR(pr)):vuUp(pr,scaleForOCR(pr))); (VU.h=VU.h||{})[canvases.length]=canvases[canvases.length-1].height;
             if(!srcThumb){ try{ srcThumb=makeThumb(img); }catch(e){} }
           });
         });
@@ -3790,7 +3790,7 @@ function ocrFilesLocal(files){
         // facultatifs : si le moteur ne les accepte pas, on continue sans.
         if(!w || typeof w.setParameters!=='function') return w;
         try{
-          var r=w.setParameters({preserve_interword_spaces:'1', user_defined_dpi:'300'});
+          var r=w.setParameters(VU.psm?{preserve_interword_spaces:'1', user_defined_dpi:'300', tessedit_pageseg_mode:'6'}:{preserve_interword_spaces:'1', user_defined_dpi:'300'});
           return (r&&r.then) ? r.then(function(){return w;}, function(){return w;}) : w;
         }catch(e){ return w; }
       });
@@ -3876,7 +3876,7 @@ function mkLine(it,subName){
   var conf=it.confidence;
   if(fix.corrected) conf=Math.min(conf,80);   // correction appliquée : à vérifier
   return {
-    id:uid(), sel:(it.confidence>=CONF_MIN),
+    id:uid(), sel:(it.confidence>=CONF_MIN), src:it,
     name:shown, originalName:it.detectedName,
     corrected:!!fix.corrected, fixSource:fix.source,
     qty:it.quantity, unit:it.unit,
@@ -4436,7 +4436,7 @@ function renderFixesList(){
 }
 
 // point d'accès pour les tests automatiques de l'import
-window.__impT={wdWords:function(x,s){ return wdWords(x,s); },state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs,pdfIsScan:function(){ return pdfIsScan.apply(null,arguments); }};
+window.__impT={vu:{img:vuImg,prep:vuPrep,crop:vuCrop,odd:vuOdd,solve:vuSolve,read:locRead},wdWords:function(x,s){ return wdWords(x,s); },state:function(){ return {q:draftQueue,d:draft}; },zipReader:zipReader,normUnit:normUnit,pdfItemsToWords:pdfItemsToWords,pageLinesFromWords:pageLinesFromWords,bestLocalDocs:bestLocalDocs,pdfIsScan:function(){ return pdfIsScan.apply(null,arguments); }};
 window.RIMP={
   retry:function(){ draft=null; goPage('rec-import'); },
   selRec:function(i,v){
