@@ -16,6 +16,8 @@ function vuCrop(img){
   T*=.8; var R=new Float32Array(g.h), C=new Float32Array(g.w); for(var y=0;y<g.h;y++) for(var x=0;x<g.w;x++) if(V[y*g.w+x]>T){ R[y]+=1/g.w; C[x]+=1/g.h; }
   function ends(A,min){ var a=0,z=A.length-1; while(a<z&&!(A[a]>min&&A[a+1]>min)) a++; while(z>a&&!(A[z]>min&&A[z-1]>min)) z--; return [a/A.length,(z+1)/A.length]; }
   var ry=ends(R,.3), rx=ends(C,.3), m=.012, q={x0:Math.max(0,rx[0]-m),x1:Math.min(1,rx[1]+m),y0:Math.max(0,ry[0]-m),y1:Math.min(1,ry[1]+m)};
+  // une large bande sombre est une ombre sur la feuille, pas la table : on ne la coupe pas
+  if(q.x0>.13) q.x0=0; if(q.x1<.87) q.x1=1; if(q.y0>.13) q.y0=0; if(q.y1<.87) q.y1=1;
   return (q.x1-q.x0)<.55||(q.y1-q.y0)<.45?{x0:0,x1:1,y0:0,y1:1}:q;
 }
 // pente des lignes (ou des colonnes) dans une moitié de la page : la direction où elles se séparent le mieux
@@ -105,8 +107,8 @@ function vuDoubt(it){ return it.qs?false:it.confidence<70||!!it.odd||!!(it.cand&
 
 // lecture par l'appareil : photo préparée puis photo brute, les deux lectures se contrôlent
 function vuLocal(files){
-  if(files.length===1&&!/pdf$/i.test(files[0].type||files[0].name||'')) return locFile(files[0]).then(function(R){ if(!R.docs.length) R.warn='L’appareil n’arrive pas à lire cette photo'+(aiKey()?'.':' : essaie la lecture par IA.'); else if(R.hand) R.warn='Écriture à la main lue par l’appareil : vérifie chaque ligne avec ta feuille.'; return R; },function(e){ console.warn('lecteur local',e); logLine('Lecteur local indisponible : lecture de secours.'); return vuLocalT(files); });
-  return vuLocalT(files);
+  if(files.length===1&&!/pdf$/i.test(files[0].type||files[0].name||'')) return locFile(files[0]).then(function(R){ if(!R.docs.length) R.warn='L’appareil n’arrive pas à lire cette photo'+(aiKey()?'.':' : essaie la lecture par IA.'); else if(R.hand) R.warn='Écriture à la main lue par l’appareil : vérifie chaque ligne avec ta feuille.'; else if(R.miss) R.warn=locMissTxt(R.miss); return R; },function(e){ console.warn('lecteur local',e); logLine('Lecteur local indisponible : lecture de secours.'); return vuLocalT(files); });
+  return locFiles(files).catch(function(e){ console.warn('lecteur local',e); logLine('Lecteur local indisponible : lecture de secours.'); return vuLocalT(files); });
 }
 function vuLocalT(files){
   VU.pg={}; VU.raw=false; var pic=files.length===1&&!/pdf$/i.test(files[0].type||files[0].name||'');

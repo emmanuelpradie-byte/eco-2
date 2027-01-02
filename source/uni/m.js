@@ -2928,7 +2928,7 @@ function runImport(files){
         doc.qref=qi; var p=doc.parsed;
         if(doc.name) p.recipeName=p.recipeName||doc.name;
         var d=buildDraft(p,res,files);
-        d.aiWarning=aiCrossWarn; d.qref=qi;
+        d.aiWarning=aiCrossWarn+(doc.miss?(aiCrossWarn?' ':'')+locMissTxt(doc.miss):''); d.qref=qi;
         d.queueDone=false; d.check=doc.check||null; d.lot=true; d.page=doc.page||0; d.last=doc.last||0; d.ai=!!res.ai; d.ocr=!!res.ocr;
         return d;
       });
