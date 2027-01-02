@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBF8F3">
-<meta name="description" content="Télécharger eblyte pour Windows, Mac et Android">
+<meta name="description" content="Télécharger ecoBymie pour Windows, Mac et Android">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Installer eblyte</title>
+<title>Installer ecoBymie</title>
 <style>
 __FONTS__
 *{box-sizing:border-box}
@@ -47,7 +47,7 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
 </head>
 <body>
 <main>
-<header><img src="icons/icon-192.png" alt=""><div><h1>Installer eblyte</h1><p>Tu te connectes avec ton compte habituel. Tes recettes et tes bons suivent.</p></div></header>
+<header><img src="icons/icon-192.png" alt=""><div><h1>Installer ecoBymie</h1><p>Tu te connectes avec ton compte habituel. Tes recettes et tes bons suivent.</p></div></header>
 <div class="ok deja" id="deja" hidden>Déjà installée sur cet appareil</div>
 <button type="button" class="btn alt lien" id="lien">Envoyer le lien vers un autre appareil</button>
 <div id="principal"></div>
@@ -72,8 +72,8 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
 <h2>Mac</h2><p class="sys">macOS 12 ou plus récent, puces Apple et Intel</p>
 <a class="btn" href="https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/eblyte-Mac.dmg">__DL__ Télécharger pour Mac</a>
 <h3>Pour l’installer</h3>
-<ol><li>Ouvre <b>eblyte-Mac.dmg</b> et glisse eblyte dans <b>Applications</b>.</li>
-<li>Si tu avais « Économat Pro » ou « eco-byte », mets l’ancienne appli à la corbeille. Tes données restent.</li>
+<ol><li>Ouvre <b>eblyte-Mac.dmg</b> et glisse ecoBymie dans <b>Applications</b>.</li>
+<li>Si tu avais « Économat Pro », « eco-byte » ou « eblyte », mets l’ancienne appli à la corbeille. Tes données restent.</li>
 <li>Ouvre l’appli une première fois. Le Mac la bloque : ferme le message.</li>
 <li>Va dans <b>Réglages Système → Confidentialité et sécurité</b>, descends, puis clique <b>Ouvrir quand même</b>. C’est à faire une seule fois.</li></ol>
 <div class="ou"><p><b>Sans fichier, avec les notifications.</b> C’est aussi le plus simple sur Mac, sans message d’alerte.</p>
@@ -121,7 +121,7 @@ details section{border:0;margin:0;padding:0 20px 20px;background:none} details h
   if(natif) document.querySelectorAll('a[href$=".apk"]').forEach(function(a){ a.removeAttribute('download'); a.href='https://github.com/emmanuelpradie-byte/eco-2/releases/latest/download/Economat-Pro-Android.apk'; });
   document.getElementById('lien').onclick=function(){
     var b=this, u='https://emmanuelpradie-byte.github.io/eco-2/installer.html';
-    if(navigator.share){ navigator.share({title:'eblyte',url:u}).catch(function(){}); return; }
+    if(navigator.share){ navigator.share({title:'ecoBymie',url:u}).catch(function(){}); return; }
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ b.textContent='Lien copié'; },function(){ b.textContent=u.replace('https://',''); });
   };
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});

@@ -1,4 +1,4 @@
-// eblyte pour Mac : une fenêtre qui ouvre l'appli en ligne, donc toujours à jour.
+// ecoBymie pour Mac : une fenêtre qui ouvre l'appli en ligne, donc toujours à jour.
 // Sans connexion, elle rouvre la dernière version gardée sur le Mac.
 import Cocoa
 import WebKit
@@ -27,7 +27,7 @@ final class Appli: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         vue.navigationDelegate = self
         vue.uiDelegate = self
         fenetre = NSWindow(contentRect: vue.frame, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        fenetre.title = "eblyte"
+        fenetre.title = "ecoBymie"
         fenetre.minSize = NSSize(width: 380, height: 600)
         fenetre.isReleasedWhenClosed = false
         fenetre.contentView = vue
@@ -74,7 +74,7 @@ final class Appli: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     }
 
     // messages, confirmations et choix de fichiers
-    func alerte(_ t: String, _ boutons: [String]) -> NSAlert { let a = NSAlert(); a.messageText = "eblyte"; a.informativeText = t; boutons.forEach { a.addButton(withTitle: $0) }; return a }
+    func alerte(_ t: String, _ boutons: [String]) -> NSAlert { let a = NSAlert(); a.messageText = "ecoBymie"; a.informativeText = t; boutons.forEach { a.addButton(withTitle: $0) }; return a }
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame: WKFrameInfo, completionHandler f: @escaping () -> Void) {
         alerte(m, ["OK"]).beginSheetModal(for: fenetre) { _ in f() }
     }
@@ -122,11 +122,11 @@ final class Appli: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     func menus() {
         let barre = NSMenu(); NSApp.mainMenu = barre
         func menu(_ t: String) -> NSMenu { let i = NSMenuItem(); barre.addItem(i); let m = NSMenu(title: t); i.submenu = m; return m }
-        let a = menu("eblyte")
-        a.addItem(withTitle: "À propos d’eblyte", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let a = menu("ecoBymie")
+        a.addItem(withTitle: "À propos d’ecoBymie", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         a.addItem(.separator())
-        a.addItem(withTitle: "Masquer eblyte", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        a.addItem(withTitle: "Quitter eblyte", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        a.addItem(withTitle: "Masquer ecoBymie", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        a.addItem(withTitle: "Quitter ecoBymie", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let e = menu("Édition")
         e.addItem(withTitle: "Annuler", action: Selector(("undo:")), keyEquivalent: "z")
         e.addItem(withTitle: "Rétablir", action: Selector(("redo:")), keyEquivalent: "Z")

@@ -10,4 +10,9 @@
     Delete "$LOCALAPPDATA\eco-byte\uninstall.exe"
     RMDir "$LOCALAPPDATA\eco-byte"
   eco_fin2:
+  IfFileExists "$LOCALAPPDATA\eblyte\uninstall.exe" 0 eco_fin3
+    ExecWait '"$LOCALAPPDATA\eblyte\uninstall.exe" /S _?=$LOCALAPPDATA\eblyte'
+    Delete "$LOCALAPPDATA\eblyte\uninstall.exe"
+    RMDir "$LOCALAPPDATA\eblyte"
+  eco_fin3:
 !macroend

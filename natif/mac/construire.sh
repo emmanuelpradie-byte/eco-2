@@ -1,7 +1,7 @@
 #!/bin/bash
-# Fabrique « eblyte.app » (Intel + Apple) et le .dmg. À lancer sur un Mac.
+# Fabrique « ecoBymie.app » (Intel + Apple) et le .dmg. À lancer sur un Mac.
 set -e
-cd "$(dirname "$0")"; rm -rf sortie; A="sortie/dmg/eblyte.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+cd "$(dirname "$0")"; rm -rf sortie; A="sortie/dmg/ecoBymie.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 for c in arm64 x86_64; do swiftc -O -target $c-apple-macos12.0 main.swift -o sortie/eco-$c; done
 lipo -create sortie/eco-arm64 sortie/eco-x86_64 -output "$A/Contents/MacOS/economat"
 I=sortie/icone.iconset; mkdir $I
@@ -10,4 +10,4 @@ iconutil -c icns $I -o "$A/Contents/Resources/icone.icns"
 cp Info.plist "$A/Contents/Info.plist"
 codesign --force --deep -s - "$A"
 ln -s /Applications sortie/dmg/Applications
-hdiutil create -volname "eblyte" -srcfolder sortie/dmg -ov -format UDZO sortie/eblyte-Mac.dmg
+hdiutil create -volname "ecoBymie" -srcfolder sortie/dmg -ov -format UDZO sortie/ecoBymie-Mac.dmg

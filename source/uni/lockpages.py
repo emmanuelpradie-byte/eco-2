@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg_html=pg_html.replace('href="manifest.json"','href="manifest.json"').replace('href="icons/apple-touch-icon.png"','href="apple-touch-icon.png"')
         open(d+'index.html','w',encoding='utf-8').write(pg_html)
         ic_=lambda f,s,pu:{"src":f,"sizes":s,"type":"image/png","purpose":pu}
-        m={"name":"eblyte · "+L['n'],"short_name":"eblyte","start_url":"./index.html","scope":"./","display":"standalone",
+        m={"name":"ecoBymie · "+L['n'],"short_name":"ecoBymie","start_url":"./index.html","scope":"./","display":"standalone",
            "background_color":L['bg'],"theme_color":L['bg'],"lang":"fr",
            "icons":[ic_('icon-192.png','192x192','any'),ic_('icon-512.png','512x512','any'),ic_('icon-512.png','512x512','maskable'),ic_('apple-touch-icon.png','180x180','any')]}
         json.dump(m,open(d+'manifest.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)

@@ -1,6 +1,6 @@
 {
-  "name": "eblyte · Compagnons du Devoir",
-  "short_name": "eblyte",
+  "name": "ecoBymie · Compagnons du Devoir",
+  "short_name": "ecoBymie",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

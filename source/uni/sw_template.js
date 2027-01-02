@@ -1,4 +1,4 @@
-// eblyte — Service Worker
+// ecoBymie — Service Worker
 // Met l'appli en cache pour l'ouvrir hors connexion et instantanément.
 // Les données restent dans le navigateur (IndexedDB) : le service worker n'y touche pas.
 
@@ -59,7 +59,7 @@ self.addEventListener('fetch', function(e){
 self.addEventListener('push', function(e){
   var d = {};
   try{ d = e.data ? e.data.json() : {}; }catch(x){ d = { body: e.data ? e.data.text() : '' }; }
-  var title = d.title || 'eblyte';
+  var title = d.title || 'ecoBymie';
   var opt = {
     body: d.body || 'Nouveau message',
     tag: d.tag || 'chat',

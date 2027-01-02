@@ -1,7 +1,7 @@
 [package]
 name = "economat-pro"
-version = "1.2.0"
-description = "eblyte"
+version = "1.3.0"
+description = "ecoBymie"
 authors = ["Emmanuel Pradie"]
 edition = "2021"
 

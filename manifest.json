@@ -1,6 +1,6 @@
 {
-  "name": "eblyte",
-  "short_name": "eblyte",
+  "name": "ecoBymie",
+  "short_name": "ecoBymie",
   "description": "Bons d’économat, recettes, fiches techniques, allergènes et fournisseurs pour la boulangerie",
   "start_url": "./index.html",
   "scope": "./",

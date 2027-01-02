@@ -4,8 +4,8 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
-  {id:'2026-12-31d',date:'31 décembre 2026',items:[
-    ['sparkle','L’appli s’appelle eblyte','Nouveau nom et nouveau logo. Rien d’autre ne change : même adresse, même compte, mêmes recettes et mêmes livres.'],
+  {id:'2027-01-02a',date:'2 janvier 2027',items:[
+    ['sparkle','L’appli s’appelle ecoBymie','Nouveau nom et nouveau logo. Rien d’autre ne change : même adresse, même compte, mêmes recettes et mêmes livres.'],
     ['image','Icônes redessinées','Toutes les icônes ont un trait plus fin, avec une touche de beige.'],
     ['mobile','Nouvelle icône sur le téléphone','Si l’ancienne icône reste sur ton écran d’accueil, vérifie que tout est enregistré, supprime le raccourci puis ajoute l’appli à nouveau.']]},
   {id:'2026-12-31b',date:'31 décembre 2026',items:[

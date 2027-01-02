@@ -1,4 +1,4 @@
-# Icônes eblyte (24×24) — partagées HTML statique / JS.
+# Icônes ecoBymie (24×24) — partagées HTML statique / JS.
 # Trait fin (currentColor) + une touche teintée (class="t", couleur dans style.css).
 ICONS = {
  'bell': '<path class="t" d="M6.2 16.8V11a5.8 5.8 0 0 1 11.6 0v5.8z"/><path d="M6.2 16.8V11a5.8 5.8 0 0 1 11.6 0v5.8M4.2 16.8h15.6M12 5.2V3.4M10 19.8a2.1 2.1 0 0 0 4 0"/>',

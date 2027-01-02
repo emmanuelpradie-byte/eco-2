@@ -1088,7 +1088,7 @@ function importBackupFile(input, mode){
     var d=null;
     try{ d=JSON.parse(e.target.result); }
     catch(err){ toast('Fichier illisible','err'); return; }
-    if(!d||d.format!=='economat-pro'){ toast('Ce fichier n\'est pas une sauvegarde eblyte','err'); return; }
+    if(!d||d.format!=='economat-pro'){ toast('Ce fichier n\'est pas une sauvegarde ecoBymie','err'); return; }
     var nb=function(l,m){ l=(l||[]).length; return l+' '+m+(l>1?'s':''); }, rep=mode==='replace';
     gfAsk({title:rep?'Tout remplacer par ce fichier ?':'Ajouter ce fichier à tes données ?',
       html:'<p>Dans le fichier : '+nb(d.recipes,'recette')+', '+nb(d.ingredients,'ingrédient')+', '+nb(d.orders,'bon')+'.</p><p>Actuellement : '+nb(recipes,'recette')+', '+nb(ingredients,'ingrédient')+', '+nb(orders,'bon')+'.</p><p>'+(rep?'Une copie de sécurité de l’état actuel sera gardée dans cette page.':'Les doublons seront ignorés, rien ne sera écrasé.')+'</p>',
