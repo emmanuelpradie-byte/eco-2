@@ -121,7 +121,7 @@ function ecoAddRecipes(order,list){
 
 // ── 3. Bon d'économat généré depuis le Livre ──
 function bkMakeBon(){
-  var b=bkGet(), list=bkWith(b,function(){ return (b.items||[]).map(function(x){ return {id:x.id,m:bksMult(x,b)}; }); });
+  var b=bkGet(), list=bkWith(b,function(){ return (b.items||[]).map(function(x){ return {id:x.id,m:bksMult(x,b)}; }); }); if(typeof abBonL==='function') list=abBonL(b,list);
   if(!list.length){ toast('Ajoute au moins une recette au livre','err'); return null; }
   var o=mkOrder(), plan;
   o.name='Bon – '+((b.title||'').trim()||'Livre de recettes');
