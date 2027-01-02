@@ -92,7 +92,7 @@ function bkCard(b){
   var n=b.items.length, cats={}, nov=0;
   b.items.forEach(function(x){ cats[bkCatOf(bkR(x.id))]=1; if(x.ov) nov++; });
   var nc=Object.keys(cats).length, d=b.updatedAt||b.createdAt;
-  return '<div class="bc" onclick="bkOpen(\''+b.id+'\')"><div class="bc-img"><div class="bc-ico">'+ic('list')+'</div><div style="flex:1;min-width:0"><div class="bc-name">'+esc(b.title||'Livre sans titre')+'</div>'+
+  return '<div class="bc" onclick="bkOpen(\''+b.id+'\')"><div class="bc-img"><div class="bc-ico">'+ic('livre')+'</div><div style="flex:1;min-width:0"><div class="bc-name">'+esc(b.title||'Livre sans titre')+'</div>'+
     '<div class="bc-meta" style="margin-bottom:0">'+ic('calendar')+' '+(d?fDate(String(d).slice(0,10)):'—')+' · '+n+' recette'+(n>1?'s':'')+(nc?' · '+ic('folder')+' '+nc:'')+'</div></div></div>'+
     '<div class="bc-body"><div class="bc-row"><span class="badge '+(n?'bd-ok':'bd-d')+'">'+(n?(nov?nov+' adaptée'+(nov>1?'s':''):(b.sub?esc(b.sub.slice(0,22)):'Prêt')):'Vide')+'</span>'+
     '<div class="bc-btns" onclick="event.stopPropagation()"><button class="btn btn-ghost btn-xs" onclick="bkOpen(\''+b.id+'\')" title="Modifier" aria-label="Modifier">'+ic('edit')+'</button><button class="btn btn-ghost btn-xs" onclick="bkDup(\''+b.id+'\')" title="Dupliquer" aria-label="Dupliquer">'+ic('copy')+'</button><button class="btn btn-red btn-xs" onclick="bkDel(\''+b.id+'\')" title="Supprimer" aria-label="Supprimer">'+ic('trash')+'</button></div>'+
@@ -107,7 +107,7 @@ function renderLivres(){
   w.innerHTML='<div class="sbar"><div class="sb2"><span class="sb2-v">'+l.length+'</span><div class="sb2-l">Livres</div></div><div class="sb2"><span class="sb2-v" style="color:var(--i3)">'+nr+'</span><div class="sb2-l">Recettes</div></div><div class="sb2"><span class="sb2-v" style="color:var(--gr)">'+nov+'</span><div class="sb2-l">Adaptées</div></div><div class="sb2"><span class="sb2-v" style="font-size:16px">≈ '+np+'</span><div class="sb2-l">Pages</div></div></div>'+
     '<label class="cn-srch bp-srch"><input type="search" id="bkl-q" placeholder="Rechercher un livre…" value="'+esc(BKL.q)+'" oninput="BKL.q=this.value;renderLivres()" autocomplete="off">'+ic('search')+'</label>'+
     (list.length?'<div class="bgrid">'+list.map(bkCard).join('')+'</div>':
-      '<div class="empty"><span class="empty-i">'+ic('list')+'</span><div class="empty-t">'+(l.length?'Aucun livre trouvé':'Aucun livre')+'</div><div class="empty-s">'+(l.length?'Essaie un autre mot.':'Crée ton premier livre de recettes')+'</div>'+(l.length?'':'<button class="btn btn-gold btn-sm empty-b" onclick="bkNew()">'+ic('plus')+' Créer un livre</button>')+'</div>');
+      '<div class="empty"><span class="empty-i">'+ic('livre')+'</span><div class="empty-t">'+(l.length?'Aucun livre trouvé':'Aucun livre')+'</div><div class="empty-s">'+(l.length?'Essaie un autre mot.':'Crée ton premier livre de recettes')+'</div>'+(l.length?'':'<button class="btn btn-gold btn-sm empty-b" onclick="bkNew()">'+ic('plus')+' Créer un livre</button>')+'</div>');
   if(focus){ var i=document.getElementById('bkl-q'); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } }
 }
 var BK={tab:'items',cur:null,keep:0};

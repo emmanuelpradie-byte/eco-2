@@ -2,7 +2,7 @@
 // Met l'appli en cache pour l'ouvrir hors connexion et instantanément.
 // Les données restent dans le navigateur (IndexedDB) : le service worker n'y touche pas.
 
-const CACHE_NAME = 'economat-epure-92ef2f709e';
+const CACHE_NAME = 'economat-epure-33c2e8f2c3';
 const LIB_CACHE = 'economat-libs-v1';
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 

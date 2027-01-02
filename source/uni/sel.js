@@ -119,7 +119,7 @@ function selToBook(){
   var ids=selIds(); if(!ids.length||typeof bkAll!=='function') return;
   var l=bkAll().slice().sort(function(a,b){ return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); });
   selPickOpen('Ajouter à un livre',selOpt('selBookGo(null)',ic('plus'),'Nouveau livre','Crée un livre avec ces recettes','pri')+
-    (l.length?'<div class="sel-sec">Mes livres</div>'+l.map(function(b){ var n=(b.items||[]).length; return selOpt('selBookGo(\''+b.id+'\')',ic('list'),esc(b.title||'Livre sans titre'),n+' recette'+(n>1?'s':'')); }).join(''):''));
+    (l.length?'<div class="sel-sec">Mes livres</div>'+l.map(function(b){ var n=(b.items||[]).length; return selOpt('selBookGo(\''+b.id+'\')',ic('livre'),esc(b.title||'Livre sans titre'),n+' recette'+(n>1?'s':'')); }).join(''):''));
 }
 function selBookGo(bid){
   var ids=selIds(), n=ids.length;
