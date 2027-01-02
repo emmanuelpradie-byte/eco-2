@@ -175,7 +175,7 @@ function impMissing(d){ var o=[]; d.lines.forEach(function(l){ var t=l.sel&&!l.u
     return _i(l);
   };
 })();
-function impCheckTxt(c,sh){ if(!c) return ''; var f=function(g){ return fQtyNice(g/1000); }; return c.ok?(sh?'Total vérifié':'La somme des ingrédients tombe juste avec le total du document ('+f(c.total)+').'):(sh?'Total : '+f(c.sum)+' au lieu de '+f(c.total):'Le document annonce '+f(c.total)+', la somme des ingrédients lus fait '+f(c.sum)+' : vérifie les quantités.'); }
+function impCheckTxt(c,sh){ if(!c) return ''; var f=function(g){ return fQtyNice(g/1000); }; return c.ok?(sh?'Total vérifié':'La somme des ingrédients tombe juste avec le total du document ('+f(c.total)+').'):(sh?'Total : '+f(c.sum)+' au lieu de '+f(c.total):'Le document annonce '+f(c.total)+', la somme des ingrédients lus fait '+f(c.sum)+(c.twice?'. Relu deux fois : l’écart vient sans doute du document.':' : vérifie les quantités.')); }
 
 // ── la liste ──
 var LOT={on:null,cat:'',busy:false};
@@ -206,6 +206,7 @@ function lotDraw(){
       if(d.queueDone) b+='<span class="ri-badge b-ok2">✓ Enregistrée</span>'; else {
         if(dup) b+='<span class="ri-badge b-warn">Existe déjà</span>';
         if(d.check) b+='<span class="ri-badge '+(d.check.ok?'b-ok2':'b-warn')+'">'+esc(impCheckTxt(d.check,true))+'</span>';
+        var vq=vuAsk(d).length; if(vq) b+='<span class="ri-badge b-warn">'+vq+' quantité'+(vq>1?'s':'')+' à confirmer</span>';
         if(d.ia) b+='<span class="ri-badge '+(d.ia===2?'b-ok2">Relu par l’IA':'b-new">Relu, sans changement')+'</span>';
         if(ig) b+='<span class="ri-badge b-warn">'+ig+' ligne'+(ig>1?'s':'')+' à vérifier</span>'; }
       return '<div class="lot-r'+(d.queueDone?' done':'')+'"><label class="lot-ck"><input type="checkbox" aria-label="Choisir '+esc(d.name||'')+'" '+(d.queueDone?'disabled ':'')+(lotSel(d)||d.queueDone?'checked ':'')+'onchange="RIMP.lotPick('+i+',this.checked)"></label>'+

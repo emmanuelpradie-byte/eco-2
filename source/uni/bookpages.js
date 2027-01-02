@@ -54,7 +54,7 @@ function bkdAfter(X,G,y,L2){ var c=bkdCtx(X), doc=X.doc; L2.forEach(function(p){
   doc.setTextColor.apply(doc,c.G); y+=p.h?0:3; l.forEach(function(t){ y+=12; doc.text(t,x,y,o); }); }); return y; }
 
 // ── bon d'économat du livre ──
-function bkdBonNew(b){ var L=(b.items||[]).filter(function(x){ return bkR(x.id); }).map(function(x){ return {id:x.id,m:bksMult(x,b)}; }), o=mkOrder(); o.name='Bon – '+((b.title||'').trim()||'Livre de recettes'); if(L.length) ecoAddRecipes(o,L); return o; }
+function bkdBonNew(b){ var L=(b.items||[]).filter(function(x){ return bkR(x.id); }).map(function(x){ return {id:x.id,m:bksMult(x,b)}; }), o=mkOrder(); if(typeof abBonL==='function') L=abBonL(b,L); o.name='Bon – '+((b.title||'').trim()||'Livre de recettes'); if(L.length) ecoAddRecipes(o,L); return o; }
 function bkdBonOf(b){ return b.bonId?orders.find(function(o){ return o.id===b.bonId; }):null; }
 // « Crème – Paris-Brest » et « Pâte à choux – Paris-Brest » : une seule ligne « Paris-Brest » quand la recette est dans le bon
 function bkdUses(U,R){ var o=[]; (U||[]).forEach(function(u){ var p=(R||[]).find(function(r){ return r!==u.n&&subShort(u.n,r)!==u.n; }), n=p||u.n, e=o.find(function(x){ return x.n===n; }); if(e) e.q=rnd((e.q||0)+(u.q||0)); else o.push({n:n,q:u.q}); }); return o; }

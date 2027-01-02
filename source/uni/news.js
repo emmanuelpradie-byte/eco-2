@@ -4,6 +4,9 @@
 // Sur l'accueil, un bandeau propose d'activer les notifications de messages
 // tant qu'elles ne le sont pas sur cet appareil (masquable 14 jours).
 var NEWS=[
+  {id:'2027-01-02c',date:'2 janvier 2027',items:[
+    ['image','Photos et livres scannés mieux lus','L’import de recettes a un nouveau lecteur. Il supporte une photo penchée ou avec une ombre, et lit aussi les PDF scannés et plusieurs photos à la suite. Au premier usage, il se télécharge (30 Mo, Wi-Fi conseillé).'],
+    ['check','Il demande quand il doute','Une quantité peu lisible est montrée avec le morceau de photo : touche la bonne valeur ou corrige-la. L’écriture à la main est à relire ligne par ligne.']]},
   {id:'2027-01-02b',date:'2 janvier 2027',items:[
     ['sparkle','L’appli s’appelle ecoBymie','Nouveau nom et nouveau logo. Rien d’autre ne change : même adresse, même compte, mêmes recettes et mêmes livres.'],
     ['image','Icônes redessinées','Toutes les icônes ont des traits épais et fins, comme les lettres du logo. L’accueil devient une boutique, le catalogue un sac de farine, le livre un livre ouvert.'],

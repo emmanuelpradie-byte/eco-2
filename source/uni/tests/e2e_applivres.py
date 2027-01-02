@@ -20,5 +20,10 @@ with sync_playwright() as p:
     u="()=>{var x=CLOUD.shared.l;x.updated_at='2026-12-31T10:00:00Z';x.data.book.sub='Neuf';bkOpen(bkAll()[0].id);return [bkAll().length,bkGet().sub||'']}"
     ok(pg.evaluate(u)==[1,''],'exemplaire modifié : gardé tel quel'); pg.evaluate("()=>{var l=bkAll();l[0].updatedAt=l[0].createdAt;bkPutAll(l)}"); ok(pg.evaluate(u)==[1,'Neuf'],'exemplaire non modifié : suit la mise à jour, sans doublon')
     pg.evaluate("()=>{CLOUD.shared={};AB.key=''}"); ok(pg.evaluate("bkGet().items.length")==3,'hors ligne : les recettes gardent leur place')
+    # bon du livre d'origine (bonl) et 2e colonne (cx)
+    pg.evaluate(SEED.replace("items:[{sid:'b',m:1,ch:'p'}","bonl:{b:1,a:.5,c:0},items:[{sid:'b',m:1,ch:'p',cx:[{b:'Base',h:'Mise en œuvre',k:3}]}")); pg.evaluate("()=>{bkPutAll([]);AB.key='';abOpen('l')}")
+    B="()=>{var b=bkGet();return bkWith(b,()=>bkdBonNew(b).items.map(i=>i.name+':'+Math.round(i.kg*1000)).sort().join())}"; Q="()=>{var b=bkGet();return bkWith(b,()=>{var o=mkOrder();return abBonL(b,b.items.map(x=>({id:x.id,m:1}))).map(x=>x.id+'×'+x.m).join()})}"
+    ok(pg.evaluate(Q)=='ab:b×1,ab:a×0.5','bon : seulement ce qui reste à faire',pg.evaluate(Q)); ok(pg.evaluate("()=>{var b=bkGet();b.items[0].m=2;bkSave(b);var r=abBonL(b,[{id:'ab:b',m:2},{id:'ab:a',m:1}]).length;b.items[0].m=1;bkSave(b);return r}")==2,'livre adapté : bon habituel')
+    F="bkWith(bkGet(),()=>{var f=bkFiche(bkGet(),bkR('ab:b'),{id:'ab:b',m:%s});return (f.cols||[]).map(c=>c.h+c.k).join()})"; ok(pg.evaluate(F%1)=='Mise en œuvre3' and pg.evaluate(F%2)=='','colonne « Mise en œuvre » du livre d’origine')
     ok(not E,'aucune erreur',E); b.close()
 print('ÉCHECS' if BAD else 'TOUT EST BON',BAD); sys.exit(bool(BAD))

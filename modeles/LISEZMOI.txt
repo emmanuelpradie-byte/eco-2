@@ -2,3 +2,9 @@ detourage.onnx : modèle U²-Net « small » (u2netp), qui repère le sujet d'un
 Auteurs : Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net, licence Apache 2.0.
 Conversion ONNX : https://github.com/danielgatis/rembg (licence MIT).
 Il est lu dans le navigateur avec ONNX Runtime Web (Microsoft, licence MIT). Les photos ne quittent pas l'appareil.
+
+lecteur/ : lecture des photos de recettes sur l'appareil.
+- det.onnx, rec_latin.onnx, router.onnx et leurs fichiers .json : modèle OCRia-nano de LlamaIndex, Inc., non modifié,
+  https://huggingface.co/llamaindex/OCRia-nano (version 10a92129). Licence : lecteur/LICENCE-OCRia-nano.txt.
+  L'usage est soumis au paragraphe 5 et à l'annexe A de cette licence (pas un logiciel libre).
+- liteparse_wasm.js, liteparse_wasm_bg.wasm : LiteParse 2.26.0 de LlamaIndex, licence Apache 2.0, https://github.com/run-llama/liteparse

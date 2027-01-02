@@ -25,10 +25,16 @@ function abSnap(b){
   AB.key=key; AB.snap=out; return out;
 }
 // l'exemplaire à soi, tiré du livre de l'appli
-function abMake(x,id){ var b=JSON.parse(JSON.stringify(x.data.book)); b.id=id; b.app=x.id; b.createdAt=b.updatedAt=now(); b.abAt=x.updated_at; delete b.im; b.abSids=(b.items||[]).map(function(i){ return i.sid; });
+function abMake(x,id){ var b=JSON.parse(JSON.stringify(x.data.book)); b.id=id; b.app=x.id; b.createdAt=b.updatedAt=now(); b.abAt=x.updated_at; delete b.im; b.abSids=(b.items||[]).map(function(i){ return i.sid; }).concat(Object.keys(b.bonl||{}).filter(function(i){ return !(b.items||[]).some(function(x){ return x.sid===i; }); }));
   b.items=(b.items||[]).map(function(i){ var o=Object.assign({},i,{id:'ab:'+i.sid}); delete o.sid; return o; }); if(b.layout){ b.layout=b.layout.map(function(e){ return e.sid?{k:e.k,id:'ab:'+e.sid}:e; }); b.layoutKnown=b.layout.map(bkKey).concat(b.known||[]); } return b; }
 // exemplaire jamais modifié : il suit les mises à jour du livre de l'appli ; modifié, il reste tel quel
 function abFresh(id){ var l=bkAll(), i=l.findIndex(function(z){ return z.id===id; }), b=l[i], x=b&&b.app&&((typeof CLOUD!=='undefined'&&CLOUD.shared)||{})[b.app]; if(!x||x.deleted||!x.data||!x.data.book||b.abAt===x.updated_at||b.createdAt!==b.updatedAt) return; l[i]=abMake(x,b.id); bkPutAll(l); }
+// bon d'un livre de l'appli : b.bonl {id partagé: fournées} dit ce qu'il reste à faire une fois comptées les recettes qui s'en servent (0 : déjà compté). Livre adapté : calcul habituel
+function abBonL(b,L){
+  if(!b||!b.app||!b.bonl||(b.items||[]).some(function(x){ return Number(x.m||1)!==1||bksTodo(b,x); })) return L; var S=AB.snap.rec, k=b.bonl, seen={};
+  L=L.map(function(x){ var s=String(x.id).slice(3); seen[s]=1; return s in k?{id:x.id,m:k[s]}:x; }).filter(function(x){ return x.m>0; });
+  Object.keys(k).forEach(function(s){ if(!seen[s]&&k[s]>0&&S['ab:'+s]&&!(b.items||[]).some(function(x){ return x.id==='ab:'+s; })) L.push({id:'ab:'+s,m:k[s]}); }); return L;
+}
 function abOpen(id){
   var x=((typeof CLOUD!=='undefined'&&CLOUD.shared)||{})[id]; if(!x||!x.data||!x.data.book) return;
   if(!bkUnlocked()){ goPage('livre'); return; }
@@ -63,6 +69,8 @@ var _o=bkSortList; bkSortList=function(){ var L=_o.apply(this,arguments), b=BK_C
   // les partages arrivent après l'ouverture de la page
   var _p=clPull; clPull=function(){ var n=abRows().length; return _p.apply(this,arguments).then(function(v){ try{ if(CUR==='livre'&&!BK.cur&&abRows().length!==n&&!(document.activeElement&&document.activeElement.id==='bkl-q')) renderLivres(); }catch(e){} return v; }); };
   // la source est déjà dite sur la couverture
-  var _f=bkFiche; bkFiche=function(b,r){ var f=_f.apply(this,arguments); if(b&&b.app) f.process.forEach(function(p){ if(/^\s*Source : /.test(p.text||'')){ p.text=String(p.text).replace(/^\s*Source : [^\n]*\n*/,''); if(p.html) p.html=p.html.replace(/^\s*(<(p|div)[^>]*>)?\s*Source : [^<]*(<\/\2>)?(\s*<br\s*\/?>)*/,''); } });
+  var _f=bkFiche; bkFiche=function(b,r,it){ var f=_f.apply(this,arguments); if(b&&b.app) f.process.forEach(function(p){ if(/^\s*Source : /.test(p.text||'')){ p.text=String(p.text).replace(/^\s*Source : [^\n]*\n*/,''); if(p.html) p.html=p.html.replace(/^\s*(<(p|div)[^>]*>)?\s*Source : [^<]*(<\/\2>)?(\s*<br\s*\/?>)*/,''); } });
+    // 2e colonne du livre d'origine : « Mise en œuvre »
+    var cx=b&&b.app&&!f.todo&&!(f.cols||[]).length&&!(it&&it.m>0&&Math.abs(it.m-1)>1e-6)&&(bkGetItem(b,r.id)||{}).cx; if(cx){ f.cols=cx.map(function(c){ return {h:c.h,k:c.k}; }); f.baseH=cx[0].b||'Base'; }
     if(bksDef(b).trav&&bkChaps(b).length&&!/^__/.test(bkGroupOf(b,r.id))) f.cat=bkCatOf(r); return f; };
 })();

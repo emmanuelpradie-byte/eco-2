@@ -2,7 +2,7 @@
 // Met l'appli en cache pour l'ouvrir hors connexion et instantanément.
 // Les données restent dans le navigateur (IndexedDB) : le service worker n'y touche pas.
 
-const CACHE_NAME = 'economat-33c2e8f2c3';
+const CACHE_NAME = 'economat-afeb6da2dd';
 const LIB_CACHE = 'economat-libs-v1';
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
@@ -24,8 +24,8 @@ self.addEventListener('fetch', function(e){
 
   // Bibliothèques (PDF, lecture de PDF, OCR) : gardées en cache après la
   // première utilisation, pour fonctionner ensuite sans connexion.
-  // Le modèle de détourage aussi : 4,6 Mo, téléchargé une seule fois.
-  if(url.hostname === 'cdnjs.cloudflare.com' || /\/modeles\/[^\/]+\.onnx$/.test(url.pathname)){
+  // Le détourage (4,6 Mo) et le lecteur de photos (30 Mo) aussi : téléchargés une seule fois.
+  if(url.hostname === 'cdnjs.cloudflare.com' || /\/modeles\/.+\.(onnx|wasm|js|json)$/.test(url.pathname)){
     e.respondWith(caches.open(LIB_CACHE).then(function(c){
       return c.match(e.request).then(function(hit){
         return hit || fetch(e.request).then(function(res){ if(res.ok||res.type==='opaque') c.put(e.request, res.clone()); return res; });

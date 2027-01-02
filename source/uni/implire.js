@@ -256,7 +256,7 @@ function lpItems(t,col){
   // aucune unité dans la colonne : des kilos si tout est petit et décimal, sinon des grammes
   var small=!withU&&free.length&&free.every(function(r){ return r.q.q<=30; })&&free.some(function(r){ return r.q.q%1!==0; });
   var items=raw.map(function(r){ var u=r.q.u||(r.pc||(withU&&r.q.q<=60)?'pièce':small?'kg':'g');
-    return {detectedName:r.c.name,quantity:r.q.q,unit:u,unitDetected:true,unitGuessedKg:!r.q.u&&!withU,confidence:r.q.fix?80:95,refPage:r.c.page,out:r.c.out}; }).filter(function(i){ return i.detectedName; });
+    return {detectedName:r.c.name,quantity:r.q.q,unit:u,unitDetected:true,unitGuessedKg:!r.q.u&&!withU,confidence:r.q.fix?80:95,rng:r.q.rng?r.q.rng.match(/\d+(?:[.,]\d+)?/g).slice(0,2).map(lpNum):null,refPage:r.c.page,out:r.c.out}; }).filter(function(i){ return i.detectedName; });
   var chk=null, T=t.total&&((t.total.col&&t.total.col[col.k])||t.total.q[Math.min(col.k,t.total.q.length-1)]).v, good=function(a,b){ return Math.abs(a-b)<=Math.max(2,b*.006); }, sum=0;
   items.forEach(function(i){ if(!i.out) sum+=lpG(i.quantity,i.unit); });
   if(!T&&t.tots){ var F=t.tots.map(function(f){ return {g:lpG(f.v.q,f.v.u||(small?'kg':'g')),f:f}; }).filter(function(f){ return f.g>0; }), ok=F.filter(function(f){ return good(sum,f.g); })[0]; if(ok) T=ok.f.v; else { var h=F.filter(function(f){ return f.f.sure; }); if(h.length===1) T=h[0].f.v; } }

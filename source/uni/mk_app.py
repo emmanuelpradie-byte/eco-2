@@ -176,7 +176,7 @@ rep("loadDefaults();migrateUnits();updBadges();renderHome();", "initApp();var _a
 
 # ── Import : l'écran de vérification est remplacé par l'éditeur de recette ──
 # (dans le module d'import, pour accéder à son état privé : draft, draftQueue…)
-imp = open('impedit.js', encoding='utf-8').read() + '\n' + open('implot.js', encoding='utf-8').read() + '\n' + open('impia.js', encoding='utf-8').read()
+imp = open('impedit.js', encoding='utf-8').read() + '\n' + open('implot.js', encoding='utf-8').read() + '\n' + open('impia.js', encoding='utf-8').read() + '\n' + open('impvue.js', encoding='utf-8').read() + '\n' + open('implocr.js', encoding='utf-8').read()
 rep("// ── 9. NAVIGATION ─────────────────────────────────────────────", imp + "\n// ── 9. NAVIGATION ─────────────────────────────────────────────")
 
 # ── Insertion des nouveautés avant le démarrage ──

@@ -161,7 +161,7 @@ function impBar(){
         return '<span class="ri-badge '+cls+'" onclick="RIMP.queueGo('+k+')">'+(x.queueDone?'✓ ':'')+esc(x.name||('Recette '+(k+1)))+'</span>'; }).join('')+
       '<span class="imp-cnt">'+done+' enregistrée'+(done>1?'s':'')+'</span></div>':'')+
     (msg.length?'<div class="imp-msg">'+msg.join(' ')+'</div>':'')+
-    (d.aiWarning?'<div class="imp-msg imp-warn">'+esc(d.aiWarning)+'</div>':'')+
+    vuHTML(d)+(d.aiWarning?'<div class="imp-msg imp-warn">'+esc(d.aiWarning)+'</div>':'')+
     '<div class="imp-acts">'+
       (q&&n>1?'<button class="btn btn-ghost btn-sm"'+(i<=0?' disabled':'')+' onclick="RIMP.queuePrev()">← Précédente</button>'+
               '<button class="btn btn-ghost btn-sm"'+(i>=n-1?' disabled':'')+' onclick="RIMP.queueNext()">Suivante →</button>'+
