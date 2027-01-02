@@ -1,0 +1,5 @@
+fb3dd59f8b06b4941ab7400e45d46a89c551fff2 windows=success mac=success android=success
+-rw-r--r-- 1 runner runner  255044 Jan  2 19:17 mac/ecoBymie-Mac.dmg
+-rw-r--r-- 1 runner runner 3415976 Jan  2 19:17 windows/ecoBymie-Windows.exe
+2a0efc029c5930a2b8723552d5395211cb673dc9a158f5044dd31b543ec3e769  windows/ecoBymie-Windows.exe
+1a601037cab4e60aee70cd9a383a3a7ffca37252ee226ed9983c06c927df579d  mac/ecoBymie-Mac.dmg

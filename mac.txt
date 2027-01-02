@@ -1,0 +1,13 @@
+{"natif":"mac","build":"afeb6da2dd","titre":"ecoBymie","connexion":true,"push":false,"idb":true,"url":"https://emmanuelpradie-byte.github.io/eco-2/","horsligne":false} 
+{"horsligne":true,"url":"https://emmanuelpradie-byte.github.io/eco-2/","connexion":true,"donnees":"42","natif":"mac"} 
+Executable=/Applications/ecoBymie.app/Contents/MacOS/economat
+Identifier=fr.emmanuelpradie.economatpro
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=1558 flags=0x2(adhoc) hashes=42+3 location=embedded
+Signature=adhoc
+Architectures in the fat file: /Applications/ecoBymie.app/Contents/MacOS/economat are: x86_64 arm64 
+total 8
+-rw-r--r--  1 runner  staff  10 Jan  2 19:10 essai-economat.txt
+bonjour é
+total 8864
+-rw-r--r--  1 runner  staff  4536026 Jan  2 19:09 appli.html

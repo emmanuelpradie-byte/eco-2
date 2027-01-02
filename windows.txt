@@ -1,0 +1,7 @@
+{"natif":"win","build":"afeb6da2dd","titre":"ecoBymie","connexion":true,"horsligne":true,"push":false,"retour":false,"lien":false,"largeur":1024}
+toast: 
+avant: C:\Users\runneradmin\AppData\Local\ecoBymie\economat-pro.exe
+exe: C:\Users\runneradmin\AppData\Local\ecoBymie\economat-pro.exe
+C:\Users\runneradmin\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ecoBymie.lnk
+C:\Users\runneradmin\Desktop\ecoBymie.lnk
+essai-économat.pdf 1500000
