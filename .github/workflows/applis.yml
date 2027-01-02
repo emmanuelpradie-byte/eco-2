@@ -124,6 +124,7 @@ jobs:
       - name: Anciens noms de fichiers (liens déjà envoyés)
         if: needs.windows.result == 'success'
         run: |
+          cp telecharger/ecoBymie-Android.apk telecharger/Economat-Pro-Android.apk
           cp recu/windows/ecoBymie-Windows.exe recu/windows/Economat-Pro-Windows.exe
           cp recu/mac/ecoBymie-Mac.dmg recu/mac/Economat-Pro-Mac.dmg
           cp recu/windows/ecoBymie-Windows.exe recu/windows/eco-byte-Windows.exe
@@ -146,4 +147,5 @@ jobs:
             recu/mac/eco-byte-Mac.dmg
             recu/windows/eblyte-Windows.exe
             recu/mac/eblyte-Mac.dmg
+            telecharger/ecoBymie-Android.apk
             telecharger/Economat-Pro-Android.apk
